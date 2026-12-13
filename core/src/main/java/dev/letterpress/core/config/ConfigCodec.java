@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
@@ -164,9 +165,9 @@ public final class ConfigCodec {
     private static void addKept(Map<String, Object> json, Map<String, Object> kept) {
         for (Map.Entry<String, Object> entry : kept.entrySet()) {
             Object own = json.get(entry.getKey()), other = entry.getValue();
-            if (own instanceof List && other instanceof List) {
+            if (other instanceof OtherItems) {
                 List<Object> items = new ArrayList<Object>((List<?>) own);
-                items.addAll((List<?>) other);
+                ((OtherItems) other).forEach((index, item) -> items.add(Math.min(index, items.size()), item));
                 other = items;
             }
             json.put(entry.getKey(), other);
@@ -183,6 +184,9 @@ public final class ConfigCodec {
     private static String hex(int value, int minDigits) {
         return String.format(Locale.ROOT, "%0" + minDigits + "X", value);
     }
+
+    // The items of a list that are not understood, by their index in the file, because the order of the layers counts.
+    static final class OtherItems extends TreeMap<Integer, Object> {}
 
     private static final class Fields {
         final Map<?, ?> values;
@@ -243,17 +247,18 @@ public final class ConfigCodec {
 
         <T> List<T> list(String key, int most, BiFunction<Object, String, T> read) {
             List<T> items = new ArrayList<T>();
-            List<Object> others = new ArrayList<Object>();
+            OtherItems others = new OtherItems();
             int index = 0;
             for (Object item : value(key, List.class, "expected a list", Collections.emptyList())) {
-                String place = place(key + "[" + index++ + "]");
+                String place = place(key + "[" + index + "]");
                 try {
                     if (items.size() == most) throw invalid(place, "this version uses at most " + most);
                     items.add(read.apply(item, place));
                 } catch (IllegalArgumentException e) {
                     report.accept(e.getMessage());
-                    others.add(item);
+                    others.put(index, item);
                 }
+                index++;
             }
             if (!others.isEmpty()) kept.put(key, others);
             return items;

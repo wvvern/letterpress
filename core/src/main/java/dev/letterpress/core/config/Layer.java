@@ -39,7 +39,8 @@ public final class Layer {
     }
 
     public boolean takes(int codePoint) {
-        if (ranges.isEmpty()) return true;
+        boolean rangesNotUnderstood = kept.containsKey("ranges");
+        if (ranges.isEmpty()) return !rangesNotUnderstood;
         for (Range range : ranges) if (range.contains(codePoint)) return true;
         return false;
     }

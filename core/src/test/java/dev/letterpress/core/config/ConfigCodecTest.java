@@ -170,7 +170,7 @@ class ConfigCodecTest {
         assertSaved(edited, "\"enabled\": false",
                 "\"theme\": {\n    \"a\": [\n      1,\n      { \"b\": null }\n    ],\n    \"big\": 12345678901234567890.50",
                 "\"keepPackGlyphs\": \"some\"", "\"font\": \"Not Installed\"", "\"size\": 12", "\"hinting\": true", "\"color\": \"rainbow\"",
-                "    },\n    \"Inter\"\n  ]", "\"font\": \"Y\"", "{ \"toggle\": \"F7\", \"reload\": \"F5\" }");
+                "    },\n    \"Inter\",\n    {", "\"font\": \"Y\"", "{ \"toggle\": \"F7\", \"reload\": \"F5\" }");
         assertNotSaved(edited.withLayers(Collections.singletonList(second)), "hinting", "rainbow");
     }
 
@@ -186,6 +186,35 @@ class ConfigCodecTest {
         Config noList = ConfigCodec.decode("{ \"layers\": { \"A\": 1 } }", ignored -> {});
         assertSaved(noList.withEnabled(false), "\"layers\": { \"A\": 1 }");
         assertEquals(Config.defaults().withLayers(Collections.singletonList(layer)), noList.withLayers(Collections.singletonList(layer)));
+    }
+
+    @Test
+    void anItemThatIsNotUnderstoodKeepsItsPlaceInTheList() {
+        Config read = ConfigCodec.decode("{ \"layers\": [ \"X\", { \"font\": \"A\" }, \"Y\", { \"font\": \"B\" } ] }", ignored -> {});
+        List<String> places = Arrays.asList("\"X\"", "\"A\"", "\"Y\"", "\"B\"");
+        assertInOrder(ConfigCodec.encode(read.withEnabled(false)), places);
+        Config three = read.withLayers(Arrays.asList(read.layers.get(0), read.layers.get(1), new Layer("C")));
+        assertInOrder(ConfigCodec.encode(three), Arrays.asList("\"X\"", "\"A\"", "\"Y\"", "\"B\"", "\"C\""));
+        assertInOrder(ConfigCodec.encode(read.withLayers(Collections.<Layer>emptyList())), Arrays.asList("\"X\"", "\"Y\""));
+    }
+
+    private static void assertInOrder(String json, List<String> parts) {
+        int at = -1;
+        for (String part : parts) {
+            int next = json.indexOf(part);
+            assertTrue(next > at, part + " is not at its place in " + json);
+            at = next;
+        }
+    }
+
+    @Test
+    void aLayerWhoseRangesAreNotUnderstoodTakesNoText() {
+        for (String ranges : new String[]{"[\"emoji\"]", "\"emoji\""}) {
+            Layer layer = ConfigCodec.decode(layerJson("\"ranges\": " + ranges), ignored -> {}).layers.get(0);
+            assertFalse(layer.takes('A'), ranges);
+        }
+        Layer partly = ConfigCodec.decode(layerJson("\"ranges\": [\"41\", \"emoji\"]"), ignored -> {}).layers.get(0);
+        assertTrue(partly.takes('A') && !partly.takes('B'));
     }
 
     @Test

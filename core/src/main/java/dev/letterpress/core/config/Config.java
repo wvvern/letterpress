@@ -17,7 +17,7 @@ public final class Config {
     public final List<String> blocked;
     public final String settingsKey, toggleKey;
     // What the file holds that this version does not understand. It goes back into the file until the player changes that setting.
-    // In place of a list that is understood in part, it has the other items.
+    // In place of a list that is understood in part, it has the OtherItems.
     final Map<String, Object> kept;
 
     public Config(boolean enabled, List<Layer> layers, boolean keepPackGlyphs, List<String> blocked, String settingsKey, String toggleKey) {
@@ -62,7 +62,7 @@ public final class Config {
     }
 
     private Map<String, Object> keptWithNew(String list) {
-        boolean onlyOtherItems = kept.get(list) instanceof List;
+        boolean onlyOtherItems = kept.get(list) instanceof ConfigCodec.OtherItems;
         return onlyOtherItems ? kept : ConfigCodec.without(kept, list);
     }
 
