@@ -21,6 +21,7 @@ import dev.letterpress.settingsui.api.Value;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -217,6 +218,7 @@ final class FontPages implements Pages {
         List<Catalog.Style> styles = new ArrayList<Catalog.Style>();
         if (catalog().styleOf(layer.font) == null) return styles;
         styles.addAll(catalog().styles(entry.family));
+        styles.sort(Comparator.comparingInt(style -> (style.entry.italic ? 2 : 0) + (style.entry.bold ? 1 : 0)));
         Catalog.Style plain = catalog().plainStyle(entry.family);
         styles.remove(plain);
         styles.add(0, plain);

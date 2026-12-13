@@ -199,11 +199,23 @@ class FontPagesTest {
     @Test
     void theStylesOfAFamilyAreAChoiceAndTheOneOfTheFamilyIsTheUsualOne() {
         start("Inter");
-        assertNull(menu.menu().middleOf(WORD + "face#reset"));
-        menu.click(WORD + "face/2");
+        assertNull(menu.menu().middleOf(WORD + "face#word"));
+        menu.click(WORD + "face/3");
         assertEquals(Collections.singletonList("Inter Italic"), fonts());
-        menu.click(WORD + "face#reset");
+        menu.click(WORD + "face#word");
         assertEquals(Collections.singletonList("Inter"), fonts());
+    }
+
+    @Test
+    void theStylesStandWithTheUprightOnesFirst() {
+        start(TestFonts.boxes().family("Four", "", "Bold Italic", "Italic", "Bold"), 960, 540, 1,
+            Config.defaults().withLayers(Collections.singletonList(new Layer("Four"))));
+        List<String> faces = new ArrayList<>();
+        for (int i = 1; i < 4; i++) {
+            menu.click(WORD + "face/" + i);
+            faces.addAll(fonts());
+        }
+        assertEquals(Arrays.asList("Four Bold", "Four Italic", "Four Bold Italic"), faces);
     }
 
     @Test
@@ -215,7 +227,7 @@ class FontPagesTest {
         assertTrue(chosen.startsWith("Noto Sans "), chosen);
         menu.click("back");
         assertEquals(pathOf(0), path());
-        menu.move(WORD + "face").click(WORD + "face#reset");
+        menu.move(WORD + "face").click(WORD + "face#word");
         assertEquals("Noto Sans", layer(0).font);
     }
 

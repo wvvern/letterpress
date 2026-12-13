@@ -32,7 +32,7 @@ final class FakeBackend implements FontBackend {
     }
 
     FakeBackend font(String face, String family, String fileName, Face font) {
-        entries.add(new FontEntry(face, family, fileName, false, false));
+        entries.add(new FontEntry(face, family, fileName, face.contains("Bold"), face.contains("Italic")));
         faces.put(face, font);
         return this;
     }
