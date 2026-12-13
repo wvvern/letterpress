@@ -6,6 +6,7 @@ import dev.letterpress.core.font.Catalog;
 import dev.letterpress.core.font.FontEntry;
 import dev.letterpress.core.font.Fonts;
 
+import java.util.Collections;
 import java.util.List;
 
 final class FontPicker {
@@ -24,7 +25,6 @@ final class FontPicker {
     private final Runnable close;
     private final TextField search = new TextField(48, TextField.PLAIN);
     private String clickedFamily;
-    private PickerLists lists = new PickerLists(Catalog.EMPTY);
 
     FontPicker(Session session, Ui ui, Runnable close) {
         this.session = session;
@@ -55,11 +55,10 @@ final class FontPicker {
     void draw(Rect area) {
         Layer layer = session.selectedLayer();
         Catalog catalog = session.host().catalog();
-        if (catalog != lists.catalog) lists = new PickerLists(catalog);
         boolean scanning = session.host().scanning();
         FontEntry used = usedFace(catalog, layer);
         String usedFamily = used == null ? null : used.family;
-        List<String> families = lists.familiesContaining(search.text());
+        List<String> families = catalog.familiesWith(search.text());
         keysOfTheSearch(families);
         String chosenFamily = clickedFamily != null ? clickedFamily : usedFamily;
         String shownFamily = chosenFamily != null && indexIgnoringCase(families, chosenFamily) >= 0 ? chosenFamily : null;
@@ -71,7 +70,8 @@ final class FontPicker {
         int listsY = searchY + rowH + Ui.INSET, hintY = area.bottom() - hintH, listsH = hintY - 3 - listsY;
         int familiesW = area.w * 3 / 5 - 3, stylesX = area.x + familiesW + Ui.GAP;
         families(new Rect(area.x, listsY, familiesW, listsH), families, shownFamily, usedFamily, scanning);
-        styles(new Rect(stylesX, listsY, area.right() - stylesX, listsH), lists.faces(shownFamily), used);
+        List<Catalog.Style> faces = shownFamily == null ? Collections.<Catalog.Style>emptyList() : catalog.styles(shownFamily);
+        styles(new Rect(stylesX, listsY, area.right() - stylesX, listsH), faces, used);
         ui.textFirstFit(area.x, hintY + 1, area.w, Ui.FAINT, FOLDER_HINT, "Font files go into " + FOLDER, FOLDER);
         ui.tip(area.x, hintY, area.w, hintH, FOLDER_HINT);
     }
@@ -118,7 +118,7 @@ final class FontPicker {
     private void families(Rect area, List<String> families, String shownFamily, String usedFamily, boolean scanning) {
         ui.round(area.x, area.y, area.w, area.h, Ui.PANEL);
         if (families.isEmpty()) {
-            String why = !lists.catalog.families().isEmpty() ? NO_MATCH + "\"" + search.text().trim() + "\"."
+            String why = !session.host().catalog().families().isEmpty() ? NO_MATCH + "\"" + search.text().trim() + "\"."
                     : scanning ? "Looking for the fonts of your system..." : NO_FONTS;
             ui.paragraph(why, area.x + Ui.INSET + 1, area.y + Ui.INSET, area.w - 2 * Ui.INSET - 2, Ui.MUTED);
             return;
@@ -129,7 +129,7 @@ final class FontPicker {
         int rowW = families.size() > visible ? rows.w - Ui.SCROLLBAR : rows.w;
         for (int i = first; i < Math.min(families.size(), first + visible); i++) {
             String family = families.get(i);
-            boolean hasFile = lists.hasFile(family);
+            boolean hasFile = session.host().catalog().hasFile(family);
             String tip = hasFile ? "From a file in your fonts folder." : null;
             boolean clicked = row(FAMILY_ROW + i, rows.x, rows.y + (i - first) * rowH, rowW, family, tip,
                     family.equalsIgnoreCase(shownFamily), family.equalsIgnoreCase(usedFamily), hasFile);
@@ -142,7 +142,7 @@ final class FontPicker {
         ui.revealFocusedRow(FAMILIES, FAMILY_ROW, first, visible, families.size());
     }
 
-    private void styles(Rect area, List<PickerLists.Face> faces, FontEntry used) {
+    private void styles(Rect area, List<Catalog.Style> faces, FontEntry used) {
         ui.round(area.x, area.y, area.w, area.h, Ui.PANEL);
         if (faces.isEmpty()) {
             ui.paragraph("Click a family to see its styles.", area.x + Ui.INSET + 1, area.y + Ui.INSET, area.w - 2 * Ui.INSET - 2, Ui.MUTED);
@@ -153,7 +153,7 @@ final class FontPicker {
         int first = ui.scroll(STYLES, rows, faces.size(), rowH);
         int rowW = faces.size() > visible ? rows.w - Ui.SCROLLBAR : rows.w;
         for (int i = first; i < Math.min(faces.size(), first + visible); i++) {
-            PickerLists.Face face = faces.get(i);
+            Catalog.Style face = faces.get(i);
             FontEntry entry = face.entry;
             String tip = entry.fromFile() ? "From the file " + entry.fileName + " in your fonts folder." : null;
             boolean isUsed = entry == used;

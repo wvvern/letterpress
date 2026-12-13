@@ -3,10 +3,14 @@ package dev.letterpress.core.font;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class Catalog {
     public static final Catalog EMPTY = new Catalog(Collections.<FontEntry>emptyList());
@@ -20,9 +24,26 @@ public final class Catalog {
         }
     };
 
+    /** A font of a family, with the name by which a layer finds it. */
+    public static final class Style {
+        public final String name, layerFont;
+        public final FontEntry entry;
+
+        private Style(String name, String layerFont, FontEntry entry) {
+            this.name = name;
+            this.layerFont = layerFont;
+            this.entry = entry;
+        }
+
+        @Override public boolean equals(Object o) { return o instanceof Style && ((Style) o).entry == entry; }
+
+        @Override public int hashCode() { return System.identityHashCode(entry); }
+    }
+
     private final List<FontEntry> entries;
     private final List<String> families;
     private final Map<String, String> rejected;
+    private final Map<String, List<Style>> stylesByFamily = new ConcurrentHashMap<String, List<Style>>();
 
     public Catalog(List<FontEntry> entries) {
         this(entries, Collections.<String, String>emptyMap());
@@ -50,6 +71,59 @@ public final class Catalog {
         List<FontEntry> out = new ArrayList<FontEntry>();
         for (FontEntry e : entries) if (e.family.equalsIgnoreCase(family)) out.add(e);
         return out;
+    }
+
+    /** The families with this text in their name. The case and spaces around the text do not count. */
+    public List<String> familiesWith(String text) {
+        String wanted = text.trim().toLowerCase(Locale.ROOT);
+        List<String> out = new ArrayList<String>();
+        for (String family : families) if (family.toLowerCase(Locale.ROOT).contains(wanted)) out.add(family);
+        return out;
+    }
+
+    public boolean hasFile(String family) {
+        for (FontEntry e : faces(family)) if (e.fromFile()) return true;
+        return false;
+    }
+
+    /** The styles of a family that a layer can name. */
+    public List<Style> styles(String family) {
+        return stylesByFamily.computeIfAbsent(family.toLowerCase(Locale.ROOT), this::findStyles);
+    }
+
+    private List<Style> findStyles(String family) {
+        List<Style> out = new ArrayList<Style>();
+        Set<String> names = new HashSet<String>();
+        for (FontEntry e : faces(family)) {
+            // find gives one entry for a name, so of several fonts with one face name only the first has it.
+            String layerFont = find(e.face) == e ? e.face : e.fromFile() && find(e.fileName) == e ? e.fileName : null;
+            if (layerFont == null) continue;
+            String name = e.styleName();
+            out.add(new Style(names.add(name) ? name : name + ", " + e.fileName, layerFont, e));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    /** The style that a layer with this font has, or null when the font is not there. */
+    public Style styleOf(String layerFont) {
+        FontEntry entry = find(layerFont);
+        if (entry == null) return null;
+        for (Style style : styles(entry.family)) if (style.entry == entry) return style;
+        return null;
+    }
+
+    /** The style that a family has before the player chooses another one, or null when the family is not there. */
+    public Style plainStyle(String family) {
+        Style plain = null;
+        for (Style style : styles(family)) if (plain == null || rank(style.entry, family) < rank(plain.entry, family)) plain = style;
+        return plain;
+    }
+
+    /** What a layer with the font before names after the player chose another family: the same style if the family has it, else its plain one. */
+    public String fontOfFamily(String family, String before) {
+        Style old = styleOf(before), plain = plainStyle(family);
+        if (old != null) for (Style style : styles(family)) if (style.name.equalsIgnoreCase(old.name)) return style.layerFont;
+        return plain == null ? family : plain.layerFont;
     }
 
     public FontEntry find(String name) {
