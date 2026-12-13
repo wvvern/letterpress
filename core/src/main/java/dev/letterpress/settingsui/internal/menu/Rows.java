@@ -27,6 +27,8 @@ final class Rows {
     /** The room for the word Reset in a row, for a number, and for the word Mute. */
     private static final int RESET = 34, NUMBER_WIDTH = 34, MUTE = 34;
     private static final int SQUARE = 56, HUE = 12;
+    /** More than the cells that any window shows, so that there are never more textures than these. */
+    private static final int SLOTS = 512;
 
     /** A button or a field in a row of them. */
     private static final class Item {
@@ -728,7 +730,10 @@ final class Rows {
         }
         float room = x + w - textX - 3, noteRoom = note.isEmpty() ? 0 : ui.width(note) + 6;
         ui.keyed = focused;
-        ui.text(cell.name, textX, y, room - noteRoom, CONTROL, cell.chosen ? Role.ON_FILL : cell.quiet ? Role.QUIET : Role.TEXT);
+        Role role = cell.chosen ? Role.ON_FILL : cell.quiet ? Role.QUIET : Role.TEXT;
+        Image picture = cell.drawn == null ? null : cell.drawn.draw(ui.scale(), (int) ((room - noteRoom) * ui.scale()));
+        if (picture == null) ui.text(cell.name, textX, y, room - noteRoom, CONTROL, role);
+        else ui.picture("cell" + state.indexOf(row.id) + "/" + i % SLOTS, picture, name, textX, y, room - noteRoom, CONTROL, ui.color(role));
         ui.keyed = false;
         detail(cell.detail, name, x, y, w, CONTROL, focused);
         if (!note.isEmpty()) ui.text(note, textX, y, room - 2, CONTROL, cell.chosen ? Role.ON_FILL : Role.QUIET, 1);

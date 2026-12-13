@@ -114,7 +114,9 @@ public final class Painter implements Canvas {
     }
 
     @Override
-    public void image(String id, Image image, float x, float y, float w, float h) {
+    public void image(String id, Image image, float x, float y, float w, float h) { image(id, image, x, y, w, h, -1); }
+
+    public void image(String id, Image image, float x, float y, float w, float h, int argb) {
         String name = "image/" + id;
         Long shown = uploaded.get(name);
         if (shown == null || shown != image.serial) {
@@ -122,7 +124,7 @@ public final class Painter implements Canvas {
             uploaded.put(name, image.serial);
         }
         use(name);
-        quad(pixelX(x), pixelY(y), pixelX(x + w), pixelY(y + h), 0, 0, 1, 1, -1);
+        quad(pixelX(x), pixelY(y), pixelX(x + w), pixelY(y + h), 0, 0, 1, 1, argb);
     }
 
     /** Inside the clip around it. Each clip needs its unclip. */
@@ -140,7 +142,7 @@ public final class Painter implements Canvas {
         clip -= EDGES;
     }
 
-    @Override
+    /** The menu's own letters. Capitals start at y, the baseline is y + 7, the line is 9 high. Color codes of the game, bold and reset apply. */
     public void text(String text, float x, float y, int argb) {
         run(text, pixelX(x), pixelY(y), argb, true);
     }
