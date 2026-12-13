@@ -40,7 +40,6 @@ public final class Letterpress {
     private int ticks;
     private final SampleView samples = new SampleView();
     private GlyphSet derivedFrom, derived;
-    private Runnable afterScan;
     private final Store<Config> store = Store.of(new Settings<Config>() {
         @Override public Config now() { return config; }
 
@@ -113,10 +112,11 @@ public final class Letterpress {
         return !unsaved();
     }
 
-    /** Looks for fonts again and loads all of them again. then: in the client tick after the search. */
-    public void rescan(Runnable then) {
-        fonts.rescan();
-        afterScan = then;
+    /** Gives the key of the menu that the player chose in 0.1.0 to the game, once. toGame: gets an id such as "key.keyboard.f6". */
+    public void moveOldMenuKey(Consumer<String> toGame) {
+        if (config.oldMenuKey == null) return;
+        toGame.accept(Keys.byName(config.oldMenuKey).minecraftName);
+        apply(config.withoutOldMenuKey());
     }
 
     public void clientTick(boolean screenOpen) {
@@ -129,10 +129,6 @@ public final class Letterpress {
             if (!screenOpen) perform(action);
         }
         publishGlyphs();
-        if (afterScan == null || fonts.scanning()) return;
-        Runnable scanned = afterScan;
-        afterScan = null;
-        scanned.run();
     }
 
     /**

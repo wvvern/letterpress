@@ -11,12 +11,13 @@ final class SamplePicture implements Drawing {
     private static final int LOW_MENU = 240, HIGH_MENU = 400;
 
     private final Letterpress mod;
+    private final int layerId;
     private Sample drawn;
     private Image image;
-    int layerId;
 
-    SamplePicture(Letterpress mod) {
+    SamplePicture(Letterpress mod, int layerId) {
         this.mod = mod;
+        this.layerId = layerId;
     }
 
     @Override

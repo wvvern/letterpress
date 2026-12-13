@@ -5,7 +5,7 @@ Letterpress ships no font. It draws with the fonts that are already on the playe
 ## Where the fonts come from
 
 - The fonts that the operating system gives to Java (the five logical fonts of the JVM, such as Dialog and SansSerif, are left out), listed by the settings by family and style.
-- The files of `config/letterpress/fonts/`: `.ttf`, `.otf`, `.ttc` and `.otc`, at most 512 files. The folder is read when the game starts, when a file in it came, went or changed (checked once a second), and when the player clicks Rescan on the tab Font. A file that the mod rejects is named with the reason in the log, and a layer that names it shows a short reason in the settings (`LayerStatus.Reason`).
+- The files of `config/letterpress/fonts/`: `.ttf`, `.otf`, `.ttc` and `.otc`, at most 512 files. The folder is read when the game starts and when a file in it came, went or changed (checked once a second). A file that the mod rejects is named with the reason in the log, and a layer that names it shows a short reason in the settings (`LayerStatus.Reason`).
 - Nothing else: no resource pack, server, URL or config value can make the mod open a file. A layer of the config names a font, and the name resolves only in the list above.
 
 ## What the repository and the jars may hold

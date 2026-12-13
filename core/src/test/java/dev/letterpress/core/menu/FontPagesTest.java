@@ -220,16 +220,6 @@ class FontPagesTest {
     }
 
     @Test
-    void resetBringsTheStyleAndAllValuesBack() {
-        Layer changed = new Layer("Inter Bold", Tuning.DEFAULT.withColor(0x112233).withShadow(0), null);
-        start(TestFonts.boxes(), 960, 540, 1, Config.defaults().withLayers(Collections.singletonList(changed)));
-        menu.wheel(99).click(WORD + "reset/0");
-        assertEquals(new Layer("Inter"), layer(0));
-        menu.click("undo");
-        assertEquals(changed, layer(0));
-    }
-
-    @Test
     void changesListsEveryFontAndResetsAll() {
         start(TestFonts.boxes(), 960, 540, 1, Config.defaults().withKeepPackGlyphs(false).withLayers(Arrays.asList(
             new Layer("Inter Bold", Tuning.DEFAULT.withWarmth(20), null), new Layer("Noto Sans Bold"), new Layer("Cantarell"))));
@@ -265,15 +255,17 @@ class FontPagesTest {
         assertTrue(has("problem/0"));
     }
 
-    // ---- the rest
-
     @Test
-    void rescanSaysHowManyFontsThereAre() {
+    void aFileThatIsNoFontSaysWhy() throws IOException {
         start("Inter");
-        menu.click("tab/1").click("filter/2");
-        rest();
-        assertEquals("Fonts: 7", menu.menu().notice());
+        menu.click("tab/1").click("filter/0").type("web.w");
+        assertEquals(1, mod.fonts().catalog().rejectedWith("WEB").size());
+        assertEquals(0, mod.fonts().catalog().rejectedWith("inter").size());
+        assertEquals("[][]", "" + menu.menu().overlaps() + menu.menu().cuts());
+        menu.save("no-font-file");
     }
+
+    // ---- the rest
 
     @Test
     void theKeyIsSavedByItsNameAndTurnsTheModOffAndOn() throws IOException {

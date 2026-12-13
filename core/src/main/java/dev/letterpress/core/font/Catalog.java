@@ -81,6 +81,14 @@ public final class Catalog {
         return out;
     }
 
+    /** Files of the fonts folder that are no font for this mod, with the reason. */
+    public Map<String, String> rejectedWith(String text) {
+        Map<String, String> out = new TreeMap<String, String>(rejected);
+        String wanted = text.trim().toLowerCase(Locale.ROOT);
+        out.keySet().removeIf(file -> !file.toLowerCase(Locale.ROOT).contains(wanted));
+        return out;
+    }
+
     public boolean hasFile(String family) {
         for (FontEntry e : faces(family)) if (e.fromFile()) return true;
         return false;

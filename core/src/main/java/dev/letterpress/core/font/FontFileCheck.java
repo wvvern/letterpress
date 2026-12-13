@@ -93,7 +93,7 @@ public final class FontFileCheck {
         }
     }
 
-    static LayerStatus.Reason reasonOf(String rejection) {
+    public static LayerStatus.Reason reasonOf(String rejection) {
         if (rejection.contains(WEB_FONT)) return LayerStatus.Reason.WEB_FONT;
         if (rejection.contains(TYPE1_FONT)) return LayerStatus.Reason.OLD_FORMAT;
         if (rejection.contains(BITMAP_ONLY)) return LayerStatus.Reason.ONLY_PIXELS;

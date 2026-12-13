@@ -5,8 +5,8 @@ import dev.letterpress.core.config.Config;
 import dev.letterpress.core.config.Layer;
 import dev.letterpress.core.config.Tuning;
 import dev.letterpress.core.font.Catalog;
-import dev.letterpress.core.font.Defaults;
 import dev.letterpress.core.font.FontEntry;
+import dev.letterpress.core.font.FontFileCheck;
 import dev.letterpress.core.font.LayerStatus;
 import dev.letterpress.settingsui.api.Button;
 import dev.letterpress.settingsui.api.Cell;
@@ -57,7 +57,8 @@ final class FontPages implements Pages {
     private final Letterpress mod;
     private final Menu menu;
     private final Store<Config> store;
-    private final SamplePicture sample;
+    /** One for each font, because the menu also asks for pages that it does not show, to count the changes. */
+    private final Map<Integer, SamplePicture> samples = new HashMap<Integer, SamplePicture>();
     private final Value<String> filter = Value.of("");
     private final Map<Integer, Answer> answers = new HashMap<Integer, Answer>();
 
@@ -65,7 +66,6 @@ final class FontPages implements Pages {
         this.mod = mod;
         this.menu = menu;
         this.store = mod.store();
-        this.sample = new SamplePicture(mod);
     }
 
     @Override public Store<?> store() { return store; }
@@ -128,14 +128,15 @@ final class FontPages implements Pages {
     private Page font(Config config, int index, String part) {
         Layer layer = config.layers.get(index);
         int last = config.layers.size() - 1;
-        sample.layerId = layer.id;
         if (part.equals(STYLES)) return styles(layer);
-        Page page = Page.of().tab(word("tab.style"), path(layer)).tab(word("tab.font"), FONT, path(layer)[1], FONT).picture(sample)
+        Page page = Page.of().tab(word("tab.style"), path(layer)).tab(word("tab.font"), FONT, path(layer)[1], FONT).picture(sample(layer))
             .order(index == 0 ? null : () -> move(layer, -1), index == last ? null : () -> move(layer, 1))
             .remove(() -> remove(config, index));
         if (!part.equals(FONT)) return style(page, config, index);
         return fonts(page, layer, family -> edit(layer, now -> now.withFont(catalog().fontOfFamily(family, now.font))));
     }
+
+    private SamplePicture sample(Layer layer) { return samples.computeIfAbsent(layer.id, id -> new SamplePicture(mod, id)); }
 
     private void edit(Layer layer, UnaryOperator<Layer> change) { layer(layer).edit(change); }
 
@@ -172,14 +173,12 @@ final class FontPages implements Pages {
         Row smoothing = number("smoothing", tuning, t -> t.smoothing, Tuning::withSmoothing, 0, 100);
         Row warmth = number("warmth", tuning, t -> t.warmth, Tuning::withWarmth, -Tuning.MAX_WARMTH, Tuning.MAX_WARMTH);
         List<Row> more = new ArrayList<Row>(Arrays.asList(
-            slant.shown(degrees -> word("degrees", Text.signed(degrees))), width.shown(Text::percent), spacing.shown(Text::signed),
+            slant.shown(Text::signedDegrees), width.shown(Text::percent), spacing.shown(Text::signed),
             Row.slider(word("baseline"), tuning.part(t -> (double) t.baseline, (t, value) -> t.withBaseline(value.floatValue())),
                 -Tuning.MAX_BASELINE, Tuning.MAX_BASELINE, BASELINE_STEP).shown(Text::signed),
             shadow.shown(Text::percent).section(), pixelate.shown(times -> word("times", Text.number(times))), smoothing.shown(Text::percent),
             warmth.shown(Text::signed)));
         if (!layer.characters().isEmpty()) more.add(Row.fact(word("characters"), Text.data(layer.characters())));
-        boolean isChanged = !Defaults.of(layer, catalog()).equals(layer);
-        more.add(Row.buttons(Button.of(word("reset"), isChanged ? () -> edit(layer, now -> Defaults.of(now, catalog())) : null)));
         return page.add(
             Row.slider(word("size"), tuning.part(t -> (double) t.size, (t, value) -> t.withSize(value.floatValue())),
                 Tuning.MIN_SIZE, Tuning.MAX_SIZE, SIZE_STEP),
@@ -208,7 +207,8 @@ final class FontPages implements Pages {
         Value<Catalog.Style> style = styleOf(layer);
         if (styles.isEmpty()) return null;
         return Page.of(Row.cells(word("face"), styles.size(), i -> Cell.of(Text.data(styles.get(i).name), () -> style.set(styles.get(i)))
-            .chosen(styles.get(i).equals(style.get()))).columns(MOST_COLUMNS, STYLE_WIDTH)).picture(sample).back(path(layer)).title(name(layer));
+            .chosen(styles.get(i).equals(style.get()))).columns(MOST_COLUMNS, STYLE_WIDTH)).picture(sample(layer))
+            .back(path(layer)).title(name(layer));
     }
 
     /** The plain style first. */
@@ -259,32 +259,34 @@ final class FontPages implements Pages {
         Runnable again = status.state == LayerStatus.State.BLOCKED
             ? () -> store.edit(config -> config.withUnblocked(FontEntry.namesThatBlock(layer.font, status.entry))) : mod.fonts()::rescan;
         page.add(Row.problem(word("did_not_load")).id("problem").with(Button.of(word("try_again"), again)));
-        if (status.reason != null) page.add(Row.note(word("reason." + status.reason.name().toLowerCase(Locale.ROOT))).id("reason").close());
+        if (status.reason != null) page.add(Row.note(reason(status.reason)).id("reason").close());
     }
+
+    private static Text reason(LayerStatus.Reason reason) { return word("reason." + reason.name().toLowerCase(Locale.ROOT)); }
 
     // ---- the list of all fonts
 
     /** now: the layer whose font is marked, or null. */
     private Page fonts(Page page, Layer now, Consumer<String> choose) {
         Catalog catalog = catalog();
-        boolean scanning = mod.fonts().scanning();
         FontEntry entry = now == null ? null : catalog.find(now.font);
         List<String> found = catalog.familiesWith(filter.get());
-        page.add(Row.filter(word("filter"), filter).id("filter").enter(found.isEmpty() ? null : () -> choose.accept(found.get(0))).with(
-            Button.of(word("open_folder"), this::openFolder), Button.of(word("rescan"), scanning ? null : this::rescan)));
-        if (found.isEmpty()) return page.add(Row.note(word(scanning ? "looking" : "no_font")));
-        return page.add(Row.cells(word("fonts"), found.size(), i -> {
+        page.add(Row.filter(word("filter"), filter).id("filter").enter(found.isEmpty() ? null : () -> choose.accept(found.get(0)))
+            .with(Button.of(word("open_folder"), this::openFolder)));
+        if (found.isEmpty()) page.add(Row.note(word(mod.fonts().scanning() ? "looking" : "no_font")));
+        else page.add(Row.cells(word("fonts"), found.size(), i -> {
             String family = found.get(i);
             Cell cell = Cell.of(Text.data(family), () -> choose.accept(family)).chosen(entry != null && entry.family.equalsIgnoreCase(family));
             return catalog.hasFile(family) ? cell.note(word("file")) : cell;
         }).columns(MOST_COLUMNS, FONT_WIDTH));
+        for (Map.Entry<String, String> file : catalog.rejectedWith(filter.get()).entrySet()) {
+            page.add(Row.note(Text.data(file.getKey())).id(file.getKey()),
+                Row.note(reason(FontFileCheck.reasonOf(file.getValue()))).id(file.getKey() + "/reason").close());
+        }
+        return page;
     }
 
     private void openFolder() {
         if (!mod.fonts().openFolder()) menu.say(Text.data(mod.fonts().folder().getPath()));
-    }
-
-    private void rescan() {
-        mod.rescan(() -> menu.say(word("fonts.found", catalog().families().size())));
     }
 }

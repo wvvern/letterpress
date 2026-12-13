@@ -58,7 +58,7 @@ The first page has a switch for each mod. With Letterpress off, the game uses it
 - **Changes:** Every setting that is not at its default, with a reset for each and for all.
 - **Keys:** A key that turns the mod on and off (none at first), and Server icons: Keep leaves the icons of servers and resource packs to the game, so that your fonts do not replace them.
 
-The page of a font has two tabs. **Style** has the settings below. **Font** has the list of all fonts with a filter. A font that comes from your fonts folder is marked with "file". Open folder shows that folder, and Rescan reads it again at once.
+The page of a font has two tabs. **Style** has the settings below. **Font** has the list of all fonts with a filter. A font that comes from your fonts folder is marked with "file". Open folder shows that folder; a new file there is in the list about a second later, and a file that is no usable font is named there with the reason.
 
 The sample above both tabs shows how text looks in this font, with bold, italic, underline, strikethrough, colors, and letters that are not Latin. A character that the font does not have comes from your other fonts, and at last from the game.
 
