@@ -9,6 +9,8 @@
 
 ## Building and checking
 
+`./gradlew :core:test` writes pictures of every page of the settings menu at five sizes to `core/build/pictures/`.
+
 ```bash
 python -m tools build                                                    # all release jars -> build/libs/
 python -m tools build fabric-26.3 neoforge-26.3                          # selected targets

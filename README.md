@@ -12,10 +12,10 @@ Resource packs and servers keep working: the game's bitmap fonts and the fonts o
 
 - **Font stack:** Up to 8 fonts in a list. Each character is drawn by the first font from the top that has it. The game's own font draws what no font has.
 - **Any installed font:** The fonts of your system, and the `.ttf`, `.otf`, `.ttc` and `.otc` files that you put in `config/letterpress/fonts/`.
-- **Settings for each font:** Size, weight, slant, width, spacing, baseline, shadow, pixelate, smoothing, color and warmth, with a live preview. See below.
-- **Sharp at any GUI scale:** Glyphs are drawn from outlines at the pixel size of the screen, and snapped to the pixel grid, so text of the normal size is crisp at any GUI scale. Pixelate brings back the chunky look of the game's font.
+- **Settings for each font:** Style, size, weight, color, slant, width, spacing, shadow and more, with a live sample and Undo. See below.
+- **Sharp at any GUI scale:** Glyphs are drawn from outlines at the pixel size of the screen, and snapped to the pixel grid, so text of the normal size is crisp at any GUI scale. Pixelated brings back the chunky look of the game's font.
 - **Bold, italic, colors and obfuscated text:** Format codes work as in the game. On 1.8.9, 1.12.2 and 1.21.9 and later, bold and italic use the real bold and italic faces of the font when it has them.
-- **Config reload:** Changes in the settings screen apply at once. An edit of `config.json` on disk loads within a second.
+- **Config reload:** Changes in the settings apply at once. An edit of `config.json` on disk loads within a second.
 - **No loader API needed:** Fabric API is not required.
 
 ## Installation
@@ -49,34 +49,41 @@ The 1.8.9 and 1.12.2 jars are for Forge and carry their own Mixin. In all there 
 
 ## Usage
 
-Press `F8` to open the settings screen. You can also open it from the mods list: Mod Menu on Fabric, and the Config button of the mod on Forge and NeoForge. The settings screen has these parts:
+Press `F9` to open the settings of your mods, and click Letterpress. The key is in the controls of the game as "Mod settings", and it is the same for all mods with this menu. You can also open the settings from the mods list: Mod Menu on Fabric, and the Config button of the mod on Forge and NeoForge.
 
-- **Enabled:** Off, and the game uses its own fonts. Your settings stay.
-- **The list of fonts (layers):** The font at the top is tried first, and the row "Minecraft and resource packs" at the bottom is the game. "Add font" adds a font. Select a row to get the buttons that move it up or down and remove it (click twice). A row shows a mark when its font could not load.
-- **Keep pack icons:** Leaves the icons of servers and resource packs to the game, so that your fonts do not replace them. On by default.
-- **Font picker:** Search the fonts by name, choose a family and a face. A font that comes from a file of your fonts folder is marked. Rescan reads the fonts folder again.
-- **Settings of the font:** The sliders below, a color picker, and Reset, which sets the sliders and the color of that font back to their defaults. Click a slider and press Left or Right for single steps.
-- **Preview:** Shows how text looks with these settings, with bold, italic, underline, strikethrough, colors, and letters that are not Latin. A character that a font does not have comes from the next font of the list, and at last from the game.
+The first page has a switch for each mod. With Letterpress off, the game uses its own fonts, and your settings stay. In the menu of Letterpress, the list at the left has:
 
-| Setting | Range | What it does |
-|---------|-------|--------------|
-| Size | 5 to 16, in steps of 0.5 (default 9) | Sets how large the letters are. At 9, capital letters are as tall as those of the game's font, whatever the font. |
-| Weight | -100 to 100 | Makes the strokes of the letters bolder, or thinner below 0. |
-| Slant | -20 to 20 degrees | Leans the letters to the right, or to the left below 0. |
-| Width | 50% to 150% | Makes the letters wider, or narrower below 100%. |
-| Spacing | -10 to 30 | Adds space between the letters, or takes some away below 0. |
-| Baseline | -4 to 4, in steps of 0.25 | Moves the text down in its line, or up below 0. |
-| Shadow | 0% to 100% (default 50%) | Moves the shadow away from the text, and hides it at 0. |
-| Pixelate | 1 to 8 | Makes the pixels of the letters larger, and is sharpest at 1. |
-| Smoothing | 0% to 100% (default 100%) | Softens the edges of the letters, and gives hard pixels at 0. |
-| Color | any color (default white) | The color of white text. The game mixes the colors of other text with it. |
-| Warmth | -100 to 100 | Shifts the color toward orange, or toward blue below 0. |
+- **Your fonts:** The font at the top is tried first, and the game draws what no font has. A font that could not load is red, and its page says why. The buttons at the top right of a page move the font up or down and remove it.
+- **+ Add a font:** Opens the list of all fonts. Click one, and it goes to the top of your fonts. There can be 8.
+- **Changes:** Every setting that is not at its default, with a reset for each and for all.
+- **Keys:** A key that turns the mod on and off (none at first), and Server icons: Keep leaves the icons of servers and resource packs to the game, so that your fonts do not replace them.
 
-The key to open the settings, and an optional key to switch the mod on and off, are set in the config file (`keys`). By default only `F8` is bound. Both keys do nothing while a screen is open.
+The page of a font has two tabs. **Style** has the settings below. **Font** has the list of all fonts with a filter. A font that comes from your fonts folder is marked with "file". Open folder shows that folder, and Rescan reads it again at once.
+
+The sample above both tabs shows how text looks in this font, with bold, italic, underline, strikethrough, colors, and letters that are not Latin. A character that the font does not have comes from your other fonts, and at last from the game.
+
+Changes apply at once. Undo takes them back, also with Ctrl+Z. The menu works with the keyboard alone: Tab, the arrow keys, Enter and Escape.
+
+| Setting | In the file | Range | What it does |
+|---------|-------------|-------|--------------|
+| Style | `font` | the styles of the font | Regular, Bold, Light and so on, as far as the font has them. |
+| Size | `size` | 5 to 16, in steps of 0.5 (default 9) | Sets how large the letters are. At 9, capital letters are as tall as those of the game's font, whatever the font. |
+| Weight | `weight` | -100 to 100 | Makes the strokes of the letters bolder, or thinner below 0. |
+| Color | `color` | any color (default white) | The color of white text. The game mixes the colors of other text with it. |
+| Slant | `slant` | -20 to 20 degrees | Leans the letters to the right, or to the left below 0. |
+| Width | `width` | 50% to 150% | Makes the letters wider, or narrower below 100%. |
+| Spacing | `spacing` | -10 to 30 | Adds space between the letters, or takes some away below 0. |
+| Move down | `baseline` | -4 to 4, in steps of 0.25 | Moves the text down in its line, or up below 0. |
+| Shadow | `shadow` | 0% to 100% (default 50%) | Moves the shadow away from the text, and hides it at 0. |
+| Pixelated | `pixelate` | 1 to 8 | Makes the pixels of the letters larger, and is sharpest at 1. |
+| Smooth edges | `smoothing` | 0% to 100% (default 100%) | Softens the edges of the letters, and gives hard pixels at 0. |
+| Warm color | `warmth` | -100 to 100 | Shifts the color toward orange, or toward blue below 0. |
+
+From Slant on, the settings are behind More. Reset at the end brings all of them back for this font. The keys do nothing while a screen is open.
 
 ## Fonts folder
 
-Put font files in `config/letterpress/fonts/` (`.ttf`, `.otf`, `.ttc` and `.otc`, at most 512 files). The mod looks for new and changed files once a second. Letterpress ships no fonts: you are responsible for the license of the files that you add, as for any font that you install. A file that is not a sound TrueType or OpenType font (WOFF, Type 1, bitmap fonts, damaged files) is rejected with a reason, which a layer that names the file shows in the settings screen.
+Put font files in `config/letterpress/fonts/` (`.ttf`, `.otf`, `.ttc` and `.otc`, at most 512 files). The mod looks for new and changed files once a second. Letterpress ships no fonts: you are responsible for the license of the files that you add, as for any font that you install. A file that is not a sound TrueType or OpenType font (WOFF, Type 1, bitmap fonts, damaged files) is rejected with a reason, which the log names in full, and the page of a font that names the file in short.
 
 ## Configuration
 
@@ -109,14 +116,14 @@ Settings are stored in `config/letterpress/config.json`. Changes on disk are che
   ],
   "keepPackGlyphs": true,
   "blocked": [],
-  "keys": { "settings": "F8", "toggle": "NONE" }
+  "keys": { "toggle": "NONE" }
 }
 ```
 
 - `layers`: at most 8, the top font first. `font` is a family name, a face name, or the name of a file in the fonts folder. A missing field takes its default. A value outside its range is moved to the nearest value in range.
-- `ranges`: if the list is not empty, the font draws only these code points, as hexadecimal `"0000-024F"` or `"U+2000"`. The settings screen shows the ranges and does not edit them.
-- `blocked`: names of fonts that stopped the game while they loaded. They stay off until you unblock them in the settings screen, or remove them here.
-- `keys`: a key name such as `F8`, `A`, `KP_1` or `RIGHT_ALT`, or `NONE`.
+- `ranges`: if the list is not empty, the font draws only these code points, as hexadecimal `"0000-024F"` or `"U+2000"`. The settings show them as Characters and do not edit them.
+- `blocked`: names of fonts that stopped the game while they loaded. They stay off until you click Try again on the page of the font, or remove them here.
+- `keys`: `toggle` is the key that turns the mod on and off: a name such as `F7`, `A`, `KP_1` or `RIGHT_ALT`, or `NONE`. The key of the menu is in the controls of the game.
 
 ## Safety
 
@@ -125,16 +132,17 @@ A font file is input for the font parser of the JVM, so the mod keeps the source
 ## Known limitations
 
 - Glyphs are drawn for the GUI scale. Text that the game itself enlarges shows their pixels: titles (4 times), subtitles (2 times), and signs and name tags that are close. Text that it shrinks, such as a name tag far away, can lose thin strokes.
-- A line of text has 9 pixels, and letters like g and p reach lower in most fonts than in the game's font. Where each line has a background of its own (the debug screen of older versions, and the chat with a large Size), the background of the next line darkens the ends of these letters. Size 8 or Baseline -1 avoids it.
+- A line of text has 9 pixels, and letters like g and p reach lower in most fonts than in the game's font. Where each line has a background of its own (the debug screen of older versions, and the chat with a large Size), the background of the next line darkens the ends of these letters. Size 8 or Move down -1 avoids it.
 - Variable-font axes and OpenType features are not used: a variable font draws its default instance, and characters are drawn one at a time without kerning, ligatures or shaping.
 - Color emoji are not supported. Glyphs are drawn from outlines in the color of the text, and a font that has only bitmaps is rejected.
-- Spacing and advances are whole font pixels. At a high Pixelate with a large GUI scale, spacing moves in steps of that many device pixels.
+- Spacing and advances are whole font pixels. At a high Pixelated with a large GUI scale, spacing moves in steps of that many device pixels.
 - On the modern versions (1.16.5 to 1.21.8), the game makes bold and italic text itself, from the regular face: it draws a glyph twice for bold and shears it for italic. Real bold and italic faces are used from 1.21.9, and on 1.8.9 and 1.12.2. On 1.21.9 and later, italic text is measured with the regular face.
 - A glyph that would be larger than 256 x 256 pixels is not drawn by the mod: the next font, then the game, draws it. On 1.8.9 and 1.12.2, a glyph wider than 40 GUI pixels is drawn by the game.
 - On Java 8 (Minecraft 1.8.9, 1.12.2 and 1.16.5) the JVM runs the hinting programs of a font when it reads the width of a glyph, and the mod cannot turn that off. On newer Java versions they do not run.
 - On 1.8.9 and 1.12.2 the mod changes only the game's main text renderer, and it follows the blend state of the game through the game's own calls, so a mod that changes blending with raw OpenGL calls can show hard glyph edges. Text with an alpha from 4 to 25 (the end of a chat fade) is drawn very faintly instead of vanishing. A screen that measures its text once when it opens (the Forge mods list) keeps its old layout if fonts finish loading while it is open.
-- On the modern versions, the open screen is laid out again when the fonts change (not the settings screen), and a screen that loses state when the window is resized loses it then.
-- Some symbols (the star and the heart of the preview, for example) come from the game's font when none of your fonts has them, and look small and pixelated next to the vector text.
+- On the modern versions, the open screen is laid out again when the fonts change (not the settings), and a screen that loses state when the window is resized loses it then.
+- Some symbols (the star and the heart of the sample, for example) come from the game's font when none of your fonts has them, and look small and pixelated next to the vector text.
+- The settings menu has Latin letters of its own, so that you can read it whatever your fonts look like. Names with other letters are in the game's font.
 - Development and the automated tests run on Linux.
 
 ## Development
@@ -144,3 +152,5 @@ See [docs/](docs/) for architecture notes, build instructions and the test harne
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE). Letterpress ships no fonts.
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

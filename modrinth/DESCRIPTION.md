@@ -8,14 +8,15 @@ Resource packs and servers keep working. The game's own fonts draw every charact
 
 - **Font stack:** Up to 8 fonts in a list. Each character is drawn by the first font from the top that has it.
 - **Any installed font:** The fonts of your system, and the `.ttf`, `.otf`, `.ttc` and `.otc` files that you put in `config/letterpress/fonts/`.
-- **Settings for each font:** Size, weight, slant, width, spacing, baseline, shadow, pixelate, smoothing, color and warmth, with a live preview.
-- **Sharp text:** Glyphs are drawn from outlines at the pixel size of your screen and snapped to the pixel grid, so text of the normal size is crisp at any GUI scale. Pixelate brings back the chunky look of the game's font.
+- **Settings for each font:** Style, size, weight, color, slant, width, spacing, shadow and more, with a live sample.
+- **Sharp text:** Glyphs are drawn from outlines at the pixel size of your screen and snapped to the pixel grid, so text of the normal size is crisp at any GUI scale. Pixelated brings back the chunky look of the game's font.
 - **Bold, italic, colors and obfuscated text:** Format codes work as in the game.
-- **Config reload:** Changes in the settings screen apply at once. An edit of `config/letterpress/config.json` loads within a second.
+- **Changes and Undo:** A list of everything that you changed, with a reset for each setting and for all. Undo takes back each step.
+- **Config reload:** Changes in the settings apply at once. An edit of `config/letterpress/config.json` loads within a second.
 
 ## Usage
 
-Press `F8` to open the settings screen, or open it from Mod Menu or the mods list of Forge and NeoForge. Click "Add font", choose a font, and move the sliders.
+Press `F9` to open the settings of your mods, and click Letterpress, or open it from Mod Menu or the mods list of Forge and NeoForge. Choose a font from the list, and move the sliders. The key is "Mod settings" in the controls of the game.
 
 Letterpress ships no fonts. You are responsible for the license of the font files that you add.
 
@@ -39,3 +40,5 @@ Fabric API is not required. On Quilt, use the Fabric jar.
 ## Source & License
 
 Source code, the full documentation and the issue tracker are on [GitHub](https://github.com/wvvern/letterpress). Licensed under Apache 2.0.
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
