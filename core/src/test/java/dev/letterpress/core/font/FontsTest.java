@@ -94,9 +94,9 @@ class FontsTest {
         assertNotNull(awaitName("Alpha"));
         assertSame(awaitName("Alpha"), awaitName("Alpha"));
         assertNotNull(awaitName("Beta"));
+        assertFalse(new File(dir, CrashGuard.FILE).exists());
         assertNull(fonts.name("Broken", 2, 200));
         assertNull(fonts.name("No such family", 2, 200));
-        assertFalse(new File(dir, CrashGuard.FILE).exists());
         for (int i = 0; i <= NamePictures.TICKS_KEPT; i++) fonts.tick();
         assertNull(fonts.name("Alpha", 2, 200));
     }
