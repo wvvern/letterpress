@@ -1,0 +1,74 @@
+# One screenshot for each feature on each version, to find a version where a feature does not work.
+# The title screen comes before any world: first with the game's own font, then with a font of the system.
+wait 100
+screenshot 01-title-game-font
+# The part of the frame inside the Multiplayer button (see boot.txt). A keepframe needs some ticks before the next command
+# changes the picture, because the game gives the pixels of a frame some frames later.
+keepframe 35 49.5 65 55
+wait 40
+framesame title-still
+font auto
+waitfonts
+fonts
+expect glyphs Letterpress 0123
+wait 20
+framechanged title-font
+screenshot 02-title-font
+settings open
+wait 20
+expect open
+screenshot 03-settings
+settings close
+wait 10
+scene
+# Text in the world: the name of an entity, and chat lines with each style, colors, and letters that are not Latin
+# (Cyrillic, Greek, Chinese and Japanese, written as escapes because this file is ASCII).
+modern: run summon armor_stand 0.5 -60 -1.5 {CustomName:"Letterpress name tag",CustomNameVisible:1b,NoGravity:1b}
+legacy: run summon ArmorStand 0.5 4 -1.5 {CustomName:"Letterpress name tag",CustomNameVisible:1,NoGravity:1}
+hud on
+run tellraw @a {"text":"The quick brown fox jumps over the lazy dog 0123456789"}
+run tellraw @a {"text":"Bold text with the bold face","bold":true}
+run tellraw @a {"text":"Italic text with the italic face","italic":true}
+run tellraw @a {"text":"Underlined text and more","underlined":true}
+run tellraw @a {"text":"Struck through text","strikethrough":true}
+run tellraw @a [{"text":"Red ","color":"red"},{"text":"green ","color":"green"},{"text":"aqua ","color":"aqua"},{"text":"gold","color":"gold"}]
+run tellraw @a {"text":"\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0393\u03b5\u03b9\u03ac \u03c3\u03bf\u03c5 \u4f60\u597d \u3053\u3093\u306b\u3061\u306f"}
+run say A line of the say command
+wait 10
+# The open chat keeps its lines on the screen; without it they fade after ten seconds.
+key T
+wait 20
+glyphs Aa\u041f\u03b1\u4f60\u3053
+screenshot 04-chat
+tune pixelate 4
+waitfonts
+wait 10
+screenshot 05-pixelate-4
+tune pixelate 1
+tune weight 60
+waitfonts
+wait 10
+screenshot 06-weight-60
+tune weight 0
+tune size 12
+waitfonts
+wait 10
+screenshot 07-size-12
+# The chat lines without the input line, where the text cursor blinks. The game's own font must come back with the mod off.
+keepframe 0 50 60 95
+wait 10
+mod off
+waitfonts
+expect noglyphs A
+wait 10
+framechanged mod-off
+screenshot 08-mod-off
+# Obfuscated text changes in each frame, so it comes after the compare of the frames.
+mod on
+waitfonts
+run tellraw @a [{"text":"Obfuscated: "},{"text":"hidden words","obfuscated":true}]
+wait 10
+screenshot 09-obfuscated
+key ESCAPE
+wait 10
+quit

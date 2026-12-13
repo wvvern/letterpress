@@ -1,0 +1,263 @@
+package dev.letterpress.core.config;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ConfigCodecTest {
+    private static final String EXAMPLE = "{\n"
+            + "  \"enabled\": true,\n"
+            + "  \"layers\": [\n"
+            + "    {\n"
+            + "      \"font\": \"Inter\",\n"
+            + "      \"size\": 9,\n"
+            + "      \"weight\": 0,\n"
+            + "      \"slant\": 0,\n"
+            + "      \"width\": 100,\n"
+            + "      \"spacing\": 0,\n"
+            + "      \"baseline\": 0,\n"
+            + "      \"shadow\": 50,\n"
+            + "      \"pixelate\": 1,\n"
+            + "      \"smoothing\": 100,\n"
+            + "      \"color\": \"#FFFFFF\",\n"
+            + "      \"warmth\": 0,\n"
+            + "      \"ranges\": [\"0000-024F\", \"2000-206F\"]\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"keepPackGlyphs\": true,\n"
+            + "  \"blocked\": [],\n"
+            + "  \"keys\": { \"settings\": \"F8\", \"toggle\": \"NONE\" }\n"
+            + "}\n";
+
+    private static Config example() {
+        Layer inter = new Layer("Inter", Tuning.DEFAULT, Arrays.asList(new Range(0, 0x24F), new Range(0x2000, 0x206F)));
+        return Config.defaults().withLayers(Collections.singletonList(inter));
+    }
+
+    private static String layerJson(String body) {
+        return "{ \"layers\": [ { " + body + " } ] }";
+    }
+
+    private static Layer firstLayer(String body) {
+        return ConfigCodec.decode(layerJson(body)).layers.get(0);
+    }
+
+    private static void assertError(String expected, String json) {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> ConfigCodec.decode(json), json);
+        assertEquals(expected, e.getMessage(), json);
+    }
+
+    @Test
+    void theExampleFileReadsAndWritesAsItIs() {
+        assertEquals(example(), ConfigCodec.decode(EXAMPLE));
+        assertEquals(EXAMPLE, ConfigCodec.encode(example()));
+    }
+
+    @Test
+    void theDefaultsWriteEveryKeyInOrder() {
+        assertEquals("{\n"
+                + "  \"enabled\": true,\n"
+                + "  \"layers\": [],\n"
+                + "  \"keepPackGlyphs\": true,\n"
+                + "  \"blocked\": [],\n"
+                + "  \"keys\": { \"settings\": \"F8\", \"toggle\": \"NONE\" }\n"
+                + "}\n", ConfigCodec.encode(Config.defaults()));
+        assertEquals(Config.defaults(), ConfigCodec.decode(ConfigCodec.encode(Config.defaults())));
+    }
+
+    @Test
+    void everyConfigRoundTrips() {
+        List<Layer> eight = new ArrayList<Layer>();
+        for (int i = 0; i < Config.MAX_LAYERS; i++) {
+            Tuning t = new Tuning(5f + i * 1.5f, -100 + i * 25, -20 + i * 5, 50 + i * 12, -10 + i * 5, -4f + i * 0.75f, i * 14, 1 + i, 100 - i * 14,
+                    0x123456 * (i + 1), -100 + i * 28);
+            List<Range> ranges = i % 2 == 0 ? null : Arrays.asList(new Range(i, i), new Range(0x1F600, 0x1F64F), new Range(0, Range.MAX_CODE_POINT));
+            eight.add(new Layer("Font " + i, t, ranges));
+        }
+        Config[] configs = {
+            Config.defaults(),
+            example(),
+            new Config(false, eight, false, Arrays.asList("Broken Font", "Other \"quoted\" \\ name"), "RIGHT_ALT", "KP_5"),
+            new Config(true, Arrays.asList(new Layer(""), new Layer("A", Tuning.DEFAULT.withSize(9.5f).withBaseline(-0.25f), null)), true, null,
+                    "none", "f6"),
+        };
+        for (Config c : configs) {
+            String json = ConfigCodec.encode(c);
+            assertEquals(c, ConfigCodec.decode(json), json);
+            assertEquals(c.hashCode(), ConfigCodec.decode(json).hashCode(), json);
+            assertEquals(json, ConfigCodec.encode(ConfigCodec.decode(json)));
+            assertTrue(json.endsWith("}\n") && !json.endsWith("\n\n"), json);
+            assertFalse(json.contains(".0"), json);
+            for (String line : json.split("\n")) assertEquals(line.replaceAll("\\s+$", ""), line);
+        }
+    }
+
+    @Test
+    void numbersHaveNoFractionWhenWhole() {
+        String json = ConfigCodec.encode(Config.defaults().withLayers(Arrays.asList(
+                new Layer("A", Tuning.DEFAULT.withSize(12f).withBaseline(-2f), null),
+                new Layer("B", Tuning.DEFAULT.withSize(9.5f).withBaseline(0.25f).withColor(0x00A0FF),
+                        Collections.singletonList(new Range(0x41, 0x41))))));
+        assertTrue(json.contains("\"size\": 12,\n"), json);
+        assertTrue(json.contains("\"baseline\": -2,\n"), json);
+        assertTrue(json.contains("\"size\": 9.5,\n"), json);
+        assertTrue(json.contains("\"baseline\": 0.25,\n"), json);
+        assertTrue(json.contains("\"color\": \"#00A0FF\",\n"), json);
+        assertTrue(json.contains("\"ranges\": [\"0041\"]\n"), json);
+        assertTrue(json.contains("\"ranges\": []\n"), json);
+        assertTrue(json.contains("    },\n    {\n"), json);
+    }
+
+    @Test
+    void aMissingKeyTakesItsDefault() {
+        assertEquals(Config.defaults(), ConfigCodec.decode("{}"));
+        assertEquals(Config.defaults().withEnabled(false), ConfigCodec.decode("{ \"enabled\": false }"));
+        assertEquals(new Config(true, null, true, null, "F8", "F7"), ConfigCodec.decode("{ \"keys\": { \"toggle\": \"F7\" } }"));
+        assertEquals(new Config(true, null, true, null, "NONE", "NONE"), ConfigCodec.decode("{ \"keys\": { \"settings\": \"NONE\" } }"));
+        assertEquals(new Layer(""), firstLayer(""));
+        assertEquals(new Layer("Inter"), firstLayer("\"font\": \"Inter\""));
+        assertEquals(new Layer("Inter", Tuning.DEFAULT.withSize(11f).withWarmth(-30), null),
+                firstLayer("\"warmth\": -30, \"font\": \"Inter\", \"size\": 11"));
+    }
+
+    @Test
+    void anUnknownKeyIsIgnored() {
+        Config c = ConfigCodec.decode("{ \"version\": 3, \"enabled\": false, \"layers\": [ { \"font\": \"A\", \"hinting\": true } ],"
+                + " \"keys\": { \"reload\": \"F5\" }, \"extra\": { \"a\": [1, null] } }");
+        assertEquals(Config.defaults().withEnabled(false).withLayers(Collections.singletonList(new Layer("A"))), c);
+    }
+
+    @Test
+    void handEditedFilesRead() {
+        Config c = ConfigCodec.decode("// my fonts\n{\n  \"enabled\": false, // off for now\n  \"blocked\": [\"A\", \"B\",],\n}\n");
+        assertEquals(Config.defaults().withEnabled(false).withBlocked(Arrays.asList("A", "B")), c);
+    }
+
+    @Test
+    void aByteOrderMarkBeforeTheTextIsSkipped() {
+        assertEquals(Config.defaults().withEnabled(false), ConfigCodec.decode("\uFEFF{ \"enabled\": false }"));
+        assertError("JSON error at line 1, column 14: expected true", "\uFEFF{ \"enabled\": tru }");
+        assertError("JSON error at line 1, column 21: unexpected text after the end", "{ \"enabled\": false }\uFEFF");
+    }
+
+    @Test
+    void bracketsNestMoreThanAnyConfigNeedsAndNotWithoutEnd() {
+        StringBuilder open = new StringBuilder("{ \"extra\": ");
+        StringBuilder close = new StringBuilder(" }");
+        for (int levels = 2; levels <= 64; levels++) {
+            open.append('[');
+            close.insert(0, ']');
+        }
+        assertEquals(Config.defaults(), ConfigCodec.decode(open.toString() + close));
+        assertError("JSON error at line 1, column 75: more than 64 levels of brackets", open + "[]" + close);
+        StringBuilder endless = new StringBuilder();
+        for (int i = 0; i < 100000; i++) endless.append(i % 2 == 0 ? "[" : "{\"a\":");
+        assertThrows(IllegalArgumentException.class, () -> ConfigCodec.decode(endless.toString()));
+    }
+
+    @Test
+    void aNumberOutsideItsRangeIsClamped() {
+        Tuning t = firstLayer("\"size\": 100, \"weight\": -1000, \"slant\": 90, \"width\": 1, \"spacing\": 1e30, \"baseline\": -9.5,"
+                + " \"shadow\": 101, \"pixelate\": 0, \"smoothing\": -1, \"warmth\": 1e999").tuning;
+        assertEquals(new Tuning(Tuning.MAX_SIZE, -Tuning.MAX_WEIGHT, Tuning.MAX_SLANT, Tuning.MIN_WIDTH, Tuning.MAX_SPACING, -Tuning.MAX_BASELINE,
+                100, 1, 0, 0xFFFFFF, Tuning.MAX_WARMTH), t);
+        assertEquals(Tuning.MIN_SIZE, firstLayer("\"size\": -1e999").tuning.size);
+        assertEquals(9.5f, firstLayer("\"size\": 9.3").tuning.size);
+    }
+
+    @Test
+    void rangesReadInEveryForm() {
+        Layer l = firstLayer("\"ranges\": [\"0000-024F\", \"U+2000-U+206F\", \"u+41\", \"1F600\", \" 30 - 39 \", \"024F-0000\", \"0-10FFFF\"]");
+        assertEquals(Arrays.asList(new Range(0, 0x24F), new Range(0x2000, 0x206F), new Range(0x41, 0x41), new Range(0x1F600, 0x1F600),
+                new Range(0x30, 0x39), new Range(0, 0x24F), new Range(0, Range.MAX_CODE_POINT)), l.ranges);
+    }
+
+    @Test
+    void colorsRead() {
+        assertEquals(0xFF8000, firstLayer("\"color\": \"#FF8000\"").tuning.color);
+        assertEquals(0x00ABCD, firstLayer("\"color\": \"00abcd\"").tuning.color);
+    }
+
+    @Test
+    void aWrongValueNamesItsPlace() {
+        assertError("config: expected an object", "[]");
+        assertError("enabled: expected true or false", "{ \"enabled\": 1 }");
+        assertError("enabled: expected true or false", "{ \"enabled\": null }");
+        assertError("keepPackGlyphs: expected true or false", "{ \"keepPackGlyphs\": \"yes\" }");
+        assertError("layers: expected a list", "{ \"layers\": {} }");
+        assertError("layers[0]: expected an object", "{ \"layers\": [\"Inter\"] }");
+        assertError("layers[1].size: expected a number", "{ \"layers\": [ {}, { \"size\": \"big\" } ] }");
+        assertError("layers[0].font: expected a string", layerJson("\"font\": 5"));
+        assertError("layers[0].baseline: expected a number", layerJson("\"baseline\": true"));
+        assertError("layers[0].weight: expected a whole number", layerJson("\"weight\": 2.5"));
+        assertError("layers[0].pixelate: expected a number", layerJson("\"pixelate\": null"));
+        assertError("layers[0].ranges: expected a list", layerJson("\"ranges\": \"0000-024F\""));
+        assertError("blocked: expected a list", "{ \"blocked\": \"Inter\" }");
+        assertError("blocked[1]: expected a string", "{ \"blocked\": [\"Inter\", 2] }");
+        assertError("keys: expected an object", "{ \"keys\": [] }");
+        assertError("keys.settings: expected a string", "{ \"keys\": { \"settings\": 66 } }");
+    }
+
+    @Test
+    void aMalformedRangeOrColorIsAnError() {
+        String range = ": expected a code point range such as \"0000-024F\" or \"U+2000\"";
+        String[] ranges = {"", "-", "0000-", "-024F", "XYZ", "0000-024G", "0000-024F-0300", "110000", "0-110000", "0000000", "U+", "+41", "0x41"};
+        for (String r : ranges) assertError("layers[0].ranges[1]" + range, layerJson("\"ranges\": [\"41\", \"" + r + "\"]"));
+        assertError("layers[0].ranges[0]" + range, layerJson("\"ranges\": [65]"));
+        String color = "layers[0].color: expected a color such as \"#FF8000\"";
+        for (String c : new String[] {"", "#", "red", "#FFF", "#FFFFFFF", "#FFFFFG", "##FFFFF", "#FF FF FF"}) {
+            assertError(color, layerJson("\"color\": \"" + c + "\""));
+        }
+        assertError(color, layerJson("\"color\": 16777215"));
+    }
+
+    @Test
+    void anUnknownKeyNameIsAnError() {
+        assertError("keys.settings: unknown key \"F13\"", "{ \"keys\": { \"settings\": \"F13\" } }");
+        assertError("keys.toggle: unknown key \"\"", "{ \"keys\": { \"toggle\": \"\" } }");
+        assertEquals(new Config(true, null, true, null, " f9 ", "none"),
+                ConfigCodec.decode("{ \"keys\": { \"settings\": \" f9 \", \"toggle\": \"none\" } }"));
+    }
+
+    @Test
+    void tooManyLayersAreAnError() {
+        StringBuilder sb = new StringBuilder("{ \"layers\": [");
+        for (int i = 0; i < Config.MAX_LAYERS; i++) sb.append(i == 0 ? "{}" : ", {}");
+        assertEquals(Config.MAX_LAYERS, ConfigCodec.decode(sb + "] }").layers.size());
+        assertError("layers: expected at most 8 layers", sb + ", {}] }");
+    }
+
+    @Test
+    void textThatIsNotJsonIsAnError() {
+        String[] bad = {"", "{", "{ \"enabled\": tru }", "{ \"enabled\": true } x", "{ \"layers\": [ { \"font\": \"A } ] }",
+            "{ \"blocked\": [\"\\u12G4\"] }", "{ \"layers\": [ { \"size\": 1.2.3 } ] }", "{ enabled: true }"};
+        for (String json : bad) {
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> ConfigCodec.decode(json), json);
+            assertTrue(e.getMessage().startsWith("JSON error at line 1, column "), e.getMessage());
+        }
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> ConfigCodec.decode("{\n  \"enabled\": true\n  \"layers\": []\n}"));
+        assertEquals("JSON error at line 3, column 3: expected ',' or '}'", e.getMessage());
+    }
+
+    @Test
+    void fontNamesOutsideAsciiAreEscaped() {
+        String name = "Noto Sans \u65e5\u672c\u8a9e \ud83d\ude00 \u00e9\t\u007f";
+        Config c = Config.defaults().withLayers(Collections.singletonList(new Layer(name))).withBlocked(Collections.singletonList("\u00c4rger"));
+        String json = ConfigCodec.encode(c);
+        for (int i = 0; i < json.length(); i++) assertTrue(json.charAt(i) == '\n' || (json.charAt(i) >= 0x20 && json.charAt(i) < 0x7F), json);
+        assertTrue(json.contains("\"font\": \"Noto Sans \\u65E5\\u672C\\u8A9E \\uD83D\\uDE00 \\u00E9\\u0009\\u007F\""), json);
+        assertTrue(json.contains("\"blocked\": [\"\\u00C4rger\"]"), json);
+        assertEquals(c, ConfigCodec.decode(json));
+        assertEquals(name, firstLayer("\"font\": \"" + name.replace("\t", "\\t") + "\"").font);
+        assertEquals("a\"b\\c/d\u00e9", firstLayer("\"font\": \"a\\\"b\\\\c\\/d\\u00e9\"").font);
+    }
+}

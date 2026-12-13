@@ -1,0 +1,98 @@
+# What shots.txt does not show on 1.16.5 and later: a sign, names behind a wall, the sidebar, the boss bar, the title, item
+# counts, tooltips, the debug screen, the player list, wrapped chat and the input line. The last pictures repeat the
+# first ones with the font of the game, to compare them.
+# The positions are GUI pixels at the GUI scale "auto" of the harness window (3).
+wait 100
+font auto
+waitfonts
+scene
+run gamemode survival @a
+# One sign with text of three widths; the middle line fills the sign with the font of the game.
+<1.20: run setblock -1 -59 -2 oak_wall_sign[facing=south]{Text1:'{"text":"Letterpress"}',Text2:'{"text":"MMMMMMMMMMMMMMM"}',Text3:'{"text":"Welcome to spawn"}',Text4:'{"text":"0123456789","bold":true}'}
+>=1.20: <1.21.5: run setblock -1 -59 -2 oak_wall_sign[facing=south]{front_text:{messages:['{"text":"Letterpress"}','{"text":"MMMMMMMMMMMMMMM"}','{"text":"Welcome to spawn"}','{"text":"0123456789","bold":true}']}}
+>=1.21.5: run setblock -1 -59 -2 oak_wall_sign[facing=south]{front_text:{messages:["Letterpress","MMMMMMMMMMMMMMM","Welcome to spawn",{text:"0123456789",bold:true}]}}
+run summon armor_stand 1.5 -60 -1.5 {CustomName:"Name in the room",CustomNameVisible:1b,NoGravity:1b}
+run summon armor_stand -0.5 -60 -5.5 {CustomName:"Name behind the wall",CustomNameVisible:1b,NoGravity:1b}
+run scoreboard objectives add points dummy {"text":"Letterpress points"}
+run scoreboard players set Alpha points 12
+run scoreboard players set Beta points 7
+run scoreboard players set @p points 3
+run scoreboard objectives setdisplay sidebar points
+run scoreboard objectives setdisplay list points
+run bossbar add letterpress:bar {"text":"The name of the boss bar"}
+run bossbar set letterpress:bar players @a
+run experience set @p 42 levels
+run give @p stone 64
+run give @p torch 17
+# The slot under the middle of the window, with a name and lore of several widths.
+<1.17: run replaceitem entity @p container.13 diamond_sword{display:{Name:'{"text":"A sword with a long name, gjpqy"}',Lore:['{"text":"A line of lore that is somewhat longer than the name of it"}','{"text":"Short"}']},Enchantments:[{id:"sharpness",lvl:3}]}
+>=1.17: <1.20.5: run item replace entity @p container.13 with diamond_sword{display:{Name:'{"text":"A sword with a long name, gjpqy"}',Lore:['{"text":"A line of lore that is somewhat longer than the name of it"}','{"text":"Short"}']},Enchantments:[{id:"sharpness",lvl:3}]}
+>=1.20.5: <1.21.5: run item replace entity @p container.13 with diamond_sword[custom_name='{"text":"A sword with a long name, gjpqy"}',lore=['{"text":"A line of lore that is somewhat longer than the name of it"}','{"text":"Short"}'],enchantments={"minecraft:sharpness":3}]
+>=1.21.5: run item replace entity @p container.13 with diamond_sword[custom_name={text:"A sword with a long name, gjpqy"},lore=[{text:"A line of lore that is somewhat longer than the name of it"},{text:"Short"}],enchantments={"minecraft:sharpness":3}]
+hud on
+# The chat of the commands fades first.
+wait 240
+run title @a times 0 100 0
+run title @a subtitle {"text":"and the subtitle under it"}
+run title @a title {"text":"The title"}
+run title @a actionbar {"text":"The line above the hotbar"}
+wait 10
+screenshot 01-title-sidebar-bossbar-sign
+wait 120
+screenshot 02-sign-names
+keydown TAB
+wait 10
+screenshot 03-player-list
+keyup TAB
+key F3
+wait 20
+screenshot 04-debug
+key F3
+wait 10
+key E
+wait 10
+mouseup 265 160
+wait 10
+screenshot 05-tooltip
+key ESCAPE
+wait 10
+run tellraw @a {"text":"A long message that the chat has to wrap: the quick brown fox jumps over the lazy dog, and then it jumps back over the lazy dog, and at the end of the day both of them are tired."}
+run tellraw @a [{"text":"Mixed "},{"text":"bold italic ","bold":true,"italic":true},{"text":"underlined bold","bold":true,"underlined":true},{"text":" \u2603 \u2764 \u2192 \u00e9\u0301 \u0e01\u0e34\u0e19 \u05e9\u05dc\u05d5\u05dd \u0633\u0644\u0627\u0645 \ud83d\ude00 end"}]
+run tellraw @a [{"text":"Obfuscated: "},{"text":"hidden words","obfuscated":true}]
+key T
+wait 4
+type Text in the chat input
+wait 20
+key LEFT
+key LEFT
+key LEFT
+wait 8
+screenshot 06-chat-wrapped-input
+key ESCAPE
+wait 10
+key ESCAPE
+wait 20
+screenshot 07-pause-menu
+key ESCAPE
+mod off
+waitfonts
+wait 240
+screenshot 08-mod-off-sign-names
+key F3
+wait 20
+screenshot 09-mod-off-debug
+key F3
+wait 10
+key E
+wait 10
+mouseup 265 160
+wait 10
+screenshot 10-mod-off-tooltip
+key ESCAPE
+wait 10
+key T
+wait 20
+screenshot 11-mod-off-chat
+key ESCAPE
+wait 10
+quit

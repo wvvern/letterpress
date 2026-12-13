@@ -1,0 +1,57 @@
+package dev.letterpress.core.font;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicInteger;
+
+final class FakeFace implements Face {
+    private final int[] firstAndLastOfEachRange;
+    float advance = 0.5f, left = 0.05f, top = -0.7f, right = 0.45f, bottom = 0f;
+    float shiftOfItalic;
+    int coverage = 255, lostToACut, coverageOfOddPixels = -1;
+    volatile boolean failsToMeasure, failsToCover;
+    volatile Runnable beforeEachMeasure = () -> {};
+    final AtomicInteger measured = new AtomicInteger();
+    final Set<Integer> stylesCovered = Collections.synchronizedSet(new TreeSet<Integer>());
+
+    FakeFace(int... firstAndLastOfEachRange) {
+        this.firstAndLastOfEachRange = firstAndLastOfEachRange;
+    }
+
+    @Override
+    public boolean has(int codePoint) {
+        for (int i = 0; i < firstAndLastOfEachRange.length; i += 2) {
+            if (codePoint >= firstAndLastOfEachRange[i] && codePoint <= firstAndLastOfEachRange[i + 1]) return true;
+        }
+        return false;
+    }
+
+    @Override
+    public Measures measure(int codePoint, int style) {
+        if (failsToMeasure) throw new IllegalStateException("cannot measure");
+        if (!has(codePoint)) return null;
+        beforeEachMeasure.run();
+        measured.incrementAndGet();
+        float shift = (style & GlyphSet.ITALIC) == 0 ? 0f : shiftOfItalic;
+        return codePoint == ' ' ? new Measures(advance, 0f, 0f, 0f, 0f) : new Measures(advance, left + shift, top, right + shift, bottom);
+    }
+
+    @Override
+    public Outline outline(int codePoint, int style) {
+        if (failsToCover) throw new IllegalStateException("cannot draw");
+        if (!has(codePoint) || codePoint == ' ') return null;
+        stylesCovered.add(style);
+        return new Outline(new float[] {left, right, right, left}, new float[] {top, top, bottom, bottom}, new int[] {4});
+    }
+
+    @Override
+    public byte[] cover(Outline outline, float cut, int width, int height) {
+        if (failsToCover) throw new IllegalStateException("cannot draw");
+        byte[] out = new byte[width * height];
+        Arrays.fill(out, (byte) (cut > 0f ? coverage - lostToACut : coverage));
+        for (int i = 1; i < out.length && coverageOfOddPixels >= 0; i += 2) out[i] = (byte) coverageOfOddPixels;
+        return out;
+    }
+}

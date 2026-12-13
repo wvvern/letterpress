@@ -1,0 +1,19 @@
+# The smallest run: the game starts with the mod, shows the title screen and the settings screen, and quits.
+# It needs no font and no world, so it passes on a build whose font stack is empty.
+wait 100
+screenshot 01-title
+# The part of the frame inside the Multiplayer button at the GUI scale "auto" of the harness window. The panorama
+# behind the title screen turns before 1.19.4, and a button holds still, so shots.txt compares the text there.
+keepframe 35 49.5 65 55
+wait 40
+framesame title-still
+settings open
+wait 20
+expect open
+screenshot 02-settings
+settings close
+wait 10
+expect closed
+fonts
+glyphs Aa0
+quit
