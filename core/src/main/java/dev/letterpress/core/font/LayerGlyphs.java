@@ -78,6 +78,11 @@ final class LayerGlyphs {
     // as a whole, so that it does not stand out among its neighbours. Smoothing 0 has no faint pixels, so there it keeps its full strength.
     private int[] visible(Outline outline, float cut, Geometry.Placement p) {
         byte[] coverage = layer.font.cover(outline, cut, p.width, p.height);
+        // Too many sides for a cut, so it keeps its own weight.
+        if (coverage == null) {
+            Outline uncut = outline.fittedInto(p.width, p.height);
+            return PixelMath.argb(layer.font.cover(uncut, 0f, p.width, p.height), alphaByCoverage, rgb);
+        }
         if (PixelMath.strongest(coverage) >= weakestVisibleCoverage) return PixelMath.argb(coverage, alphaByCoverage, rgb);
         // The picture has the size of the ink after the cut, so the outline can be larger.
         Outline whole = outline.fittedInto(p.width, p.height);

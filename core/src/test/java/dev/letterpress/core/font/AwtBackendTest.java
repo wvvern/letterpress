@@ -297,4 +297,22 @@ class AwtBackendTest {
         assertTrue(catalog.find("a.ttf").latin);
         assertFalse(catalog.find("b.ttf").latin);
     }
+
+    @Test
+    void aCutTakesNothingWhereThePartsOfALetterLieOverEachOther() throws IOException {
+        write("a.ttf", new TestFont(FAMILY, "Regular").bytes());
+        Face face = backend.open(backend.scan().find("a.ttf"));
+        Outline whole = new Outline(new float[] {2f, 18f, 18f, 2f}, new float[] {2f, 2f, 18f, 18f}, new int[] {4});
+        Outline parts = new Outline(new float[] {2f, 12f, 12f, 2f, 8f, 18f, 18f, 8f}, new float[] {2f, 2f, 18f, 18f, 2f, 2f, 18f, 18f},
+                new int[] {4, 8});
+        assertEquals(sum(face.cover(whole, 1f, 20, 20)), sum(face.cover(parts, 1f, 20, 20)));
+    }
+
+    @Test
+    void anOutlineWithTooManySidesIsNotCut() throws IOException {
+        write("a.ttf", new TestFont(FAMILY, "Regular").bytes());
+        Face face = backend.open(backend.scan().find("a.ttf"));
+        assertNull(face.cover(OuterEdgesTest.comb(4000), 1f, 40, 40));
+        assertNotNull(face.cover(OuterEdgesTest.comb(4000), 0f, 40, 40));
+    }
 }

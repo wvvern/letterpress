@@ -10,7 +10,7 @@ public interface Face {
 
     /**
      * The outline is in pixels of the picture; {@code cut} pixels inside its edge stay empty.
-     * The result is 0 to 255 for each pixel, rows from the top.
+     * The result is 0 to 255 for each pixel, rows from the top, or null when the outline has too many sides for a cut.
      */
     byte[] cover(Outline outline, float cut, int width, int height);
 }

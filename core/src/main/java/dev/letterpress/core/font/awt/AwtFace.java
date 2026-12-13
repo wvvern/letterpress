@@ -3,6 +3,7 @@ package dev.letterpress.core.font.awt;
 import dev.letterpress.core.font.Face;
 import dev.letterpress.core.font.GlyphSet;
 import dev.letterpress.core.font.Measures;
+import dev.letterpress.core.font.OuterEdges;
 import dev.letterpress.core.font.Outline;
 
 import java.awt.BasicStroke;
@@ -76,6 +77,8 @@ final class AwtFace implements Face {
 
     @Override
     public byte[] cover(Outline outline, float cut, int width, int height) {
+        float[] edges = cut > 0f ? OuterEdges.of(outline) : null;
+        if (cut > 0f && edges == null) return null;
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_GRAY);
         Path2D.Float path = new Path2D.Float(Path2D.WIND_NON_ZERO, outline.x.length + 2 * outline.ends.length);
         for (int polygon = 0, first = 0; polygon < outline.ends.length; first = outline.ends[polygon++]) {
@@ -92,7 +95,12 @@ final class AwtFace implements Face {
             if (cut > 0f) {
                 g.setColor(UNCOVERED);
                 g.setStroke(new BasicStroke(2f * cut, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g.draw(path);
+                Path2D.Float sides = new Path2D.Float(Path2D.WIND_NON_ZERO, edges.length / 2);
+                for (int i = 0; i < edges.length; i += 4) {
+                    sides.moveTo(edges[i], edges[i + 1]);
+                    sides.lineTo(edges[i + 2], edges[i + 3]);
+                }
+                g.draw(sides);
             }
         } finally {
             g.dispose();

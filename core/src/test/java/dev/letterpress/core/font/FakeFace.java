@@ -13,7 +13,7 @@ final class FakeFace implements Face {
     float advance = 0.5f, left = 0.05f, top = -0.7f, right = 0.45f, bottom = 0f;
     float shiftOfItalic, thinnestCoveredHeight;
     int coverage = 255, lostToACut, coverageOfOddPixels = -1;
-    volatile boolean failsToMeasure, failsToCover;
+    volatile boolean failsToMeasure, failsToCover, refusesToCut;
     volatile Runnable beforeEachMeasure = () -> {};
     final AtomicInteger measured = new AtomicInteger();
     final Set<Integer> stylesCovered = Collections.synchronizedSet(new TreeSet<Integer>());
@@ -51,6 +51,7 @@ final class FakeFace implements Face {
     @Override
     public byte[] cover(Outline outline, float cut, int width, int height) {
         if (failsToCover) throw new IllegalStateException("cannot draw");
+        if (refusesToCut && cut > 0f) return null;
         byte[] out = new byte[width * height];
         if (heightOf(outline) < thinnestCoveredHeight) return out;
         Arrays.fill(out, (byte) (cut > 0f ? coverage - lostToACut : coverage));

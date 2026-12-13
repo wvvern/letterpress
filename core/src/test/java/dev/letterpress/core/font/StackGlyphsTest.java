@@ -228,6 +228,14 @@ class StackGlyphsTest {
     }
 
     @Test
+    void aCharacterThatCannotBeCutKeepsItsOwnWeight() {
+        narrow.refusesToCut = true;
+        Tuning thin = Tuning.DEFAULT.withWeight(-100).withSize(16f);
+        int[] pixels = only(new Layer("Narrow", thin, null), narrow, 8f).glyph('A', GlyphSet.REGULAR).pixels();
+        assertEquals(255, pixels[0] >>> 24, "as strong as its neighbours");
+    }
+
+    @Test
     void equalStrokesAreEqualWhereverTheyStart() {
         for (float left = 0f; left < 0.2f; left += 0.01f) {
             narrow.left = left;
