@@ -141,11 +141,11 @@ final class Ui {
         return wide;
     }
 
-    /** A name that the mod drew, in place of its words. slot: a name for its texture, which the next picture there takes over. */
-    void picture(String slot, Image image, String name, float x, float y, float w, float h, int argb) {
+    /** A name that the mod drew, in place of its words. */
+    void picture(String id, Image image, String name, float x, float y, float w, float h, int argb) {
         float wide = (float) image.width / c.scale(), high = (float) image.height / c.scale();
         c.clip(x, Math.max(y, areaTop), x + w, Math.min(y + h, areaBottom));
-        c.image(slot, image, x, y + (h - high) / 2, wide, high, argb);
+        c.image(id, image, x, y + (h - high) / 2, wide, high, argb);
         c.unclip();
         state.labels.add(new State.Label(name, name, true, x, y + (h - LINE) / 2, Math.min(w, wide)));
         if (wide > w && (keyed || over(x, y, w, h, null))) tip(name, x, y, h);
