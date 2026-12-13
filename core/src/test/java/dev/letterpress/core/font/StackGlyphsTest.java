@@ -50,6 +50,19 @@ class StackGlyphsTest {
     }
 
     @Test
+    void aFontOfColorPicturesInFirstPlaceLeavesSpacesAndDigitsToTheNextFont() {
+        FakeFace emoji = new FakeFace(' ', '9', 0x1F600, 0x1F60F);
+        emoji.advance = 1.2f;
+        for (int cp = ' '; cp <= '9'; cp++) emoji.blank.add(cp);
+        emoji.blank.add(0x1F600);
+        GlyphSet set = FontStack.of(Arrays.asList(loaded(new Layer("Emoji"), emoji), loaded(new Layer("Narrow"), narrow)), true).at(2f);
+        for (int cp : new int[] {' ', '7', '#'}) assertEquals(5f, set.glyph(cp, GlyphSet.REGULAR).advance, EPS, "code point " + cp);
+        assertFalse(set.glyph('7', GlyphSet.REGULAR).blank());
+        assertNull(set.glyph(0x1F600, GlyphSet.REGULAR), "the game draws a picture that no font can");
+        assertFalse(set.glyph(0x1F601, GlyphSet.REGULAR).blank());
+    }
+
+    @Test
     void aCodePointGoesToTheFirstLayerThatTakesItAndHasIt() {
         GlyphSet set = stack(true, capitals(), new Layer("Wide")).at(2f);
         assertEquals(5f, set.glyph('A', GlyphSet.REGULAR).advance, EPS, "the upper layer: half of the em square of 10");

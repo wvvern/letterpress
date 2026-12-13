@@ -8,6 +8,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 final class FakeFace implements Face {
     private final int[] firstAndLastOfEachRange;
+    /** In the font, but without a shape, as the letters of a font of color pictures are. */
+    final Set<Integer> blank = new TreeSet<Integer>(Collections.singleton((int) ' '));
     float advance = 0.5f, left = 0.05f, top = -0.7f, right = 0.45f, bottom = 0f;
     float shiftOfItalic, thinnestCoveredHeight;
     int coverage = 255, lostToACut, coverageOfOddPixels = -1;
@@ -35,13 +37,13 @@ final class FakeFace implements Face {
         beforeEachMeasure.run();
         measured.incrementAndGet();
         float shift = (style & GlyphSet.ITALIC) == 0 ? 0f : shiftOfItalic;
-        return codePoint == ' ' ? new Measures(advance, 0f, 0f, 0f, 0f) : new Measures(advance, left + shift, top, right + shift, bottom);
+        return blank.contains(codePoint) ? new Measures(advance, 0f, 0f, 0f, 0f) : new Measures(advance, left + shift, top, right + shift, bottom);
     }
 
     @Override
     public Outline outline(int codePoint, int style) {
         if (failsToCover) throw new IllegalStateException("cannot draw");
-        if (!has(codePoint) || codePoint == ' ') return null;
+        if (!has(codePoint) || blank.contains(codePoint)) return null;
         stylesCovered.add(style);
         return new Outline(new float[] {left, right, right, left}, new float[] {top, top, bottom, bottom}, new int[] {4});
     }

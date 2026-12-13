@@ -70,6 +70,32 @@ class OpenFontTest {
     }
 
     @Test
+    void aLetterDigitOrSignWithoutAShapeIsMissing() {
+        for (int cp : new int[] {'A', '7', '#', 0xA9, 0x4E2D, 0xAD}) face.blank.add(cp);
+        OpenFont font = load();
+        for (int cp : new int[] {'A', '7', '#', 0xA9, 0x4E2D}) assertFalse(font.has(cp), "code point " + cp);
+        for (int cp : new int[] {'B', '8', ' ', 0xA0}) assertTrue(font.has(cp), "code point " + cp);
+    }
+
+    @Test
+    void charactersThatAreBlankInEveryFontStay() {
+        FakeFace hangulAndBraille = new FakeFace(0x3131, 0x3164, 0x2800, 0x28FF);
+        hangulAndBraille.blank.addAll(Arrays.asList(0x3164, 0x2800));
+        OpenFont font = OpenFont.load(ENTRY, hangulAndBraille, platform, progress::incrementAndGet);
+        assertTrue(font.has(0x3164) && font.has(0x2800));
+    }
+
+    @Test
+    void aFontThatDrawsNoLetterAndNoDigitHasNoSpace() {
+        FakeFace pictures = new FakeFace(' ', '9', 0xA0, 0xA0, 0x2600, 0x26FF);
+        for (int cp = '0'; cp <= '9'; cp++) pictures.blank.add(cp);
+        pictures.blank.add(0xA0);
+        OpenFont font = OpenFont.load(ENTRY, pictures, platform, progress::incrementAndGet);
+        for (int cp : new int[] {' ', 0xA0, '5'}) assertFalse(font.has(cp), "code point " + cp);
+        assertTrue(font.has(0x2600));
+    }
+
+    @Test
     void warnsOnlyOnce() {
         OpenFont font = load();
         font.warnOnce(new IllegalStateException("first"));

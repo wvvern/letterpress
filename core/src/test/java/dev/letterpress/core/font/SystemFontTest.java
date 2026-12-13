@@ -68,6 +68,19 @@ class SystemFontTest {
     }
 
     @Test
+    void aRealFontOfColorEmojiTakesNoDigitAndNoSpace() throws java.io.IOException {
+        FontEntry emoji = real.catalog.find("Noto Color Emoji");
+        assumeTrue(emoji != null, "this machine has no Noto Color Emoji");
+        LoadedLayer first = new LoadedLayer(new Layer("Noto Color Emoji"), OpenFont.load(emoji, real.backend.open(emoji), real.platform, () -> {}));
+        GlyphSet alone = real.glyphs(Tuning.DEFAULT, 2f);
+        GlyphSet both = FontStack.of(Arrays.asList(first, new LoadedLayer(new Layer(real.entry.face), real.font)), true).at(2f);
+        for (char c : TEXT.toCharArray()) {
+            assertEquals(alone.glyph(c, GlyphSet.REGULAR).advance, both.glyph(c, GlyphSet.REGULAR).advance, EPS, "advance of " + c);
+            assertEquals(ink(alone.glyph(c, GlyphSet.REGULAR)), ink(both.glyph(c, GlyphSet.REGULAR)), "ink of " + c);
+        }
+    }
+
+    @Test
     void theCatalogHasTheFontsOfTheSystemWithoutTheOnesTheJvmMakesUp() {
         assertFalse(real.catalog.entries().isEmpty());
         for (FontEntry entry : real.catalog.entries()) {

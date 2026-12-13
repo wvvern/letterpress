@@ -8,6 +8,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 final class OpenFont {
     private static final String PROBE = "Ag0", STROKE_SAMPLES = "HEnoel";
+    // The Hangul fillers and the Braille cell without dots.
+    private static final String BLANK_IN_EVERY_FONT = "\u115f\u1160\u3164\uffa0\u2800";
     private static final int PROBE_SIDE = 8, MOST_OTHER_SAMPLES_TRIED = 64;
     private static final Projection PROBE_PROJECTION = Projection.plain(PROBE_SIDE, 0f, PROBE_SIDE);
     private static final int MEASURES_BETWEEN_PROGRESS = 256;
@@ -32,8 +34,9 @@ final class OpenFont {
     static OpenFont load(FontEntry entry, Face face, Platform platform, Runnable progress) {
         OpenFont font = new OpenFont(entry.face, face, platform, codePointsOf(face));
         font.drawProbeInEveryStyle();
-        font.findProportionsOfEveryStyle();
         font.measureEveryCodePoint(progress);
+        font.leaveOutWhatHasNoShape();
+        font.findProportionsOfEveryStyle();
         return font;
     }
 
@@ -81,6 +84,36 @@ final class OpenFont {
         for (int cp = codePoints.nextSetBit(0); cp >= 0; cp = codePoints.nextSetBit(cp + 1)) {
             measure(cp, GlyphSet.REGULAR);
             if (++measured % MEASURES_BETWEEN_PROGRESS == 0) progress.run();
+        }
+    }
+
+    // A font of color pictures, such as one of emoji, gives its glyphs without an outline, also those of digits and spaces. The fonts after it
+    // draw these then. A space goes with the letters and digits of its font.
+    private void leaveOutWhatHasNoShape() {
+        boolean writes = false;
+        BitSet spaces = new BitSet();
+        for (int cp = codePoints.nextSetBit(0); cp >= 0; cp = codePoints.nextSetBit(cp + 1)) {
+            Measures measured = measure(cp, GlyphSet.REGULAR);
+            boolean drawn = measured != null && measured.hasOutline();
+            if (Character.isSpaceChar(cp)) spaces.set(cp);
+            else if (drawn) writes |= Character.isLetterOrDigit(cp);
+            else if (needsAShape(cp)) codePoints.clear(cp);
+        }
+        if (!writes) codePoints.andNot(spaces);
+    }
+
+    private static boolean needsAShape(int codePoint) {
+        if (BLANK_IN_EVERY_FONT.indexOf(codePoint) >= 0) return false;
+        switch (Character.getType(codePoint)) {
+            case Character.CONTROL:
+            case Character.FORMAT:
+            case Character.PRIVATE_USE:
+            case Character.NON_SPACING_MARK:
+            case Character.ENCLOSING_MARK:
+            case Character.COMBINING_SPACING_MARK:
+                return false;
+            default:
+                return true;
         }
     }
 
