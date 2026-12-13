@@ -4,6 +4,8 @@ import dev.letterpress.core.config.Tuning;
 
 final class LayerGlyphs {
     private static final int WEAKEST_VISIBLE_ALPHA = 64;
+    // Java samples the edges of a pixel in 8 rows, and a thinner stroke can lie between two of them.
+    private static final float MARGIN_THAT_MEETS_A_SAMPLE = 0.25f;
 
     private final LoadedLayer layer;
     private final Geometry[] geometryByStyle = new Geometry[GlyphSet.STYLES];
@@ -78,7 +80,9 @@ final class LayerGlyphs {
         byte[] coverage = layer.font.cover(outline, cut, p.width, p.height);
         if (PixelMath.strongest(coverage) >= weakestVisibleCoverage) return PixelMath.argb(coverage, alphaByCoverage, rgb);
         // The picture has the size of the ink after the cut, so the outline can be larger.
-        if (cut > 0f) coverage = layer.font.cover(outline.fittedInto(p.width, p.height), 0f, p.width, p.height);
+        Outline whole = outline.fittedInto(p.width, p.height);
+        if (cut > 0f) coverage = layer.font.cover(whole, 0f, p.width, p.height);
+        if (PixelMath.strongest(coverage) == 0) coverage = layer.font.cover(whole.grown(MARGIN_THAT_MEETS_A_SAMPLE), 0f, p.width, p.height);
         return PixelMath.argb(PixelMath.stretched(coverage), faintAlphaByCoverage, rgb);
     }
 }

@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 final class FakeFace implements Face {
     private final int[] firstAndLastOfEachRange;
     float advance = 0.5f, left = 0.05f, top = -0.7f, right = 0.45f, bottom = 0f;
-    float shiftOfItalic;
+    float shiftOfItalic, thinnestCoveredHeight;
     int coverage = 255, lostToACut, coverageOfOddPixels = -1;
     volatile boolean failsToMeasure, failsToCover;
     volatile Runnable beforeEachMeasure = () -> {};
@@ -50,8 +50,18 @@ final class FakeFace implements Face {
     public byte[] cover(Outline outline, float cut, int width, int height) {
         if (failsToCover) throw new IllegalStateException("cannot draw");
         byte[] out = new byte[width * height];
+        if (heightOf(outline) < thinnestCoveredHeight) return out;
         Arrays.fill(out, (byte) (cut > 0f ? coverage - lostToACut : coverage));
         for (int i = 1; i < out.length && coverageOfOddPixels >= 0; i += 2) out[i] = (byte) coverageOfOddPixels;
         return out;
+    }
+
+    private static float heightOf(Outline outline) {
+        float least = Float.POSITIVE_INFINITY, most = Float.NEGATIVE_INFINITY;
+        for (float y : outline.y) {
+            least = Math.min(least, y);
+            most = Math.max(most, y);
+        }
+        return most - least;
     }
 }

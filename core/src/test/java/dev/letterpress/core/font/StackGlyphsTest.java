@@ -158,6 +158,38 @@ class StackGlyphsTest {
     }
 
     @Test
+    void addedSpacingComesAfterTheLetterAndLeavesItsShape() {
+        // The H and the f of DejaVu Sans. The f reaches over its own advance.
+        float[][] advanceAndInk = {{0.752f, 0.098f, 0.654f}, {0.352f, 0.023f, 0.371f}};
+        for (float[] letter : advanceAndInk) {
+            narrow.advance = letter[0];
+            narrow.left = letter[1];
+            narrow.right = letter[2];
+            for (float scale = 1f; scale <= 4f; scale++) {
+                Glyph plain = only(new Layer("Narrow"), narrow, scale).glyph('l', GlyphSet.REGULAR);
+                for (int spacing = 1; spacing <= 30; spacing++) {
+                    Glyph spaced = only(new Layer("Narrow", Tuning.DEFAULT.withSpacing(spacing), null), narrow, scale).glyph('l', GlyphSet.REGULAR);
+                    String what = "advance " + letter[0] + " at scale " + scale + " spacing " + spacing;
+                    assertEquals(plain.width, spaced.width, what);
+                    assertEquals(plain.left, spaced.left, what);
+                    assertEquals(Math.round(spacing / 100f * 10f * scale), (spaced.advance - plain.advance) * scale, EPS, what);
+                }
+            }
+        }
+    }
+
+    @Test
+    void aBarThatIsThinnerThanTheSamplesOfAPixelStaysVisible() {
+        narrow.thinnestCoveredHeight = 0.125f;
+        narrow.top = -0.305f;
+        narrow.bottom = -0.3f;
+        for (int weight : new int[] {0, -100}) {
+            Glyph bar = only(new Layer("Narrow", Tuning.DEFAULT.withWeight(weight), null), narrow, 1f).glyph('_', GlyphSet.REGULAR);
+            assertTrue(bar.pixels()[0] >>> 24 >= 64, "weight " + weight + ": " + (bar.pixels()[0] >>> 24));
+        }
+    }
+
+    @Test
     void aFaintCharacterKeepsItsWeakerPixels() {
         narrow.coverage = 50;
         narrow.coverageOfOddPixels = 35;

@@ -40,7 +40,7 @@ final class Geometry {
     final float shear;
     final float outset;
     final int baselineRow;
-    final float spacing;
+    final int spacing;
     // In GUI pixels, as a Glyph carries them; every other length here is in font pixels.
     final float shadowOffset, boldOffset;
     private final Rows rows;
@@ -59,7 +59,7 @@ final class Geometry {
         leastSideOfAStem = LEAST_SIDE_OF_A_STEM * em;
         mostStem = MOST_STEMS_IN_A_STROKE * styled.stem * em;
         baselineRow = Math.round((GAME_BASELINE + tuning.baseline) * scale);
-        spacing = tuning.spacing / 100f * em;
+        spacing = Math.round(tuning.spacing / 100f * em);
         shadowOffset = tuning.shadow == 0 ? 0f : Math.max(1, Math.round(tuning.shadow / 100f * scale)) / scale;
         boldOffset = Math.max(1, Math.round(BOLD_OFFSET_EM * em)) / scale;
     }

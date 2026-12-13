@@ -21,12 +21,14 @@ final class Cell {
     // The advance is rounded by itself, so that equal advances of the font (monospaced fonts, digits) stay equal. The rooms at both
     // sides are rounded by themselves too, which keeps the rhythm of the letters, and the width of the ink takes up the difference.
     // A single stroke keeps its width, and its two sides share the difference.
-    void fit(float exactAdvance, float spacing) {
-        float exactRoom = exactAdvance - exactLeft - exactWidth;
-        boolean lettersStayApart = exactRoom - spacing > -MOST_OVERLAP_OF_THE_FONT_THAT_STILL_GETS_A_GAP;
+    // Space that is added comes after the fit, so that a letter has the same shape at each spacing from 0 up.
+    void fit(float exactAdvance, int spacing) {
+        int addedSpace = Math.max(0, spacing);
+        float exactRoom = exactAdvance - addedSpace - exactLeft - exactWidth;
+        boolean lettersStayApart = exactRoom - Math.min(0, spacing) > -MOST_OVERLAP_OF_THE_FONT_THAT_STILL_GETS_A_GAP;
         int room = lettersStayApart ? Math.max(1, Math.round(exactRoom)) : Math.round(exactRoom);
         int leastLeft = Math.min(0, left);
-        advance = Math.max(1, Math.round(exactAdvance));
+        advance = Math.max(1, Math.round(exactAdvance - addedSpace));
         if (!singleStroke) {
             int widthWithAGap = advance - 1 - leastLeft;
             int least = Math.max((int) Math.ceil(LEAST_SHARE_OF_A_WIDTH * exactWidth), Math.min((int) Math.floor(exactWidth), widthWithAGap));
@@ -39,5 +41,6 @@ final class Cell {
         } else if (room < 0) {
             left = Math.max(left, advance + 1 - width);
         }
+        advance += addedSpace;
     }
 }
