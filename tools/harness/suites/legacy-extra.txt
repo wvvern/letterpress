@@ -42,7 +42,8 @@ screenshot 05-font-list
 tune weight 0
 # The mod list measures its names when it opens again, so the font must be the final one by then.
 waitfonts
-menu click done
+# Done would close the mod list too; the arrow goes back to it.
+menu click back
 wait 10
 menu screen ModList
 screenshot 06-back-in-mod-list

@@ -8,5 +8,6 @@ menu screen MenuScreen
 menu walk
 menu click done
 wait 10
-menu screen none
+modern: menu screen TitleScreen
+legacy: menu screen GuiMainMenu
 quit
