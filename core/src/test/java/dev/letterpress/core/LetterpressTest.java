@@ -330,6 +330,17 @@ class LetterpressTest {
     }
 
     @Test
+    void anEditOfTheFileKeepsTheIdsOfTheLayers() throws IOException {
+        start();
+        mod.apply(Config.defaults().withLayers(Arrays.asList(new Layer("A"), new Layer("B"))));
+        int id = mod.config().layers.get(1).id;
+        writeAsAnotherProgram("{ \"layers\": [{ \"font\": \"B\", \"size\": 12 }] }");
+        tick(TICKS_TO_THE_FILE_CHECK);
+        assertEquals(0, mod.config().indexOf(id));
+        assertEquals(12f, mod.config().layers.get(0).tuning.size);
+    }
+
+    @Test
     void anEditOfWhatIsNotUnderstoodIsLoadedAndKept() throws IOException {
         start();
         writeAsAnotherProgram("{ \"theme\": 5 }");

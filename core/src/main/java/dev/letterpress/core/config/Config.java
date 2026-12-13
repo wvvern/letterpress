@@ -72,6 +72,57 @@ public final class Config {
         return withLayers(next);
     }
 
+    /** The same config when the list is full. */
+    public Config withLayerAdded(int index, Layer layer) {
+        if (layers.size() >= MAX_LAYERS) return this;
+        List<Layer> next = new ArrayList<Layer>(layers);
+        next.add(index, layer);
+        return withLayers(next);
+    }
+
+    public Config withLayerMoved(int from, int to) {
+        List<Layer> next = new ArrayList<Layer>(layers);
+        next.add(to, next.remove(from));
+        return withLayers(next);
+    }
+
+    public Config withoutLayer(int index) {
+        List<Layer> next = new ArrayList<Layer>(layers);
+        next.remove(index);
+        return withLayers(next);
+    }
+
+    /** The place of the layer with this id, or -1. */
+    public int indexOf(int layerId) {
+        for (int i = 0; i < layers.size(); i++) if (layers.get(i).id == layerId) return i;
+        return -1;
+    }
+
+    /** For a config that was read again: a layer gets the id of the one before that is equal, or else of the next one with its font. */
+    public Config withIdsOf(Config before) {
+        List<Layer> free = new ArrayList<Layer>(before.layers), next = new ArrayList<Layer>(layers);
+        for (int i = 0; i < next.size(); i++) {
+            int same = free.indexOf(next.get(i));
+            if (same >= 0) next.set(i, free.remove(same));
+        }
+        for (int i = 0; i < next.size(); i++) {
+            if (before.indexOf(next.get(i).id) >= 0) continue;
+            for (Layer layer : free) {
+                if (!layer.font.equals(next.get(i).font)) continue;
+                next.set(i, next.get(i).withId(layer.id));
+                free.remove(layer);
+                break;
+            }
+        }
+        return new Config(enabled, next, keepPackGlyphs, blocked, settingsKey, toggleKey, kept);
+    }
+
+    public Config withUnblocked(List<String> names) {
+        List<String> stillBlocked = new ArrayList<String>(blocked);
+        for (String name : names) stillBlocked.removeIf(name::equalsIgnoreCase);
+        return withBlocked(stillBlocked);
+    }
+
     public boolean isBlocked(String font) {
         for (String name : blocked) if (name.equalsIgnoreCase(font)) return true;
         return false;

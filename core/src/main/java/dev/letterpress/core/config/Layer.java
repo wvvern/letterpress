@@ -5,8 +5,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public final class Layer {
+    private static final AtomicInteger IDS = new AtomicInteger();
+
+    // Names this layer while the game runs, also after a change, a move or Undo. It is not in the file and does not count in equals.
+    public final int id;
     public final String font;
     public final Tuning tuning;
     public final List<Range> ranges;
@@ -17,6 +22,11 @@ public final class Layer {
     }
 
     Layer(String font, Tuning tuning, List<Range> ranges, Map<String, Object> kept) {
+        this(IDS.incrementAndGet(), font, tuning, ranges, kept);
+    }
+
+    private Layer(int id, String font, Tuning tuning, List<Range> ranges, Map<String, Object> kept) {
+        this.id = id;
         this.font = font.trim();
         this.tuning = tuning;
         this.ranges = ranges == null || ranges.isEmpty() ? Collections.<Range>emptyList()
@@ -28,15 +38,17 @@ public final class Layer {
         this(font, Tuning.DEFAULT, null);
     }
 
-    public Layer withFont(String value) { return new Layer(value, tuning, ranges, ConfigCodec.without(kept, "font")); }
+    public Layer withFont(String value) { return new Layer(id, value, tuning, ranges, ConfigCodec.without(kept, "font")); }
 
     public Layer withTuning(Tuning value) {
         Map<String, Object> before = ConfigCodec.tuning(tuning), stillKept = kept;
         for (Map.Entry<String, Object> now : ConfigCodec.tuning(value).entrySet()) {
             if (!now.getValue().equals(before.get(now.getKey()))) stillKept = ConfigCodec.without(stillKept, now.getKey());
         }
-        return new Layer(font, value, ranges, stillKept);
+        return new Layer(id, font, value, ranges, stillKept);
     }
+
+    Layer withId(int value) { return new Layer(value, font, tuning, ranges, kept); }
 
     public boolean takes(int codePoint) {
         boolean rangesNotUnderstood = kept.containsKey("ranges");

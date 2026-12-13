@@ -5,7 +5,6 @@ import dev.letterpress.core.config.Layer;
 import dev.letterpress.core.font.FontEntry;
 import dev.letterpress.core.font.LayerStatus;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
@@ -75,11 +74,7 @@ final class Session {
 
     boolean addLayer() {
         if (config().layers.size() >= Config.MAX_LAYERS) return false;
-        boolean added = edit(c -> {
-            List<Layer> layers = new ArrayList<Layer>(c.layers);
-            layers.add(new Layer(""));
-            return c.withLayers(layers);
-        });
+        boolean added = edit(c -> c.withLayerAdded(c.layers.size(), new Layer("")));
         if (added) selectAfterLayersChanged(config().layers.size() - 1);
         return added;
     }
@@ -87,23 +82,14 @@ final class Session {
     void moveSelected(int by) {
         int from = selected(), to = from + by;
         if (from == NONE || to < 0 || to >= config().layers.size()) return;
-        boolean moved = edit(c -> {
-            List<Layer> layers = new ArrayList<Layer>(c.layers);
-            layers.set(from, c.layers.get(to));
-            layers.set(to, c.layers.get(from));
-            return c.withLayers(layers);
-        });
+        boolean moved = edit(c -> c.withLayerMoved(from, to));
         if (moved) selectAfterLayersChanged(to);
     }
 
     void removeSelected() {
         int index = selected();
         if (index == NONE) return;
-        boolean removed = edit(c -> {
-            List<Layer> layers = new ArrayList<Layer>(c.layers);
-            layers.remove(index);
-            return c.withLayers(layers);
-        });
+        boolean removed = edit(c -> c.withoutLayer(index));
         if (removed) selectAfterLayersChanged(index);
     }
 
@@ -138,15 +124,6 @@ final class Session {
         int index = selected();
         if (index == NONE) return;
         List<String> names = FontEntry.namesThatBlock(config().layers.get(index).font, status(index).entry);
-        edit(c -> {
-            List<String> stillBlocked = new ArrayList<String>();
-            for (String blocked : c.blocked) if (!containsIgnoreCase(names, blocked)) stillBlocked.add(blocked);
-            return c.withBlocked(stillBlocked);
-        });
-    }
-
-    private static boolean containsIgnoreCase(List<String> names, String name) {
-        for (String n : names) if (n.equalsIgnoreCase(name)) return true;
-        return false;
+        edit(c -> c.withUnblocked(names));
     }
 }

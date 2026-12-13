@@ -104,7 +104,7 @@ public final class Letterpress {
         if (!edited.isPresent()) {
             platform.showMessage(NAME + ": the config file is not valid, see the log");
         } else if (!edited.get().equals(config)) {
-            adopt(edited.get());
+            adopt(edited.get().withIdsOf(config));
             platform.showMessage(NAME + ": config file loaded" + (file.understood() ? "" : ", but not all of it is understood, see the log"));
         }
     }
