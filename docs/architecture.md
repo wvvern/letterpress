@@ -12,7 +12,7 @@ No single toolchain builds both 1.8.9 Forge and 26.x, so `modern/` and `legacy/`
 
 ## Ports
 
-- `Platform` is the port to the game: config directory, logging, messages, keys, clipboard, settings screen, `guiScale()` and `refreshFonts()`. `info` and `warn` may come from any thread, every other call from the client thread.
+- `Platform` is the port to the game: config directory, logging, messages, keys, clipboard, settings screen, whether the game takes bold and italic glyphs (`takesStyledGlyphs()`), `guiScale()` and `refreshFonts()`. `info` and `warn` may come from any thread, every other call from the client thread.
 - `font/GlyphSet` is what an adapter draws with. `Letterpress.glyphs()` returns the current set, or null when the game's own fonts draw everything. A set is immutable; it is replaced only on the client thread, in `Letterpress.clientTick`, right before `Platform.refreshFonts()`.
 - `ui/Canvas` is the drawing port (`fill`, `text`, text width) of the settings screen in core; each version's screen class forwards draw and input events to `ui/SettingsEditor`.
 - `DevHooks` is what a harness build plugs in (`tick`, `screenInput`). `DevMode.hookRan` counts the runs of a mixin hook for the harness. In release jars `DevMode` is a stub that does nothing.
@@ -64,6 +64,14 @@ The config holds up to 8 layers. A layer is one font with its own `Tuning` (the 
 4. A `Glyph` carries its metrics at once. Its picture is drawn on the first `pixels()` call, on the render thread, when the game first shows the character.
 
 `Platform.refreshFonts()` is called only from `Letterpress.clientTick`, never inside a frame, because the game may close the textures of the glyphs it forgets.
+
+### The sample text
+
+`Letterpress.sample` gives the sample of one layer as a picture in real pixels, so a settings screen shows it sharp at any GUI scale, also while the mod is off and in a menu that has letters of its own. The glyphs come from `Stack.startingWith(layer)`: that layer first, then the others in their order.
+
+- `text/Sample` lays the rows out with `LegacyText` and paints glyphs, shadows and bars into the picture. What no layer draws is in `gameTexts`, for the game to draw over the picture.
+- `text/SampleView` paints on a thread of its own, because one sample takes 5 to 10 ms, and of several requests only the newest is painted. The widths of the game's font are asked on the client thread before. While fonts load, the last sample stays.
+- Where the game makes bold and italic itself (1.16.5 to 1.21.8), `font/DerivedStyles` does the same with the regular glyphs, so that the sample does not promise faces that the game does not show.
 
 ### Where fonts come from
 

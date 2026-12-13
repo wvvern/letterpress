@@ -89,6 +89,13 @@ public final class Fonts {
         }
     }
 
+    /** Whether the layer at this place of the last request has a font, or can still get one. */
+    public boolean mayLoad(int layer) {
+        List<LayerStatus> all = status();
+        LayerStatus.State state = layer < all.size() ? all.get(layer).state : LayerStatus.State.LOADING;
+        return state == LayerStatus.State.LOADING || state == LayerStatus.State.OK;
+    }
+
     /** The font that loaded when the last run died, given out once, or null. */
     public String takeCrashed() {
         return guard.takeCrashed();

@@ -25,6 +25,7 @@ final class TestPlatform implements Platform {
     @Override public boolean isKeyDown(Keys.Key key) { return false; }
     @Override public void openSettings() {}
     @Override public String clipboard() { return ""; }
+    @Override public boolean takesStyledGlyphs() { return true; }
     @Override public float guiScale() { return 2f; }
     @Override public void refreshFonts() {}
 }

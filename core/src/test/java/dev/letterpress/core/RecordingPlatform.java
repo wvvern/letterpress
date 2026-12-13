@@ -33,6 +33,7 @@ public final class RecordingPlatform implements Platform {
     @Override public boolean isKeyDown(Keys.Key key) { return keysDown.contains(key.minecraftName); }
     @Override public void openSettings() { settingsOpened++; }
     @Override public String clipboard() { return ""; }
+    @Override public boolean takesStyledGlyphs() { return true; }
     @Override public float guiScale() { return guiScale; }
     @Override public void refreshFonts() { fontRefreshes++; }
 

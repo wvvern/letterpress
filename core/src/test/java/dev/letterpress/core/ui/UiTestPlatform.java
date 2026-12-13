@@ -21,6 +21,7 @@ final class UiTestPlatform implements Platform {
     @Override public boolean isKeyDown(Keys.Key key) { return false; }
     @Override public void openSettings() {}
     @Override public String clipboard() { return clipboard; }
+    @Override public boolean takesStyledGlyphs() { return true; }
     @Override public float guiScale() { return 1f; }
     @Override public void refreshFonts() {}
 }

@@ -6,6 +6,7 @@ import dev.letterpress.core.config.Layer;
 import dev.letterpress.core.config.Tuning;
 import dev.letterpress.core.font.GlyphSet;
 import dev.letterpress.core.font.LayerStatus;
+import dev.letterpress.core.text.Sample;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -327,6 +328,38 @@ class LetterpressTest {
         assertEquals(Config.defaults().withEnabled(false), onDisk());
         assertEquals("{ \"enabled\": fals }", new String(Files.readAllBytes(invalidCopy), StandardCharsets.UTF_8));
         assertEquals(Collections.singletonList("Letterpress: the config file is not valid, see the log"), platform.messages);
+    }
+
+    @Test
+    void theSampleShowsTheFontOfALayerAlsoWhileTheModIsOff() {
+        start();
+        Config shown = showAnyFontOfThisMachine();
+        Layer small = shown.layers.get(0), large = new Layer(small.font, Tuning.DEFAULT.withSize(16f).withColor(0xFF0000), null);
+        mod.apply(shown.withEnabled(false).withLayers(Arrays.asList(small, large)));
+        glyphsOfTheLoadedFonts();
+        await(() -> mostGreenInTheSampleOf(1) == 0);
+        await(() -> mostGreenInTheSampleOf(0) == 255);
+        assertNull(mod.shownGlyphs());
+    }
+
+    @Test
+    void theSampleOfAFontThatIsNotThereIsTextForTheGame() {
+        start();
+        mod.apply(Config.defaults().withLayers(Collections.singletonList(new Layer("No Such Font Of This Test"))));
+        glyphsOfTheLoadedFonts();
+        await(() -> sampleOf(0) != null);
+        assertFalse(sampleOf(0).gameTexts.isEmpty());
+    }
+
+    private Sample sampleOf(int index) {
+        return mod.sample(mod.config().layers.get(index).id, 200f, 50f, 2, text -> 6f);
+    }
+
+    private int mostGreenInTheSampleOf(int index) {
+        Sample sample = sampleOf(index);
+        int most = -1;
+        if (sample != null) for (int pixel : sample.argb) if (pixel >>> 24 == 255) most = Math.max(most, pixel >> 8 & 0xFF);
+        return most;
     }
 
     @Test

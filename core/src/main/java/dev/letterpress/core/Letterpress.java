@@ -1,11 +1,16 @@
 package dev.letterpress.core;
 
 import dev.letterpress.core.config.Config;
+import dev.letterpress.core.config.Layer;
+import dev.letterpress.core.config.Tuning;
+import dev.letterpress.core.font.DerivedStyles;
 import dev.letterpress.core.font.Fonts;
 import dev.letterpress.core.font.GlyphSet;
 import dev.letterpress.core.font.LayerStatus;
 import dev.letterpress.core.font.Stack;
 import dev.letterpress.core.font.awt.AwtBackend;
+import dev.letterpress.core.text.Sample;
+import dev.letterpress.core.text.SampleView;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -29,6 +34,8 @@ public final class Letterpress {
     private boolean olderFontsHidden;
     private volatile GlyphSet shownGlyphs;
     private int ticks;
+    private final SampleView samples = new SampleView();
+    private GlyphSet derivedFrom, derived;
 
     Letterpress(Platform platform) {
         this.platform = platform;
@@ -84,6 +91,27 @@ public final class Letterpress {
             if (!screenOpen) perform(action);
         }
         publishGlyphs();
+    }
+
+    /**
+     * The sample text in the font of this layer, also while the mod is off. What the font does not have comes from the other layers, and then
+     * from the game. Null before the first one is ready; while fonts load, the last one stays. Sizes are GUI pixels.
+     */
+    public Sample sample(int layerId, float width, float height, int scale, Sample.GameFont game) {
+        int index = config.indexOf(layerId);
+        Layer layer = index < 0 ? null : config.layers.get(index);
+        Stack first = layer == null ? null : stack.startingWith(layer);
+        if (first == null && layer != null && fonts.mayLoad(index)) return samples.last();
+        GlyphSet glyphs = (first != null ? first : stack).at(scale);
+        if (glyphs == null) glyphs = GlyphSet.NONE;
+        if (!platform.takesStyledGlyphs()) glyphs = styles(glyphs);
+        return samples.show(glyphs, game, width, height, scale, first != null ? layer.tuning.size : Tuning.DEFAULT.size);
+    }
+
+    private GlyphSet styles(GlyphSet glyphs) {
+        if (derivedFrom != glyphs) derived = new DerivedStyles(glyphs);
+        derivedFrom = glyphs;
+        return derived;
     }
 
     GlyphSet shownGlyphs() {

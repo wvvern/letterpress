@@ -88,6 +88,15 @@ final class ModernPlatform implements Platform {
     }
 
     @Override
+    public boolean takesStyledGlyphs() {
+        //? if >=1.21.9 {
+        return true;
+        //?} else {
+        /*return false;
+        *///?}
+    }
+
+    @Override
     public float guiScale() {
         return (float) Minecraft.getInstance().getWindow().getGuiScale();
     }

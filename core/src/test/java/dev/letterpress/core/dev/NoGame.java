@@ -57,6 +57,8 @@ final class NoGame implements Platform {
 
     @Override public String clipboard() { return ""; }
 
+    @Override public boolean takesStyledGlyphs() { return true; }
+
     @Override public float guiScale() { return 2f; }
 
     @Override public void refreshFonts() {}

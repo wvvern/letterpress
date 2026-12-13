@@ -20,6 +20,9 @@ public interface Platform {
 
     String clipboard();
 
+    // False when the game makes bold and italic text itself, from the regular glyphs.
+    boolean takesStyledGlyphs();
+
     // Device pixels in one GUI pixel.
     float guiScale();
 

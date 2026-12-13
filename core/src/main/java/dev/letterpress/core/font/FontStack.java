@@ -1,5 +1,7 @@
 package dev.letterpress.core.font;
 
+import dev.letterpress.core.config.Layer;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -9,6 +11,8 @@ final class FontStack implements Stack {
     private final boolean keepPackGlyphs;
     private float lastScale;
     private GlyphSet last;
+    private Layer lastFirst;
+    private Stack startingWithIt;
 
     private FontStack(List<LoadedLayer> layers, boolean keepPackGlyphs) {
         this.layers = Collections.unmodifiableList(new ArrayList<LoadedLayer>(layers));
@@ -26,5 +30,21 @@ final class FontStack implements Stack {
             lastScale = deviceScale;
         }
         return last;
+    }
+
+    @Override
+    public synchronized Stack startingWith(Layer layer) {
+        if (layer.equals(lastFirst)) return startingWithIt;
+        for (LoadedLayer loaded : layers) {
+            if (!loaded.layer.equals(layer)) continue;
+            List<LoadedLayer> order = new ArrayList<LoadedLayer>(layers);
+            order.remove(loaded);
+            order.add(0, loaded);
+            lastFirst = layer;
+            // Also a new stack when the layer is the first already: another scale here must not change the last set of the game's text.
+            startingWithIt = of(order, keepPackGlyphs);
+            return startingWithIt;
+        }
+        return null;
     }
 }
