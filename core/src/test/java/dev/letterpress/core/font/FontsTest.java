@@ -79,10 +79,10 @@ class FontsTest {
         throw new AssertionError("still loading after " + WAIT_MILLIS + " ms");
     }
 
-    private NamePicture awaitName(String family) throws InterruptedException {
-        NamePicture picture = null;
+    private LinePicture awaitName(String family) throws InterruptedException {
+        LinePicture picture = null;
         for (long end = System.currentTimeMillis() + WAIT_MILLIS; picture == null && System.currentTimeMillis() < end; Thread.sleep(2)) {
-            picture = fonts.name(family, 2, 200);
+            picture = fonts.name(family, 20, 200);
         }
         return picture;
     }
@@ -94,11 +94,14 @@ class FontsTest {
         assertNotNull(awaitName("Alpha"));
         assertSame(awaitName("Alpha"), awaitName("Alpha"));
         assertNotNull(awaitName("Beta"));
+        LinePicture sample = null;
+        while (sample == null) sample = fonts.sample("Alpha", Language.ENGLISH, 20, 400);
+        assertTrue(sample.width > awaitName("Alpha").width);
         assertFalse(new File(dir, CrashGuard.FILE).exists());
-        assertNull(fonts.name("Broken", 2, 200));
-        assertNull(fonts.name("No such family", 2, 200));
-        for (int i = 0; i <= NamePictures.TICKS_KEPT; i++) fonts.tick();
-        assertNull(fonts.name("Alpha", 2, 200));
+        assertNull(fonts.name("Broken", 20, 200));
+        assertNull(fonts.name("No such family", 20, 200));
+        for (int i = 0; i <= LinePictures.TICKS_KEPT; i++) fonts.tick();
+        assertNull(fonts.name("Alpha", 20, 200));
     }
 
     @Test
@@ -116,9 +119,9 @@ class FontsTest {
     void aFontThatStoppedTheGameDoesNotDrawItsName() throws InterruptedException {
         start().request(config().withBlocked(Collections.singletonList("Alpha")));
         awaitStatus(fonts);
-        fonts.name("Alpha", 2, 200);
+        fonts.name("Alpha", 20, 200);
         assertNotNull(awaitName("Beta"));
-        assertNull(fonts.name("Alpha", 2, 200));
+        assertNull(fonts.name("Alpha", 20, 200));
         assertFalse(backend.opened.contains("Alpha"));
     }
 

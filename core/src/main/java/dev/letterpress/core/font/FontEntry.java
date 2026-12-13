@@ -1,8 +1,10 @@
 package dev.letterpress.core.font;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public final class FontEntry {
     public final String face;
@@ -14,8 +16,8 @@ public final class FontEntry {
     public final boolean bold, italic;
     /** 100 to 900, and 1 to 9 with 5 for the normal width, as font files count them. */
     final int weight, width;
-    /** Has the letters A to Z and a to z and the digits, so that the text of the game changes with it. */
-    public final boolean latin;
+    /** What it can write. The text of the game changes with a font that writes English. */
+    final Set<Language> languages;
     /** Made for text with Latin letters, and not for another script with the plain Latin letters besides it. */
     final boolean madeForLatin;
     /** The player put it there: in the fonts folder or in a font folder of their own. */
@@ -34,13 +36,14 @@ public final class FontEntry {
         int byName = StyleWords.weight(style);
         this.weight = bold && byName < StyleWords.BOLD ? StyleWords.BOLD : byName;
         this.width = StyleWords.width(style);
-        this.latin = this.madeForLatin = true;
+        this.languages = Collections.singleton(Language.ENGLISH);
+        this.madeForLatin = true;
         this.own = fileName != null;
     }
 
     /** names: what the file says, or null. */
-    public FontEntry(String face, String family, String oldFamily, String fileName, FontNames names, boolean latin, boolean madeForLatin,
-                     boolean own) {
+    public FontEntry(String face, String family, String oldFamily, String fileName, FontNames names, Set<Language> languages,
+                     boolean madeForLatin, boolean own) {
         this.face = face;
         this.family = family;
         this.oldFamily = oldFamily;
@@ -51,7 +54,7 @@ public final class FontEntry {
         this.width = names != null && names.width > 0 ? names.width : StyleWords.width(style);
         String lower = style.toLowerCase(Locale.ROOT);
         this.bold = lower.contains("bold") || lower.contains("black") || lower.contains("heavy") || weight >= StyleWords.BOLD;
-        this.latin = latin;
+        this.languages = languages;
         this.madeForLatin = madeForLatin;
         this.own = own || fileName != null;
     }

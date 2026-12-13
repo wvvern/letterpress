@@ -3,9 +3,10 @@ package dev.letterpress.core.font;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
-/** The drawn names of the fonts in view, and which of them are still to draw. Its user keeps two threads apart. */
-final class NamePictures {
+/** The names and the samples of the fonts in view, and which of them are still to draw. Its user keeps two threads apart. */
+final class LinePictures {
     /** Some pages of the list at its largest. */
     static final int MOST_KEPT = 160;
     static final int TICKS_KEPT = 20;
@@ -14,34 +15,39 @@ final class NamePictures {
     /** An entry is the same object as long as its font is the same. */
     static final class Wanted {
         final FontEntry entry;
-        final int scale, room;
+        /** Null for the name of the font. */
+        final Language language;
+        final int em, room;
 
-        Wanted(FontEntry entry, int scale, int room) {
+        Wanted(FontEntry entry, Language language, int em, int room) {
             this.entry = entry;
-            this.scale = scale;
+            this.language = language;
+            this.em = em;
             this.room = room;
         }
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Wanted && ((Wanted) o).entry == entry && ((Wanted) o).scale == scale && ((Wanted) o).room == room;
+            if (!(o instanceof Wanted)) return false;
+            Wanted other = (Wanted) o;
+            return other.entry == entry && other.language == language && other.em == em && other.room == room;
         }
 
         @Override
         public int hashCode() {
-            return 31 * (31 * System.identityHashCode(entry) + scale) + room;
+            return 31 * (31 * (31 * System.identityHashCode(entry) + Objects.hashCode(language)) + em) + room;
         }
     }
 
     private final Map<Wanted, Long> waiting = new LinkedHashMap<Wanted, Long>();
-    /** The one asked for last is at the end. The value is null for a font that cannot write its name. */
-    private final Map<Wanted, NamePicture> kept = new LinkedHashMap<Wanted, NamePicture>(16, 0.75f, true);
+    /** The one asked for last is at the end. The value is null for a font that cannot write it. */
+    private final Map<Wanted, LinePicture> kept = new LinkedHashMap<Wanted, LinePicture>(16, 0.75f, true);
     private long now, lastAsked;
 
-    /** Null for a name that is not drawn yet, or never. */
-    NamePicture ask(Wanted wanted) {
+    /** Null for one that is not drawn yet, or never. */
+    LinePicture ask(Wanted wanted) {
         lastAsked = now;
-        NamePicture picture = kept.get(wanted);
+        LinePicture picture = kept.get(wanted);
         if (picture == null && !kept.containsKey(wanted)) waiting.put(wanted, now);
         return picture;
     }
@@ -59,7 +65,7 @@ final class NamePictures {
         return null;
     }
 
-    void keep(Wanted wanted, NamePicture picture) {
+    void keep(Wanted wanted, LinePicture picture) {
         waiting.remove(wanted);
         kept.put(wanted, picture);
         if (kept.size() > MOST_KEPT) kept.remove(kept.keySet().iterator().next());

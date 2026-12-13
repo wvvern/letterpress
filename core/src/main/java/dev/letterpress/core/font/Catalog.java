@@ -75,7 +75,7 @@ public final class Catalog {
                 own |= e.own;
                 madeForLatin |= e.madeForLatin;
             }
-            int place = FamilyOrder.of(family, own, hasLatin(family), madeForLatin);
+            int place = FamilyOrder.of(family, own, writes(family, Language.ENGLISH), madeForLatin);
             places.put(family, place);
             if (place < FamilyOrder.OF_A_SCRIPT) shown.add(family);
         }
@@ -94,9 +94,8 @@ public final class Catalog {
     /** The fonts of the player first, then the well-known ones for text, the others, and last those for other scripts. */
     public List<String> families() { return families; }
 
-    /** Whether the family can write the Latin letters and the digits. The text of the game hardly changes with one that cannot. */
-    public boolean hasLatin(String family) {
-        for (FontEntry e : faces(family)) if (e.latin) return true;
+    public boolean writes(String family, Language language) {
+        for (FontEntry e : faces(family)) if (e.languages.contains(language)) return true;
         return false;
     }
 
@@ -110,15 +109,16 @@ public final class Catalog {
     }
 
     /**
-     * The families with this text in their name or in an old one, as "Noto Sans Light" of Noto Sans.
+     * The families that write the language, with this text in their name or in an old one, as "Noto Sans Light" of Noto Sans.
      * The case and spaces around the text do not count.
-     * Without a text only the fonts of the player and those made for Latin text: of the others there can be hundreds.
+     * For English without a text only the fonts of the player and those made for Latin text: of the others there can be hundreds.
      */
-    public List<String> familiesWith(String text) {
+    public List<String> families(Language language, String text) {
         String wanted = text.trim().toLowerCase(Locale.ROOT);
-        if (wanted.isEmpty()) return listed.isEmpty() ? families : listed;
         List<String> out = new ArrayList<String>();
-        for (String family : families) if (isNamed(family, wanted)) out.add(family);
+        for (String family : language == Language.ENGLISH && wanted.isEmpty() ? listed : families) {
+            if (writes(family, language) && isNamed(family, wanted)) out.add(family);
+        }
         return out;
     }
 

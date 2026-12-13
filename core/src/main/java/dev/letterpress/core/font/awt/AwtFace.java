@@ -13,11 +13,13 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.font.FontRenderContext;
 import java.awt.font.GlyphVector;
+import java.awt.font.TextAttribute;
 import java.awt.geom.Path2D;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferByte;
+import java.util.Collections;
 
 final class AwtFace implements Face {
     // AWT gives advances and outlines in 1/64 of a pixel, so they are taken at a large size and scaled down.
@@ -64,7 +66,19 @@ final class AwtFace implements Face {
     @Override
     public Outline outline(int codePoint, int style) {
         GlyphVector glyph = glyph(codePoint, style);
-        if (glyph == null) return null;
+        return glyph == null ? null : outline(glyph);
+    }
+
+    @Override
+    public Outline line(String text) {
+        byte direction = Character.getDirectionality(text.codePointAt(0));
+        boolean leftwards = direction == Character.DIRECTIONALITY_RIGHT_TO_LEFT || direction == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC;
+        Font font = byStyle[0].deriveFont(Collections.singletonMap(TextAttribute.KERNING, TextAttribute.KERNING_ON));
+        return outline(font.layoutGlyphVector(CONTEXT, text.toCharArray(), 0, text.length(),
+            leftwards ? Font.LAYOUT_RIGHT_TO_LEFT : Font.LAYOUT_LEFT_TO_RIGHT));
+    }
+
+    private static Outline outline(GlyphVector glyph) {
         Outline.Builder polygons = new Outline.Builder();
         float[] point = new float[6];
         for (PathIterator path = glyph.getOutline().getPathIterator(null, FLATNESS); !path.isDone(); path.next()) {

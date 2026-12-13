@@ -1,6 +1,6 @@
 package dev.letterpress.core.font;
 
-import dev.letterpress.core.font.NamePictures.Wanted;
+import dev.letterpress.core.font.LinePictures.Wanted;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -9,11 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class NamePicturesTest {
-    private final NamePictures names = new NamePictures();
-    private final NamePicture picture = NamePicture.draw(new FakeFace(' ', '~'), "Name", 1, 100);
+class LinePicturesTest {
+    private final LinePictures names = new LinePictures();
+    private final LinePicture picture = LinePicture.draw(new FakeFace(' ', '~'), "Name", 10, 100);
 
-    private static Wanted wanted(String font) { return new Wanted(new FontEntry(font, font, null, false, false), 3, 100); }
+    private static Wanted wanted(String font) { return new Wanted(new FontEntry(font, font, null, false, false), null, 30, 100); }
 
     @Test
     void aNameIsDrawnOnceAndKept() {
@@ -21,9 +21,10 @@ class NamePicturesTest {
         assertNull(names.ask(name));
         assertSame(name, names.next());
         names.keep(name, picture);
-        assertSame(picture, names.ask(new Wanted(name.entry, 3, 100)));
+        assertSame(picture, names.ask(new Wanted(name.entry, null, 30, 100)));
         assertFalse(names.someWait());
-        assertNull(names.ask(new Wanted(name.entry, 2, 100)), "at another scale it is another picture");
+        assertNull(names.ask(new Wanted(name.entry, null, 20, 100)), "at another size it is another picture");
+        assertNull(names.ask(new Wanted(name.entry, Language.ENGLISH, 30, 100)), "the sample is another one than the name");
     }
 
     @Test
@@ -51,9 +52,9 @@ class NamePicturesTest {
             names.ask(wanted("Font " + i));
             names.keep(names.next(), picture);
         }
-        assertEquals(NamePictures.MOST_KEPT, names.size());
-        for (int i = 0; i < NamePictures.TICKS_KEPT; i++) names.tick();
-        assertEquals(NamePictures.MOST_KEPT, names.size());
+        assertEquals(LinePictures.MOST_KEPT, names.size());
+        for (int i = 0; i < LinePictures.TICKS_KEPT; i++) names.tick();
+        assertEquals(LinePictures.MOST_KEPT, names.size());
         names.tick();
         assertEquals(0, names.size());
         assertTrue(!names.someWait());

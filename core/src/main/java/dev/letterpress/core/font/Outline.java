@@ -47,6 +47,27 @@ public final class Outline {
         }
     }
 
+    float width() {
+        float least = Float.POSITIVE_INFINITY, most = Float.NEGATIVE_INFINITY;
+        for (float place : x) {
+            least = Math.min(least, place);
+            most = Math.max(most, place);
+        }
+        return most - least;
+    }
+
+    /** From em squares to pixels, with the ink from the left edge on. */
+    Outline placed(float em, int baseline) {
+        float left = Float.POSITIVE_INFINITY;
+        for (float place : x) left = Math.min(left, place);
+        float[] px = new float[x.length], py = new float[y.length];
+        for (int i = 0; i < x.length; i++) {
+            px[i] = (x[i] - left) * em;
+            py[i] = baseline + y[i] * em;
+        }
+        return new Outline(px, py, ends);
+    }
+
     Outline projected(Projection projection) {
         float[] px = new float[x.length], py = new float[y.length];
         for (int i = 0; i < x.length; i++) {

@@ -1,0 +1,25 @@
+package dev.letterpress.core.font;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.Collections;
+import java.util.EnumSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class LanguageTest {
+    @Test
+    void aFontWritesTheLanguagesOfWhichItHasTheLetters() {
+        assertEquals(Collections.singleton(Language.ENGLISH), Language.of(cp -> cp < 0x80));
+        assertEquals(EnumSet.of(Language.ENGLISH, Language.GREEK, Language.CYRILLIC), Language.of(cp -> cp < 0x530));
+        assertEquals(EnumSet.complementOf(EnumSet.of(Language.OTHER)), Language.of(cp -> true));
+        assertEquals(Collections.singleton(Language.OTHER), Language.of(cp -> cp >= 0xE000 && cp < 0xF000), "only symbols");
+        assertEquals(Collections.singleton(Language.OTHER), Language.of(cp -> cp >= 'A' && cp <= 'Z'), "no small letters");
+    }
+
+    @Test
+    void aFontForNoneOfThemShowsItsFirstCharacters() {
+        assertEquals("\ue000\ue001\ue002", Language.OTHER.sample(cp -> cp >= 0xE000 && cp < 0xE003));
+        assertEquals("The quick brown fox 123", Language.ENGLISH.sample(cp -> true));
+    }
+}

@@ -8,6 +8,7 @@ import dev.letterpress.core.font.FontEntry;
 import dev.letterpress.core.font.FontFileCheck;
 import dev.letterpress.core.font.FontNames;
 import dev.letterpress.core.font.GlyphSet;
+import dev.letterpress.core.font.Language;
 import dev.letterpress.core.font.LatinText;
 import dev.letterpress.core.font.StyleWords;
 import dev.letterpress.core.font.SystemFontFiles;
@@ -38,15 +39,13 @@ public final class AwtBackend implements FontBackend {
     private static final int MAX_FILES = 512;
     private static final Method CREATE_FONTS_SINCE_JAVA_9 = createFontsMethod();
 
-    /** The text of the game is mostly made of these. */
-    private static final String LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
     /** A font of which the family is not known yet, because that can depend on the other fonts. */
     private static final class Named {
         final Font font;
         final String face, family, fileName;
         final FontNames names;
-        final boolean latin, madeForLatin, own;
+        final Set<Language> languages;
+        final boolean madeForLatin, own;
 
         Named(Font font, String fileName, FontNames names, boolean own) {
             this.font = font;
@@ -54,8 +53,8 @@ public final class AwtBackend implements FontBackend {
             this.family = FontNames.singleLine(font.getFamily(Locale.ENGLISH));
             this.fileName = fileName;
             this.names = names;
-            this.latin = font.canDisplayUpTo(LATIN) < 0;
-            this.madeForLatin = latin && LatinText.isMadeForIt(font::canDisplay);
+            this.languages = Language.of(font::canDisplay);
+            this.madeForLatin = languages.contains(Language.ENGLISH) && LatinText.isMadeForIt(font::canDisplay);
             this.own = own;
         }
 
@@ -183,7 +182,7 @@ public final class AwtBackend implements FontBackend {
             // With the same entry the loader keeps the font open. One of the folder opens again, because a bold file can have come to it.
             FontEntry known = named.fileName == null ? scan.before.get(named.font) : null;
             scan.add(known != null && known.family.equals(family) ? known
-                : new FontEntry(named.face, family, named.family, named.fileName, named.names, named.latin, named.madeForLatin,
+                : new FontEntry(named.face, family, named.family, named.fileName, named.names, named.languages, named.madeForLatin,
                     named.own), named.font);
         }
     }

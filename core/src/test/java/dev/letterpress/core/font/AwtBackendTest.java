@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -294,8 +295,8 @@ class AwtBackendTest {
         write("a.ttf", new TestFont(FAMILY, "Regular").bytes());
         write("b.ttf", new TestFont("Digits Letterpress", "Regular").lastCodePoint('9').bytes());
         Catalog catalog = backend.scan();
-        assertTrue(catalog.find("a.ttf").latin);
-        assertFalse(catalog.find("b.ttf").latin);
+        assertEquals(Collections.singleton(Language.ENGLISH), catalog.find("a.ttf").languages);
+        assertEquals(Collections.singleton(Language.OTHER), catalog.find("b.ttf").languages);
     }
 
     @Test

@@ -7,8 +7,9 @@ import dev.letterpress.core.config.Tuning;
 import dev.letterpress.core.font.Catalog;
 import dev.letterpress.core.font.FontEntry;
 import dev.letterpress.core.font.FontFileCheck;
+import dev.letterpress.core.font.Language;
 import dev.letterpress.core.font.LayerStatus;
-import dev.letterpress.core.font.NamePicture;
+import dev.letterpress.core.font.LinePicture;
 import dev.letterpress.settingsui.api.Button;
 import dev.letterpress.settingsui.api.Cell;
 import dev.letterpress.settingsui.api.Image;
@@ -43,7 +44,7 @@ final class FontPages implements Pages {
     private static final int OPAQUE = 0xFF000000, RGB = 0xFFFFFF;
     /** With more styles than this, they are on a page of their own. */
     private static final int STYLES_IN_A_ROW = 6;
-    private static final int MOST_COLUMNS = 3, FONT_WIDTH = 130, STYLE_WIDTH = 100;
+    private static final int NAME_SIZE = 10, MOST_COLUMNS = 3, FONT_WIDTH = 130, STYLE_WIDTH = 100;
 
     /** The last answer of the loader for one layer. */
     private static final class Answer {
@@ -63,7 +64,7 @@ final class FontPages implements Pages {
     private final Store<Config> store;
     private final Map<Integer, SamplePicture> samples = new HashMap<Integer, SamplePicture>();
     /** An image goes when its picture does. */
-    private final Map<NamePicture, Image> names = new WeakHashMap<NamePicture, Image>();
+    private final Map<LinePicture, Image> names = new WeakHashMap<LinePicture, Image>();
     private final Value<String> filter = Value.of("");
     private final Map<Integer, Answer> answers = new HashMap<Integer, Answer>();
 
@@ -276,7 +277,7 @@ final class FontPages implements Pages {
     private Page fonts(Page page, Layer now, Consumer<String> choose) {
         Catalog catalog = catalog();
         FontEntry entry = now == null ? null : catalog.find(now.font);
-        List<String> found = catalog.familiesWith(filter.get());
+        List<String> found = catalog.families(Language.ENGLISH, filter.get());
         page.add(Row.filter(word("filter"), filter).id("filter").enter(found.isEmpty() ? null : () -> choose.accept(found.get(0)))
             .with(Button.of(word("open_folder"), this::openFolder)));
         if (found.isEmpty()) page.add(Row.note(word(mod.fonts().scanning() ? "looking" : "no_font")));
@@ -295,7 +296,7 @@ final class FontPages implements Pages {
 
     /** Null as long as the menu shows the name in its own letters. The menu sends each new image to the game, so one stays with its picture. */
     private Image name(String family, int scale, int room) {
-        NamePicture picture = mod.fonts().name(family, scale, room);
+        LinePicture picture = mod.fonts().name(family, NAME_SIZE * scale, room);
         return picture == null ? null : names.computeIfAbsent(picture, each -> new Image(each.width, each.height, each.argb));
     }
 

@@ -24,7 +24,7 @@ public final class Fonts {
     private Config pending, last;
     private Stack ready;
     private List<LayerStatus> status = Collections.emptyList();
-    private final NamePictures names = new NamePictures();
+    private final LinePictures lines = new LinePictures();
 
     private volatile Catalog catalog = Catalog.EMPTY;
 
@@ -88,21 +88,26 @@ public final class Fonts {
 
     /**
      * The name of this family in its own letters, or null while it is not drawn and for a font that cannot write it. Ask again in each tick in
-     * which it is in view: only then it is drawn, and it goes soon after the last question. scale: real pixels of a GUI pixel. room: real pixels.
+     * which it is in view: only then it is drawn, and it goes soon after the last question. em and room: real pixels.
      */
-    public NamePicture name(String family, int scale, int room) {
+    public LinePicture name(String family, int em, int room) { return line(family, null, em, room); }
+
+    /** Like the name, a text in a language that the family writes. */
+    public LinePicture sample(String family, Language language, int em, int room) { return line(family, language, em, room); }
+
+    private LinePicture line(String family, Language language, int em, int room) {
         Catalog.Style style = catalog.plainStyle(family);
         if (style == null) return null;
         synchronized (lock) {
-            NamePicture picture = names.ask(new NamePictures.Wanted(style.entry, scale, room));
-            if (names.someWait()) lock.notifyAll();
+            LinePicture picture = lines.ask(new LinePictures.Wanted(style.entry, language, em, room));
+            if (lines.someWait()) lock.notifyAll();
             return picture;
         }
     }
 
     public void tick() {
         synchronized (lock) {
-            names.tick();
+            lines.tick();
         }
     }
 
@@ -152,9 +157,9 @@ public final class Fonts {
             while (true) {
                 boolean scan, look;
                 Config request, config;
-                NamePictures.Wanted name;
+                LinePictures.Wanted line;
                 synchronized (lock) {
-                    while (!closed && !scanWanted && !lookWanted && pending == null && !names.someWait()) lock.wait();
+                    while (!closed && !scanWanted && !lookWanted && pending == null && !lines.someWait()) lock.wait();
                     if (closed) return;
                     scan = scanRunning = scanWanted;
                     scanWanted = false;
@@ -162,13 +167,13 @@ public final class Fonts {
                     if (!scan) pending = null;
                     look = !scan && request == null && lookWanted;
                     if (look) lookWanted = false;
-                    name = scan || look || request != null ? null : names.next();
+                    line = scan || look || request != null ? null : lines.next();
                     config = last;
                 }
                 if (scan) scan();
                 else if (look) look();
                 else if (request != null) load(request);
-                else if (name != null) draw(name, config);
+                else if (line != null) draw(line, config);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -197,10 +202,10 @@ public final class Fonts {
         }
     }
 
-    private void draw(NamePictures.Wanted name, Config config) {
-        NamePicture picture = loader.draw(name, config);
+    private void draw(LinePictures.Wanted line, Config config) {
+        LinePicture picture = loader.draw(line, config);
         synchronized (lock) {
-            names.keep(name, picture);
+            lines.keep(line, picture);
         }
     }
 

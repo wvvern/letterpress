@@ -70,19 +70,27 @@ final class FontLoader {
         return new Loaded(FontStack.of(loaded, config.keepPackGlyphs), status);
     }
 
-    /** Null for a font that cannot write its name, that fails or that stopped the game before. */
-    NamePicture draw(NamePictures.Wanted name, Config config) {
-        FontEntry entry = name.entry;
+    /** Null for a font that cannot write the text, that fails or that stopped the game before. */
+    LinePicture draw(LinePictures.Wanted wanted, Config config) {
+        FontEntry entry = wanted.entry;
         if (config != null && blockedName(config, entry.face, entry) != null) return null;
         guard.begin(guardName(entry));
         try {
-            return NamePicture.draw(backend.open(entry), entry.family, name.scale, name.room);
+            Face face = backend.open(entry);
+            String text = wanted.language == null ? entry.family : wanted.language.sample(cp -> hasShape(face, cp));
+            return LinePicture.draw(face, text, wanted.em, wanted.room);
         } catch (Throwable e) {
-            platform.warn("The font " + entry.face + " could not draw its name", e);
+            platform.warn("The font " + entry.face + " could not draw its sample", e);
             return null;
         } finally {
             guard.end();
         }
+    }
+
+    /** Not so for the letters of a font of color pictures. */
+    private static boolean hasShape(Face face, int codePoint) {
+        Measures measures = face.has(codePoint) ? face.measure(codePoint, GlyphSet.REGULAR) : null;
+        return measures != null && measures.hasOutline();
     }
 
     static Loaded failed(Config config, Throwable error) {

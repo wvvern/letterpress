@@ -49,6 +49,19 @@ final class FakeFace implements Face {
     }
 
     @Override
+    public Outline line(String text) {
+        Outline.Builder letters = new Outline.Builder();
+        float pen = 0f;
+        for (int cp : text.codePoints().toArray()) {
+            Outline letter = outline(cp, GlyphSet.REGULAR);
+            for (int i = 0; letter != null && i < letter.x.length; i++) letters.add(pen + letter.x[i], letter.y[i]);
+            letters.close();
+            pen += advance;
+        }
+        return letters.build();
+    }
+
+    @Override
     public byte[] cover(Outline outline, float cut, int width, int height) {
         if (failsToCover) throw new IllegalStateException("cannot draw");
         if (refusesToCut && cut > 0f) return null;
