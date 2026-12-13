@@ -62,6 +62,23 @@ class ConfigTest {
     }
 
     @Test
+    void theCharactersOfALimitedFontAreReadable() {
+        List<Range> ranges = Arrays.asList(new Range(0, 0x24F), new Range(0x41, 0x41), new Range(0x1F600, 0x1F64F));
+        assertEquals("U+0000-024F, U+0041, U+1F600-1F64F", new Layer("A", Tuning.DEFAULT, ranges).characters());
+        assertEquals("", new Layer("A").characters());
+    }
+
+    @Test
+    void aLimitThatIsNotUnderstoodShowsToo() {
+        assertEquals("U+0041, latin", charactersOf("[\"latin\", \"41\"]"));
+        assertEquals("latin", charactersOf("\"latin\""));
+    }
+
+    private static String charactersOf(String ranges) {
+        return ConfigCodec.decode("{\"layers\": [{\"font\": \"A\", \"ranges\": " + ranges + "}]}", problem -> { }).layers.get(0).characters();
+    }
+
+    @Test
     void unblockingIgnoresTheCaseOfTheNames() {
         Config config = config("A").withBlocked(Arrays.asList("A", "Other", "a.ttf"));
         assertEquals(Collections.singletonList("Other"), config.withUnblocked(Arrays.asList("a", "A.TTF")).blocked);

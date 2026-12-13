@@ -526,8 +526,6 @@ class SettingsEditorTest {
 
     @Test
     void theRangesShowAsASummaryThatIsNotEdited() {
-        assertEquals("U+0000-024F, U+0041, U+1F600-1F64F",
-                LayerPanel.ranges(Arrays.asList(new Range(0, 0x24F), new Range(0x41, 0x41), new Range(0x1F600, 0x1F64F))));
         FakeHost host = FakeHost.with("Inter", "DejaVu Sans");
         host.config = host.config.withLayer(0, new Layer("Inter", Tuning.DEFAULT, Arrays.asList(new Range(0, 0x24F), new Range(0x400, 0x4FF))));
         EditorDriver d = open(host);

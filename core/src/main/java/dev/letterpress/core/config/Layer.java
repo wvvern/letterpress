@@ -57,6 +57,16 @@ public final class Layer {
         return false;
     }
 
+    /** The ranges that the file limits this font to, as the player can read them, or "" for a font without limits. */
+    public String characters() {
+        List<String> parts = new ArrayList<String>();
+        for (Range range : ranges) parts.add(range.toString());
+        Object other = kept.get("ranges");
+        if (other instanceof ConfigCodec.OtherItems) for (Object item : ((ConfigCodec.OtherItems) other).values()) parts.add(String.valueOf(item));
+        else if (other != null) parts.add(String.valueOf(other));
+        return String.join(", ", parts);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Layer)) return false;

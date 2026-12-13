@@ -1,5 +1,7 @@
 package dev.letterpress.core.config;
 
+import java.util.Locale;
+
 public final class Range {
     public static final int MAX_CODE_POINT = 0x10FFFF;
 
@@ -16,6 +18,16 @@ public final class Range {
 
     public boolean contains(int codePoint) {
         return codePoint >= first && codePoint <= last;
+    }
+
+    /** "U+0000-024F", or "U+0041" for a range of one character. */
+    @Override
+    public String toString() {
+        return "U+" + hex(first) + (last == first ? "" : "-" + hex(last));
+    }
+
+    private static String hex(int codePoint) {
+        return String.format(Locale.ROOT, "%04X", codePoint);
     }
 
     @Override

@@ -1,13 +1,11 @@
 package dev.letterpress.core.ui;
 
 import dev.letterpress.core.config.Layer;
-import dev.letterpress.core.config.Range;
 import dev.letterpress.core.config.Tuning;
 import dev.letterpress.core.font.LayerStatus;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 final class LayerPanel {
     static final String FONT = "font";
@@ -134,7 +132,7 @@ final class LayerPanel {
 
     private List<Column.Item> rows(Layer layer, Rect body) {
         Tuning tuning = layer.tuning;
-        boolean ranged = !layer.ranges.isEmpty();
+        boolean ranged = !layer.characters().isEmpty();
         int valueW = widestValueText() + Ui.GAP;
         int labelW = Math.max(20, Math.min(widestLabel(ranged) + Ui.GAP, body.w - Ui.SCROLLBAR - valueW - MIN_TRACK));
         Notice notice = notice(layer, body);
@@ -145,7 +143,7 @@ final class LayerPanel {
 
         List<Column.Item> rows = new ArrayList<Column.Item>();
         if (notice != null) rows.add(new Column.Item(w -> noticeHeight(notice, w), (x, y, w) -> noticeBox(notice, x, y, w)));
-        if (ranged) rows.add(new Column.Item(pitch, (x, y, w) -> rangesRow(layer.ranges, x, y, w, labelW)));
+        if (ranged) rows.add(new Column.Item(pitch, (x, y, w) -> rangesRow(layer.characters(), x, y, w, labelW)));
         for (Knob.Group group : Knob.Group.values()) {
             if (group.ordinal() > 0 && spacing.groupGap > 0) rows.add(new Column.Item(spacing.groupGap, (x, y, w) -> { }));
             if (group == Knob.Group.COLOR) {
@@ -221,25 +219,11 @@ final class LayerPanel {
         if (rgb != shown) session.editSelected(l -> l.withTuning(l.tuning.withColor(rgb)));
     }
 
-    private void rangesRow(List<Range> ranges, int x, int y, int w, int labelW) {
+    private void rangesRow(String all, int x, int y, int w, int labelW) {
         label(x, y, labelW, RANGES, RANGES_TIP, Ui.MUTED);
-        String all = ranges(ranges), shown = ui.ellipsize(all, w - labelW);
+        String shown = ui.ellipsize(all, w - labelW);
         ui.text(shown, x + labelW, y + 2, Ui.MUTED);
         ui.tip(x + labelW, y, w - labelW, ui.rowH(), shown.equals(all) ? RANGES_TIP : all + ". " + RANGES_TIP);
-    }
-
-    static String ranges(List<Range> ranges) {
-        StringBuilder out = new StringBuilder();
-        for (Range r : ranges) {
-            if (out.length() > 0) out.append(", ");
-            out.append("U+").append(hex(r.first));
-            if (r.last != r.first) out.append('-').append(hex(r.last));
-        }
-        return out.toString();
-    }
-
-    private static String hex(int codePoint) {
-        return String.format(Locale.ROOT, "%04X", codePoint);
     }
 
     // A notice that is higher than the panel would never show, so its text moves to its tooltip.
