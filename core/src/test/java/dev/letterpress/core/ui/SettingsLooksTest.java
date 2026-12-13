@@ -452,6 +452,21 @@ class SettingsLooksTest {
     }
 
     @Test
+    void aFailedSaveSaysSoInTheHeader() {
+        for (int[] size : SIZES) {
+            FakeHost host = FakeHost.with("Inter");
+            host.config = host.config.withEnabled(false);
+            host.unsaved = true;
+            EditorDriver d = EditorDriver.open(host, size[0], size[1]);
+            assertNotNull(d.find("Not saved"), at(size) + ": " + d.labels());
+            LayoutCheck.check(d, "not saved");
+            host.unsaved = false;
+            d.render();
+            assertNull(d.find("Not saved"), "until a save works" + at(size));
+        }
+    }
+
+    @Test
     void theSwitchedOffModSaysSoInTheHeader() {
         for (int[] size : SIZES) {
             FakeHost host = FakeHost.with("Inter");

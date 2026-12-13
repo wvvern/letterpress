@@ -3,27 +3,40 @@ package dev.letterpress.core.config;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public final class Layer {
     public final String font;
     public final Tuning tuning;
     public final List<Range> ranges;
+    final Map<String, Object> kept;
 
     public Layer(String font, Tuning tuning, List<Range> ranges) {
+        this(font, tuning, ranges, Collections.<String, Object>emptyMap());
+    }
+
+    Layer(String font, Tuning tuning, List<Range> ranges, Map<String, Object> kept) {
         this.font = font.trim();
         this.tuning = tuning;
         this.ranges = ranges == null || ranges.isEmpty() ? Collections.<Range>emptyList()
                 : Collections.unmodifiableList(new ArrayList<Range>(ranges));
+        this.kept = kept;
     }
 
     public Layer(String font) {
         this(font, Tuning.DEFAULT, null);
     }
 
-    public Layer withFont(String value) { return new Layer(value, tuning, ranges); }
+    public Layer withFont(String value) { return new Layer(value, tuning, ranges, ConfigCodec.without(kept, "font")); }
 
-    public Layer withTuning(Tuning value) { return new Layer(font, value, ranges); }
+    public Layer withTuning(Tuning value) {
+        Map<String, Object> before = ConfigCodec.tuning(tuning), stillKept = kept;
+        for (Map.Entry<String, Object> now : ConfigCodec.tuning(value).entrySet()) {
+            if (!now.getValue().equals(before.get(now.getKey()))) stillKept = ConfigCodec.without(stillKept, now.getKey());
+        }
+        return new Layer(font, value, ranges, stillKept);
+    }
 
     public boolean takes(int codePoint) {
         if (ranges.isEmpty()) return true;
@@ -35,11 +48,12 @@ public final class Layer {
     public boolean equals(Object o) {
         if (!(o instanceof Layer)) return false;
         Layer other = (Layer) o;
-        return font.equals(other.font) && tuning.equals(other.tuning) && ranges.equals(other.ranges);
+        return font.equals(other.font) && tuning.equals(other.tuning) && ranges.equals(other.ranges)
+                && kept.equals(other.kept);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(font, tuning, ranges);
+        return Objects.hash(font, tuning, ranges, kept);
     }
 }

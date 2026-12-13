@@ -14,6 +14,7 @@ final class FakeHost implements EditorHost {
     final List<Config> applied = new ArrayList<Config>();
     Catalog catalog = catalog(0);
     boolean scanning;
+    boolean unsaved;
     int rescans;
     List<LayerStatus> status;
     List<LayerStatus> statusAfterApply;
@@ -72,6 +73,7 @@ final class FakeHost implements EditorHost {
         if (statusAfterApply != null) status = statusAfterApply;
     }
 
+    @Override public boolean unsaved() { return unsaved; }
     @Override public Catalog catalog() { return catalog; }
     @Override public boolean scanning() { return scanning; }
     @Override public void rescan() { rescans++; }

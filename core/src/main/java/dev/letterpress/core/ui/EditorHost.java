@@ -12,6 +12,8 @@ interface EditorHost {
 
     void apply(Config next);
 
+    boolean unsaved();
+
     Catalog catalog();
 
     boolean scanning();
@@ -27,6 +29,7 @@ interface EditorHost {
         return new EditorHost() {
             @Override public Config config() { return mod.config(); }
             @Override public void apply(Config next) { mod.apply(next); }
+            @Override public boolean unsaved() { return mod.unsaved(); }
             @Override public Catalog catalog() { return mod.fonts().catalog(); }
             @Override public boolean scanning() { return mod.fonts().scanning(); }
             @Override public void rescan() { mod.fonts().rescan(); }

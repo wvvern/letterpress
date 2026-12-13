@@ -85,7 +85,7 @@ class LetterpressTest {
     }
 
     private Config onDisk() throws IOException {
-        return ConfigCodec.decode(new String(Files.readAllBytes(json), StandardCharsets.UTF_8));
+        return ConfigCodec.decode(new String(Files.readAllBytes(json), StandardCharsets.UTF_8), ignored -> {});
     }
 
     private void writeAsAnotherProgram(String text) throws IOException {
@@ -327,6 +327,41 @@ class LetterpressTest {
         assertEquals(Config.defaults().withEnabled(false), onDisk());
         assertEquals("{ \"enabled\": fals }", new String(Files.readAllBytes(invalidCopy), StandardCharsets.UTF_8));
         assertEquals(Collections.singletonList("Letterpress: the config file is not valid, see the log"), platform.messages);
+    }
+
+    @Test
+    void anEditOfWhatIsNotUnderstoodIsLoadedAndKept() throws IOException {
+        start();
+        writeAsAnotherProgram("{ \"theme\": 5 }");
+        tick(TICKS_TO_THE_FILE_CHECK);
+        assertEquals(Collections.singletonList("Letterpress: config file loaded, but not all of it is understood, see the log"), platform.messages);
+        mod.apply(mod.config().withEnabled(false));
+        tick(3 * TICKS_TO_THE_FILE_CHECK);
+        assertTrue(new String(Files.readAllBytes(json), StandardCharsets.UTF_8).contains("\"theme\": 5"));
+        assertFalse(onDisk().enabled);
+        assertEquals(1, platform.warnings.size(), platform.warnings.toString());
+    }
+
+    @Test
+    void theToggleKeySaysThatNothingWasSaved() throws IOException {
+        start();
+        mod.apply(new Config(true, null, true, null, "F8", "F7"));
+        tick(1);
+        Files.delete(json);
+        Files.createDirectory(json);
+        platform.press("F7");
+        tick(1);
+        platform.release("F7");
+        tick(2 * TICKS_TO_THE_FILE_CHECK);
+        assertTrue(mod.unsaved());
+        assertEquals(Collections.singletonList("Letterpress off, not saved, see the log"), platform.messages);
+        assertEquals(1, platform.warnings.size(), platform.warnings.toString());
+        Files.delete(json);
+        platform.press("F7");
+        tick(1);
+        assertFalse(mod.unsaved());
+        assertEquals("Letterpress on", platform.messages.get(1));
+        assertTrue(onDisk().enabled);
     }
 
     @Test

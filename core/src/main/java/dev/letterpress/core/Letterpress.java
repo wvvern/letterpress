@@ -63,6 +63,8 @@ public final class Letterpress {
 
     public Config config() { return config; }
 
+    public boolean unsaved() { return file.unsaved(); }
+
     public Fonts fonts() { return fonts; }
 
     public void apply(Config next) {
@@ -103,7 +105,7 @@ public final class Letterpress {
             platform.showMessage(NAME + ": the config file is not valid, see the log");
         } else if (!edited.get().equals(config)) {
             adopt(edited.get());
-            platform.showMessage(NAME + ": config file loaded");
+            platform.showMessage(NAME + ": config file loaded" + (file.understood() ? "" : ", but not all of it is understood, see the log"));
         }
     }
 
@@ -131,7 +133,7 @@ public final class Letterpress {
         if (action == HotKeys.Action.TOGGLE) {
             loadFileEdit();
             commit(config.withEnabled(!config.enabled));
-            platform.showMessage(NAME + (config.enabled ? " on" : " off"));
+            platform.showMessage(NAME + (config.enabled ? " on" : " off") + (unsaved() ? ", not saved, see the log" : ""));
         }
     }
 

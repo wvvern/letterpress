@@ -14,6 +14,7 @@ public final class SettingsEditor {
     private static final int MAX_DRAWS = 4;
     private static final String ENABLED = "Enabled";
     private static final String ENABLED_TIP = "Off: the game uses its own fonts. Your settings stay.";
+    private static final String NOT_SAVED = "Not saved";
     private static final String DONE = "Done";
 
     final Ui ui;
@@ -158,7 +159,8 @@ public final class SettingsEditor {
         String name = ui.ellipsize(Letterpress.NAME, switchX - Ui.GAP - area.x);
         ui.text(name, area.x, textY, Ui.TEXT);
         int offX = area.x + ui.width(name) + 8;
-        if (!on) ui.textFirstFit(offX, textY, switchX - Ui.GAP - offX, Ui.WARN, "Off: the game uses its own fonts", "Off");
+        if (session.host().unsaved()) ui.textFirstFit(offX, textY, switchX - Ui.GAP - offX, Ui.WARN, NOT_SAVED + ": see the log", NOT_SAVED);
+        else if (!on) ui.textFirstFit(offX, textY, switchX - Ui.GAP - offX, Ui.WARN, "Off: the game uses its own fonts", "Off");
     }
 
     private void escape() {
