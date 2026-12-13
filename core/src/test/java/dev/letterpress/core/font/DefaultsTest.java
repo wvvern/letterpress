@@ -37,9 +37,9 @@ class DefaultsTest {
     @Test
     void theDefaultsOfTheConfigKeepTheFontsTheKeysAndWhatIsBlocked() {
         Config config = new Config(false, Arrays.asList(new Layer("Inter Bold"), new Layer("Gone").withTuning(Tuning.DEFAULT.withWeight(5))),
-                false, Collections.singletonList("Gone"), "F8", "F7");
+                false, Collections.singletonList("Gone"), "F7");
         Config expected = new Config(false, Arrays.asList(new Layer("Inter Regular"), new Layer("Gone")), true,
-                Collections.singletonList("Gone"), "F8", "F7");
+                Collections.singletonList("Gone"), "F7");
         assertEquals(expected, Defaults.of(config, catalog));
     }
 

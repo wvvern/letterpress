@@ -17,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -401,7 +402,7 @@ class LetterpressTest {
     @Test
     void theToggleKeySaysThatNothingWasSaved() throws IOException {
         start();
-        mod.apply(new Config(true, null, true, null, "F8", "F7"));
+        mod.apply(new Config(true, null, true, null, "F7"));
         tick(1);
         Files.delete(json);
         Files.createDirectory(json);
@@ -423,7 +424,7 @@ class LetterpressTest {
     @Test
     void theToggleKeyBetweenTwoFileChecksTogglesTheEditedFile() throws IOException {
         start();
-        Config withToggleKey = new Config(true, null, true, null, "F8", "F7");
+        Config withToggleKey = new Config(true, null, true, null, "F7");
         mod.apply(withToggleKey);
         tick(3);
         Config edited = withToggleKey.withBlocked(Collections.singletonList("Edited"));
@@ -438,7 +439,7 @@ class LetterpressTest {
     @Test
     void theToggleKeyOnTheTickOfTheFileCheckTogglesTheLoadedConfig() throws IOException {
         start();
-        Config withToggleKey = new Config(true, null, true, null, "F8", "F7");
+        Config withToggleKey = new Config(true, null, true, null, "F7");
         mod.apply(withToggleKey);
         Config edited = withToggleKey.withBlocked(Collections.singletonList("Edited"));
         tick(TICKS_TO_THE_FILE_CHECK - 1);
@@ -465,49 +466,51 @@ class LetterpressTest {
         assertEquals("{ \"enabled\": fals }", new String(Files.readAllBytes(invalidCopy), StandardCharsets.UTF_8));
     }
 
-    @Test
-    void theKeysOpenTheSettingsAndToggleTheMod() {
+    private void startWithAToggleKey() {
         start();
-        mod.apply(new Config(true, null, true, null, "F8", "F7"));
-        platform.press("F8");
-        tick(2);
-        assertEquals(1, platform.settingsOpened);
+        mod.apply(new Config(true, null, true, null, "F7"));
+    }
+
+    @Test
+    void theToggleKeyTogglesTheMod() {
+        startWithAToggleKey();
         platform.press("F7");
         tick(2);
         assertFalse(mod.config().enabled);
-        assertEquals(Collections.singletonList("Letterpress off"), platform.messages);
         platform.release("F7");
         tick(1);
         platform.press("F7");
         tick(1);
         assertTrue(mod.config().enabled);
         assertEquals(Arrays.asList("Letterpress off", "Letterpress on"), platform.messages);
-        assertEquals(1, platform.settingsOpened);
     }
 
     @Test
-    void aKeyDoesNothingWhileAScreenIsOpen() {
-        start();
-        platform.press("F8");
-        mod.clientTick(true);
-        platform.release("F8");
-        mod.clientTick(true);
-        tick(1);
-        assertEquals(0, platform.settingsOpened);
-    }
-
-    @Test
-    void aKeyThatIsStillDownWhenAScreenClosesIsNoNewPress() {
-        start();
-        platform.press("F8");
+    void theToggleKeyDoesNothingWhileAScreenIsOpen() {
+        startWithAToggleKey();
+        platform.press("F7");
         mod.clientTick(true);
         tick(2);
-        assertEquals(0, platform.settingsOpened);
-        platform.release("F8");
+        assertTrue(mod.config().enabled, "still down when the screen closes");
+        platform.release("F7");
         tick(1);
-        platform.press("F8");
+        platform.press("F7");
         tick(1);
-        assertEquals(1, platform.settingsOpened);
+        assertFalse(mod.config().enabled);
+    }
+
+    @Test
+    void theOldKeyOfTheMenuGoesToTheGameOnce() throws IOException {
+        start();
+        writeAsAnotherProgram("{ \"keys\": { \"settings\": \"F6\", \"next\": \"F5\" } }");
+        tick(TICKS_TO_THE_FILE_CHECK);
+        List<String> moved = new ArrayList<>();
+        mod.moveOldMenuKey(moved::add);
+        mod.moveOldMenuKey(moved::add);
+        assertEquals(Collections.singletonList("key.keyboard.f6"), moved);
+        String file = new String(Files.readAllBytes(json), StandardCharsets.UTF_8);
+        assertFalse(file.contains("settings"), file);
+        assertTrue(file.contains("\"next\": \"F5\""), file);
     }
 
     @Test

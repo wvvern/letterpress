@@ -13,6 +13,9 @@ import dev.letterpress.core.DevMode;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.font.Glyph;
 import dev.letterpress.core.font.GlyphSet;
+//? if <1.20.5 {
+/^import dev.letterpress.modern.ModernFonts;
+^///?}
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -26,16 +29,33 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Function;
 
-public final class SheetProvider implements GlyphProvider {
+public class SheetProvider implements GlyphProvider {
     public static final int PICK_OF_GAME = -1;
     private static final SheetProvider INSTANCE = new SheetProvider();
     private static final Random RANDOM = new Random();
 
+    //? if <1.20.5 {
+    /^private static final SheetProvider OF_UNIFORM = new SheetProvider() {
+        @Override
+        GlyphSet glyphs() {
+            return ModernFonts.glyphsOf(true);
+        }
+    };
+    ^///?}
+
     private SheetProvider() {}
 
-    public static List<GlyphProvider> inFront(List<GlyphProvider> fromGame) {
+    GlyphSet glyphs() {
+        return Letterpress.glyphs();
+    }
+
+    public static List<GlyphProvider> inFront(List<GlyphProvider> fromGame, Object fontId) {
         List<GlyphProvider> providers = new ArrayList<>(fromGame.size() + 1);
+        //? if >=1.20.5 {
         providers.add(INSTANCE);
+        //?} else {
+        /^providers.add(ModernFonts.isUniform(fontId) ? OF_UNIFORM : INSTANCE);
+        ^///?}
         providers.addAll(fromGame);
         return providers;
     }
@@ -67,7 +87,7 @@ public final class SheetProvider implements GlyphProvider {
 
     @Override
     public GlyphInfo getGlyph(int codePoint) {
-        GlyphSet set = Letterpress.glyphs();
+        GlyphSet set = glyphs();
         Glyph glyph = set == null ? null : set.glyph(codePoint, GlyphSet.REGULAR);
         return glyph == null ? null : new Letter(glyph);
     }

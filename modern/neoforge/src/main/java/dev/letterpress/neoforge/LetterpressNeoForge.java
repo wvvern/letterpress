@@ -2,7 +2,7 @@ package dev.letterpress.neoforge;
 
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.modern.ModernHooks;
-import dev.letterpress.modern.SettingsScreen;
+import dev.letterpress.settingsui.game.SettingsMenu;
 import net.neoforged.api.distmarker.Dist;
 //? if >=1.20.5 {
 import net.neoforged.fml.ModContainer;
@@ -22,7 +22,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public final class LetterpressNeoForge {
     public LetterpressNeoForge(ModContainer container) {
         ModernHooks.bootstrap("NeoForge", FMLPaths.CONFIGDIR.get().toFile());
-        container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> new SettingsScreen(parent));
+        container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> SettingsMenu.screen(parent));
     }
 }
 //?} else {
@@ -32,7 +32,7 @@ public final class LetterpressNeoForge {
         if (FMLEnvironment.dist != Dist.CLIENT) return;
         ModernHooks.bootstrap("NeoForge", FMLPaths.CONFIGDIR.get().toFile());
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
-                () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
+                () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> SettingsMenu.screen(parent)));
     }
 }
 *///?}

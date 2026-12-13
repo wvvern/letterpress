@@ -3,6 +3,8 @@ package dev.letterpress.legacy;
 import dev.letterpress.core.Keys;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.Platform;
+import dev.letterpress.settingsui.game.MenuScreen;
+import dev.letterpress.settingsui.game.SettingsMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
@@ -72,7 +74,7 @@ final class LegacyPlatform implements Platform {
     // because the game drops messages with an id from its history when it splits them twice, and a drag changes the fonts in each tick.
     void refreshStaleChat() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (!chatIsStale || mc.ingameGUI == null || mc.currentScreen instanceof GuiSettings) return;
+        if (!chatIsStale || mc.ingameGUI == null || mc.currentScreen instanceof MenuScreen) return;
         chatIsStale = false;
         mc.ingameGUI.getChatGUI().refreshChat();
     }

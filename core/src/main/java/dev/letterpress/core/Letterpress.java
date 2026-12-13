@@ -19,6 +19,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 // After init(), only get() and glyphs() may be called off the client thread.
@@ -32,7 +33,7 @@ public final class Letterpress {
     private final Platform platform;
     private final ConfigFile file;
     private final Fonts fonts;
-    private final HotKeys hotKeys = new HotKeys();
+    private final ToggleKey toggleKey = new ToggleKey();
     private volatile Config config;
     private Stack stack = Stack.EMPTY;
     private boolean olderFontsHidden;
@@ -125,9 +126,7 @@ public final class Letterpress {
             loadFileEdit();
             fonts.lookForNewFiles();
         }
-        for (HotKeys.Action action : hotKeys.pressed(config, platform::isKeyDown)) {
-            if (!screenOpen) perform(action);
-        }
+        if (toggleKey.pressed(config, platform::isKeyDown) && !screenOpen) toggle();
         publishGlyphs();
     }
 
@@ -191,13 +190,10 @@ public final class Letterpress {
         return a.layers.equals(b.layers) && a.blocked.equals(b.blocked) && a.keepPackGlyphs == b.keepPackGlyphs;
     }
 
-    private void perform(HotKeys.Action action) {
-        if (action == HotKeys.Action.SETTINGS) platform.openSettings();
-        if (action == HotKeys.Action.TOGGLE) {
-            loadFileEdit();
-            store.edit(now -> now.withEnabled(!now.enabled));
-            platform.showMessage(NAME + (config.enabled ? " on" : " off") + (unsaved() ? ", not saved, see the log" : ""));
-        }
+    private void toggle() {
+        loadFileEdit();
+        store.edit(now -> now.withEnabled(!now.enabled));
+        platform.showMessage(NAME + (config.enabled ? " on" : " off") + (unsaved() ? ", not saved, see the log" : ""));
     }
 
     private void publishGlyphs() {

@@ -34,7 +34,7 @@ class ConfigCodecTest {
             + "  ],\n"
             + "  \"keepPackGlyphs\": true,\n"
             + "  \"blocked\": [],\n"
-            + "  \"keys\": { \"settings\": \"F8\", \"toggle\": \"NONE\" }\n"
+            + "  \"keys\": { \"toggle\": \"NONE\" }\n"
             + "}\n";
 
     private static Config example() {
@@ -93,7 +93,7 @@ class ConfigCodecTest {
                 + "  \"layers\": [],\n"
                 + "  \"keepPackGlyphs\": true,\n"
                 + "  \"blocked\": [],\n"
-                + "  \"keys\": { \"settings\": \"F8\", \"toggle\": \"NONE\" }\n"
+                + "  \"keys\": { \"toggle\": \"NONE\" }\n"
                 + "}\n", ConfigCodec.encode(Config.defaults()));
         assertEquals(Config.defaults(), decode(ConfigCodec.encode(Config.defaults())));
     }
@@ -110,9 +110,9 @@ class ConfigCodecTest {
         Config[] configs = {
             Config.defaults(),
             example(),
-            new Config(false, eight, false, Arrays.asList("Broken Font", "Other \"quoted\" \\ name"), "RIGHT_ALT", "KP_5"),
+            new Config(false, eight, false, Arrays.asList("Broken Font", "Other \"quoted\" \\ name"), "KP_5"),
             new Config(true, Arrays.asList(new Layer(""), new Layer("A", Tuning.DEFAULT.withSize(9.5f).withBaseline(-0.25f), null)), true, null,
-                    "none", "f6"),
+                    "f6"),
         };
         for (Config c : configs) {
             String json = ConfigCodec.encode(c);
@@ -145,8 +145,8 @@ class ConfigCodecTest {
     void aMissingKeyTakesItsDefault() {
         assertEquals(Config.defaults(), decode("{}"));
         assertEquals(Config.defaults().withEnabled(false), decode("{ \"enabled\": false }"));
-        assertEquals(new Config(true, null, true, null, "F8", "F7"), decode("{ \"keys\": { \"toggle\": \"F7\" } }"));
-        assertEquals(new Config(true, null, true, null, "NONE", "NONE"), decode("{ \"keys\": { \"settings\": \"NONE\" } }"));
+        assertEquals(new Config(true, null, true, null, "F7"), decode("{ \"keys\": { \"toggle\": \"F7\" } }"));
+        assertEquals(Config.defaults(), decode("{ \"keys\": { \"settings\": \"NONE\" } }"));
         assertEquals(new Layer(""), firstLayer(""));
         assertEquals(new Layer("Inter"), firstLayer("\"font\": \"Inter\""));
         assertEquals(new Layer("Inter", Tuning.DEFAULT.withSize(11f).withWarmth(-30), null),
@@ -322,8 +322,19 @@ class ConfigCodecTest {
     void anUnknownKeyNameNamesItsPlace() {
         assertProblems("{ \"keys\": { \"settings\": \"F13\" } }", "keys.settings: unknown key \"F13\"");
         assertProblems("{ \"keys\": { \"toggle\": \"\" } }", "keys.toggle: unknown key \"\"");
-        assertEquals(new Config(true, null, true, null, " f9 ", "none"),
-                decode("{ \"keys\": { \"settings\": \" f9 \", \"toggle\": \"none\" } }"));
+        assertEquals(new Config(true, null, true, null, " f9 "), decode("{ \"keys\": { \"toggle\": \" f9 \" } }"));
+    }
+
+    @Test
+    void onlyAKeyOfTheMenuThatThePlayerChoseIsKeptForTheGame() {
+        String chosen = "{ \"keys\": { \"settings\": \"F6\", \"toggle\": \"F7\" } }";
+        assertEquals("F6", decode(chosen).oldMenuKey);
+        assertEquals("F6", decode(ConfigCodec.encode(decode(chosen))).oldMenuKey);
+        for (String other : new String[] {"F8", " f8 ", "NONE", "none"}) {
+            Config config = decode(chosen.replace("F6", other));
+            assertEquals(new Config(true, null, true, null, "F7"), config, other);
+            assertFalse(ConfigCodec.encode(config).contains("settings"));
+        }
     }
 
     @Test

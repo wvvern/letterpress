@@ -16,28 +16,30 @@ public final class Config {
     public final List<Layer> layers;
     public final boolean keepPackGlyphs;
     public final List<String> blocked;
-    public final String settingsKey, toggleKey;
+    // The key of the menu that the player chose in a file of 0.1.0, until the game has it, or null.
+    public final String oldMenuKey;
+    public final String toggleKey;
     // What the file holds that this version does not understand. It goes back into the file until the player changes that setting.
     // In place of a list that is understood in part, it has the OtherItems.
     final Map<String, Object> kept;
 
-    public Config(boolean enabled, List<Layer> layers, boolean keepPackGlyphs, List<String> blocked, String settingsKey, String toggleKey) {
-        this(enabled, layers, keepPackGlyphs, blocked, settingsKey, toggleKey, Collections.<String, Object>emptyMap());
+    public Config(boolean enabled, List<Layer> layers, boolean keepPackGlyphs, List<String> blocked, String toggleKey) {
+        this(enabled, layers, keepPackGlyphs, blocked, null, toggleKey, Collections.<String, Object>emptyMap());
     }
 
-    Config(boolean enabled, List<Layer> layers, boolean keepPackGlyphs, List<String> blocked, String settingsKey, String toggleKey,
+    Config(boolean enabled, List<Layer> layers, boolean keepPackGlyphs, List<String> blocked, String oldMenuKey, String toggleKey,
            Map<String, Object> kept) {
         this.enabled = enabled;
         this.layers = Collections.unmodifiableList(firstLayers(layers));
         this.keepPackGlyphs = keepPackGlyphs;
         this.blocked = Collections.unmodifiableList(distinctNames(blocked));
-        this.settingsKey = settingsKey;
+        this.oldMenuKey = oldMenuKey;
         this.toggleKey = toggleKey;
         this.kept = kept;
     }
 
     public static Config defaults() {
-        return new Config(true, null, true, null, "F8", NO_KEY);
+        return new Config(true, null, true, null, NO_KEY);
     }
 
     // Above ConfigCodec.FORMAT in a file of a newer version.
@@ -47,31 +49,38 @@ public final class Config {
     }
 
     public Config withEnabled(boolean value) {
-        return new Config(value, layers, keepPackGlyphs, blocked, settingsKey, toggleKey, ConfigCodec.without(kept, "enabled"));
+        return new Config(value, layers, keepPackGlyphs, blocked, oldMenuKey, toggleKey, ConfigCodec.without(kept, "enabled"));
     }
 
     public Config withLayers(List<Layer> value) {
-        return new Config(enabled, value, keepPackGlyphs, blocked, settingsKey, toggleKey, keptWithNew("layers"));
+        return new Config(enabled, value, keepPackGlyphs, blocked, oldMenuKey, toggleKey, keptWithNew("layers"));
     }
 
     public Config withKeepPackGlyphs(boolean value) {
-        return new Config(enabled, layers, value, blocked, settingsKey, toggleKey, ConfigCodec.without(kept, "keepPackGlyphs"));
+        return new Config(enabled, layers, value, blocked, oldMenuKey, toggleKey, ConfigCodec.without(kept, "keepPackGlyphs"));
     }
 
     public Config withBlocked(List<String> value) {
-        return new Config(enabled, layers, keepPackGlyphs, value, settingsKey, toggleKey, keptWithNew("blocked"));
+        return new Config(enabled, layers, keepPackGlyphs, value, oldMenuKey, toggleKey, keptWithNew("blocked"));
+    }
+
+    public Config withoutOldMenuKey() {
+        return new Config(enabled, layers, keepPackGlyphs, blocked, null, toggleKey, keptWithKey(ConfigCodec.OLD_MENU_KEY, null));
     }
 
     public Config withToggleKey(String value) {
-        Map<String, Object> others = kept;
-        if (kept.get("keys") instanceof Map) {
-            Map<String, Object> keys = new LinkedHashMap<String, Object>();
-            for (Map.Entry<?, ?> key : ((Map<?, ?>) kept.get("keys")).entrySet()) keys.put((String) key.getKey(), key.getValue());
-            keys.put("toggle", value);
-            others = new LinkedHashMap<String, Object>(kept);
-            others.put("keys", keys);
-        }
-        return new Config(enabled, layers, keepPackGlyphs, blocked, settingsKey, value, others);
+        return new Config(enabled, layers, keepPackGlyphs, blocked, oldMenuKey, value, keptWithKey("toggle", value));
+    }
+
+    private Map<String, Object> keptWithKey(String action, String value) {
+        if (!(kept.get("keys") instanceof Map)) return kept;
+        Map<String, Object> keys = new LinkedHashMap<String, Object>();
+        for (Map.Entry<?, ?> key : ((Map<?, ?>) kept.get("keys")).entrySet()) keys.put((String) key.getKey(), key.getValue());
+        if (value == null) keys.remove(action);
+        else keys.put(action, value);
+        Map<String, Object> others = new LinkedHashMap<String, Object>(kept);
+        others.put("keys", keys);
+        return others;
     }
 
     private Map<String, Object> keptWithNew(String list) {
@@ -127,7 +136,7 @@ public final class Config {
                 break;
             }
         }
-        return new Config(enabled, next, keepPackGlyphs, blocked, settingsKey, toggleKey, kept);
+        return new Config(enabled, next, keepPackGlyphs, blocked, oldMenuKey, toggleKey, kept);
     }
 
     public Config withUnblocked(List<String> names) {
@@ -161,12 +170,12 @@ public final class Config {
         if (!(o instanceof Config)) return false;
         Config other = (Config) o;
         return enabled == other.enabled && keepPackGlyphs == other.keepPackGlyphs && layers.equals(other.layers)
-                && blocked.equals(other.blocked) && settingsKey.equals(other.settingsKey) && toggleKey.equals(other.toggleKey)
+                && blocked.equals(other.blocked) && Objects.equals(oldMenuKey, other.oldMenuKey) && toggleKey.equals(other.toggleKey)
                 && kept.equals(other.kept);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(enabled, layers, keepPackGlyphs, blocked, settingsKey, toggleKey, kept);
+        return Objects.hash(enabled, layers, keepPackGlyphs, blocked, oldMenuKey, toggleKey, kept);
     }
 }

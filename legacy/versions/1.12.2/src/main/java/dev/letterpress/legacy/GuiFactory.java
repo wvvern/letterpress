@@ -1,5 +1,6 @@
 package dev.letterpress.legacy;
 
+import dev.letterpress.settingsui.game.MenuScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.fml.client.IModGuiFactory;
@@ -17,7 +18,7 @@ public final class GuiFactory implements IModGuiFactory {
 
     @Override
     public GuiScreen createConfigGui(GuiScreen parent) {
-        return new GuiSettings(parent);
+        return new MenuScreen(parent);
     }
 
     @Override

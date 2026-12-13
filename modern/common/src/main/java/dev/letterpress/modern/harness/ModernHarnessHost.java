@@ -4,8 +4,10 @@ import dev.letterpress.core.Keys;
 import dev.letterpress.core.dev.Harness;
 import dev.letterpress.core.dev.HarnessHost;
 import dev.letterpress.core.dev.HarnessLog;
-import dev.letterpress.modern.ModernScreens;
-import dev.letterpress.modern.SettingsScreen;
+import dev.letterpress.settingsui.game.MenuScreen;
+import dev.letterpress.settingsui.game.SettingsMenu;
+import dev.letterpress.settingsui.harness.MenuGame;
+import dev.letterpress.settingsui.harness.ModernMenuGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 
@@ -61,7 +63,7 @@ public final class ModernHarnessHost implements HarnessHost {
 
     @Override
     public void closeScreen() {
-        ModernScreens.setScreen(null);
+        SettingsMenu.show(null);
     }
 
     @Override
@@ -80,8 +82,13 @@ public final class ModernHarnessHost implements HarnessHost {
     }
 
     @Override
+    public MenuGame menu() {
+        return new ModernMenuGame((text, problem) -> HarnessLog.fail(text + " " + problem));
+    }
+
+    @Override
     public boolean settingsOpen() {
-        return ModernScreens.currentScreen() instanceof SettingsScreen;
+        return SettingsMenu.current() instanceof MenuScreen;
     }
 
     @Override

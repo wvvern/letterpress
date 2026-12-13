@@ -49,7 +49,7 @@ public abstract class RawFontSetMixin implements ModernFonts.Refreshable {
     @Inject(method = "reload", at = @At("RETURN"))
     private void letterpress$provide(List<GlyphProvider> gameProviders, CallbackInfo ci) {
         if (!ModernFonts.replaces(name)) return;
-        RawProvider.putFirst(providers);
+        RawProvider.putFirst(providers, name);
         letterpress$provided = true;
         letterpress$samples = RawSamples.ofStack();
         ModernFonts.track(this);
@@ -67,7 +67,7 @@ public abstract class RawFontSetMixin implements ModernFonts.Refreshable {
     @Inject(method = "getGlyphInfo", at = @At("HEAD"))
     private void letterpress$space(int codePoint, CallbackInfoReturnable<GlyphInfo> cir) {
         if (codePoint != ' ' || !letterpress$provided || glyphInfos.containsKey(codePoint)) return;
-        GlyphInfo space = RawProvider.space();
+        GlyphInfo space = RawProvider.space(name);
         if (space == null) return;
         glyphInfos.put(codePoint, space);
         DevMode.hookRan("space");

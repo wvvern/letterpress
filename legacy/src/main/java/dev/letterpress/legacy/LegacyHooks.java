@@ -1,19 +1,23 @@
 package dev.letterpress.legacy;
 
 import dev.letterpress.core.Letterpress;
-import net.minecraft.client.Minecraft;
+import dev.letterpress.core.menu.FontMenu;
+import dev.letterpress.settingsui.game.SettingsMenu;
 
 public final class LegacyHooks {
     private LegacyHooks() {}
 
     public static void bootstrap() {
-        Letterpress.init(new LegacyPlatform());
+        Letterpress mod = Letterpress.init(new LegacyPlatform());
+        SettingsMenu.join(new FontMenu(mod), mod.platform()::warn);
     }
 
     public static void clientTick() {
         Letterpress mod = Letterpress.get();
         if (mod == null) return;
-        mod.clientTick(Minecraft.getMinecraft().currentScreen != null);
+        mod.moveOldMenuKey(SettingsMenu::takeKey);
+        mod.clientTick(SettingsMenu.current() != null);
         ((LegacyPlatform) mod.platform()).refreshStaleChat();
+        SettingsMenu.tick();
     }
 }

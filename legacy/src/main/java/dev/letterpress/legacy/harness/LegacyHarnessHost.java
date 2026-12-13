@@ -4,7 +4,10 @@ import dev.letterpress.core.Keys;
 import dev.letterpress.core.dev.Harness;
 import dev.letterpress.core.dev.HarnessHost;
 import dev.letterpress.core.dev.HarnessLog;
-import dev.letterpress.legacy.GuiSettings;
+import dev.letterpress.settingsui.game.MenuScreen;
+import dev.letterpress.settingsui.game.SettingsMenu;
+import dev.letterpress.settingsui.harness.LegacyMenuGame;
+import dev.letterpress.settingsui.harness.MenuGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -77,8 +80,13 @@ public final class LegacyHarnessHost implements HarnessHost {
     }
 
     @Override
+    public MenuGame menu() {
+        return new LegacyMenuGame((text, problem) -> HarnessLog.fail(text + " " + problem));
+    }
+
+    @Override
     public boolean settingsOpen() {
-        return Minecraft.getMinecraft().currentScreen instanceof GuiSettings;
+        return SettingsMenu.current() instanceof MenuScreen;
     }
 
     @Override

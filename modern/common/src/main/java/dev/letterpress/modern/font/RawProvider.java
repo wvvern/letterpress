@@ -6,27 +6,35 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.RawGlyph;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.letterpress.core.DevMode;
-import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.font.Glyph;
 import dev.letterpress.core.font.GlyphSet;
+import dev.letterpress.modern.ModernFonts;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
 
 import java.util.List;
 
 public final class RawProvider implements GlyphProvider {
-    static final RawProvider INSTANCE = new RawProvider();
+    private static final RawProvider OF_DEFAULT = new RawProvider(false), OF_UNIFORM = new RawProvider(true);
     // BakedGlyph.render puts the top edge of a picture at line y + getBearingY() - 3.
     private static final float BEARING_Y_AT_LINE_TOP = 3;
 
-    private RawProvider() {}
+    private final boolean uniform;
 
-    public static void putFirst(List<GlyphProvider> selected) {
-        selected.add(0, INSTANCE);
+    private RawProvider(boolean uniform) {
+        this.uniform = uniform;
     }
 
-    public static GlyphInfo space() {
-        return INSTANCE.getGlyph(' ');
+    private static RawProvider of(Object fontId) {
+        return ModernFonts.isUniform(fontId) ? OF_UNIFORM : OF_DEFAULT;
+    }
+
+    public static void putFirst(List<GlyphProvider> selected, Object fontId) {
+        selected.add(0, of(fontId));
+    }
+
+    public static GlyphInfo space(Object fontId) {
+        return of(fontId).getGlyph(' ');
     }
 
     public static boolean gave(GlyphInfo glyph) {
@@ -39,7 +47,7 @@ public final class RawProvider implements GlyphProvider {
 
     @Override
     public RawGlyph getGlyph(int codePoint) {
-        GlyphSet set = Letterpress.glyphs();
+        GlyphSet set = ModernFonts.glyphsOf(uniform);
         if (set == null) return null;
         Glyph glyph = set.glyph(codePoint, GlyphSet.REGULAR);
         return glyph == null ? null : new Letter(glyph);

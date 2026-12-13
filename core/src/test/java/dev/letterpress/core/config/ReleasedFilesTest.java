@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 /** The files in settings/ are as that version wrote them. Nobody changes them. */
 class ReleasedFilesTest {
     @Test
-    void theFileOfTheFirstReleaseIsUnderstoodAndStaysTheSame() throws IOException, URISyntaxException {
+    void theFileOfTheFirstReleaseStaysTheSameWithoutTheKeyThatMovedToTheGame() throws IOException, URISyntaxException {
         URL file = ReleasedFilesTest.class.getResource("/settings/0.1.0.json");
         assertNotNull(file);
         String json = new String(Files.readAllBytes(Paths.get(file.toURI())), StandardCharsets.UTF_8);
@@ -27,6 +27,6 @@ class ReleasedFilesTest {
         assertEquals(Collections.emptyList(), problems);
         assertEquals("Inter Bold", config.layers.get(0).font);
         assertEquals(-0.25f, config.layers.get(0).tuning.baseline);
-        assertEquals(json, ConfigCodec.encode(config));
+        assertEquals(json.replace("\"settings\": \"F8\", ", ""), ConfigCodec.encode(config));
     }
 }

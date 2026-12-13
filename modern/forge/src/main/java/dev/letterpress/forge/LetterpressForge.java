@@ -2,7 +2,7 @@ package dev.letterpress.forge;
 
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.modern.ModernHooks;
-import dev.letterpress.modern.SettingsScreen;
+import dev.letterpress.settingsui.game.SettingsMenu;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -19,7 +19,7 @@ public final class LetterpressForge {
         ModernHooks.bootstrap("Forge", FMLPaths.CONFIGDIR.get().toFile());
         //? if >=1.19 {
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
-                () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
+                () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> SettingsMenu.screen(parent)));
         //?} else {
         /*ForgeOldConfig.register();
         *///?}

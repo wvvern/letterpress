@@ -19,8 +19,11 @@ public final class ConfigCodec {
     // Left out of the file while it is 1. A change of the format that an older version would misread makes it higher.
     public static final int FORMAT = 1;
     static final String FORMAT_KEY = "format";
+    // Version 0.1.0 had a key of its own for the menu. Now it is in the controls of the game.
+    static final String OLD_MENU_KEY = "settings";
+    private static final String OLD_MENU_DEFAULT = "F8";
     private static final List<String> ROOT_KEYS = Arrays.asList(FORMAT_KEY, "enabled", "layers", "keepPackGlyphs", "blocked", "keys");
-    private static final List<String> KEY_KEYS = Arrays.asList("settings", "toggle");
+    private static final List<String> KEY_KEYS = Arrays.asList(OLD_MENU_KEY, "toggle");
     private static final List<String> LAYER_KEYS = Arrays.asList("font", "size", "weight", "slant", "width", "spacing", "baseline", "shadow",
             "pixelate", "smoothing", "color", "warmth", "ranges");
     private static final String RANGE_HINT = "expected a code point range such as \"0000-024F\" or \"U+2000\"";
@@ -37,11 +40,13 @@ public final class ConfigCodec {
         Config defaults = Config.defaults();
         Fields keys = root.object("keys");
         keys.keepUnknown(KEY_KEYS);
-        String settings = keyName(keys, "settings", defaults.settingsKey), toggle = keyName(keys, "toggle", defaults.toggleKey);
+        String menu = keyName(keys, OLD_MENU_KEY, OLD_MENU_DEFAULT), toggle = keyName(keys, "toggle", defaults.toggleKey);
+        boolean wasChosen = Keys.byName(menu) != null && !OLD_MENU_DEFAULT.equalsIgnoreCase(menu.trim());
         if (!keys.kept.isEmpty()) root.keep("keys");
         boolean enabled = root.bool("enabled", defaults.enabled), keepPackGlyphs = root.bool("keepPackGlyphs", defaults.keepPackGlyphs);
         List<Layer> layers = root.list("layers", Config.MAX_LAYERS, (item, place) -> layer(item, place, report));
-        return new Config(enabled, layers, keepPackGlyphs, root.list("blocked", Integer.MAX_VALUE, ConfigCodec::name), settings, toggle, root.kept);
+        List<String> blocked = root.list("blocked", Integer.MAX_VALUE, ConfigCodec::name);
+        return new Config(enabled, layers, keepPackGlyphs, blocked, wasChosen ? menu : null, toggle, root.kept);
     }
 
     public static String encode(Config config) {
@@ -53,7 +58,7 @@ public final class ConfigCodec {
         root.put("keepPackGlyphs", config.keepPackGlyphs);
         root.put("blocked", config.blocked);
         Map<String, Object> keys = new LinkedHashMap<String, Object>();
-        keys.put("settings", config.settingsKey);
+        if (config.oldMenuKey != null) keys.put(OLD_MENU_KEY, config.oldMenuKey);
         keys.put("toggle", config.toggleKey);
         root.put("keys", keys);
         addKept(root, config.kept);

@@ -2,11 +2,11 @@ package dev.letterpress.fabric;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
-import dev.letterpress.modern.SettingsScreen;
+import dev.letterpress.settingsui.game.SettingsMenu;
 
 public final class ModMenuIntegration implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        return SettingsScreen::new;
+        return SettingsMenu::screen;
     }
 }

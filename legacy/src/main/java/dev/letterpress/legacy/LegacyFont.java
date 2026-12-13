@@ -4,6 +4,7 @@ import dev.letterpress.core.DevMode;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.font.GlyphSet;
 import dev.letterpress.core.text.LegacyText;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import org.lwjgl.opengl.GL11;
 
@@ -86,7 +87,9 @@ public final class LegacyFont {
     private static GlyphSet glyphsFor(FontRenderer font) {
         GlyphSet glyphs = Letterpress.glyphs();
         if (glyphs == null || font.getClass() != FontRenderer.class || font != Game.font() || RUNNING_VANILLA.get()[0]) return null;
-        return glyphs;
+        // Set for one text, as the settings menu does it for letters that are not Latin, and not by the language or the options of the player.
+        boolean unicodeForThisText = font.getUnicodeFlag() && !Minecraft.getMinecraft().isUnicode();
+        return unicodeForThisText ? null : glyphs;
     }
 
     private static LegacyTextHost hostOf(FontRenderer font) {

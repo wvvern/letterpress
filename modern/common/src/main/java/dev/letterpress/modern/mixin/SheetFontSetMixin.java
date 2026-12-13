@@ -55,7 +55,7 @@ public abstract class SheetFontSetMixin implements ModernFonts.Refreshable {
     private void letterpress$provide(Set<FontOption> options, CallbackInfo ci) {
         if (!ModernFonts.replaces(name)) return;
         letterpress$options = options;
-        activeProviders = SheetProvider.inFront(activeProviders);
+        activeProviders = SheetProvider.inFront(activeProviders, name);
     //?} else {
     /^@Shadow public abstract void reload(List<GlyphProvider> providers);
 
@@ -68,7 +68,7 @@ public abstract class SheetFontSetMixin implements ModernFonts.Refreshable {
     @Inject(method = "reload(Ljava/util/List;)V", at = @At("TAIL"))
     private void letterpress$provide(CallbackInfo ci) {
         if (!ModernFonts.replaces(name)) return;
-        letterpress$setProviders(SheetProvider.inFront(providers));
+        letterpress$setProviders(SheetProvider.inFront(providers, name));
     ^///?}
         letterpress$provided = true;
         ModernFonts.track(this);

@@ -1,6 +1,7 @@
 package dev.letterpress.core.dev;
 
 import dev.letterpress.core.Keys;
+import dev.letterpress.settingsui.harness.MenuGame;
 
 public interface HarnessHost {
     boolean inWorld();
@@ -23,6 +24,8 @@ public interface HarnessHost {
     boolean character(char c);
 
     boolean settingsOpen();
+
+    MenuGame menu();
 
     void quit();
 

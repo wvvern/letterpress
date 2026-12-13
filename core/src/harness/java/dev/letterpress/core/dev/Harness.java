@@ -8,6 +8,7 @@ import dev.letterpress.core.dev.HarnessQueue.Outcome;
 import dev.letterpress.core.ui.ScreenInput;
 import dev.letterpress.core.ui.ScriptedInput;
 import dev.letterpress.core.ui.UiCommand;
+import dev.letterpress.settingsui.harness.MenuCommands;
 
 import java.io.File;
 import java.io.IOException;
@@ -39,6 +40,7 @@ public final class Harness implements DevHooks {
     private final HarnessFrameCommands frames;
     private final HarnessKeyCommands keys;
     private final HarnessFontCommands fonts;
+    private final MenuCommands menu;
     private final Map<String, Function<Command, Outcome>> verbs = new HashMap<>();
 
     Harness(File dir, Letterpress mod, HarnessHost host, HookRuns hookRuns) {
@@ -49,6 +51,7 @@ public final class Harness implements DevHooks {
         this.frames = new HarnessFrameCommands(host, dir);
         this.keys = new HarnessKeyCommands(host);
         this.fonts = new HarnessFontCommands(mod);
+        this.menu = new MenuCommands(host.menu(), host::mouseButton, HarnessLog::log, frames::screenshot);
         addVerbs();
     }
 
@@ -122,6 +125,7 @@ public final class Harness implements DevHooks {
         verb("run", host::runCommand);
         verb("hud", arg -> host.setHudVisible(onOff(arg)));
         verb("settings", this::settings);
+        verbs.put("menu", command -> menu.run(command.arg) ? Outcome.DONE : Outcome.RETRY);
         verb("expect", this::expect);
         verb("ui", arg -> ui.add(UiCommand.parse(arg)));
         verb("type", keys::type);

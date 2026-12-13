@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.letterpress.core.Keys;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.Platform;
+import dev.letterpress.settingsui.game.MenuScreen;
+import dev.letterpress.settingsui.game.SettingsMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.Screen;
@@ -79,7 +81,7 @@ final class ModernPlatform implements Platform {
 
     @Override
     public void openSettings() {
-        ModernScreens.setScreen(new SettingsScreen(ModernScreens.currentScreen()));
+        ModernScreens.setScreen(new SettingsScreen(SettingsMenu.current()));
     }
 
     @Override
@@ -108,11 +110,13 @@ final class ModernPlatform implements Platform {
     }
 
     void refreshStaleFonts() {
+        //? if <1.20.5
+        /*if (ModernFonts.uniformChanged(Minecraft.getInstance().isEnforceUnicode())) fontsStale = true;*/
         if (!fontsStale) return;
         fontsStale = false;
         ModernFonts.refreshAll();
         chat().rescaleChat();
-        relayout(ModernScreens.currentScreen());
+        relayout(SettingsMenu.current());
     }
 
     private static ChatComponent chat() {
@@ -124,7 +128,7 @@ final class ModernPlatform implements Platform {
     }
 
     private static void relayout(Screen screen) {
-        boolean laidOutEachFrame = screen instanceof SettingsScreen;
+        boolean laidOutEachFrame = screen instanceof MenuScreen;
         if (screen == null || laidOutEachFrame) return;
         //? if >=1.21.11 {
         screen.resize(screen.width, screen.height);
