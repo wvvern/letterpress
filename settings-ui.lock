@@ -1,6 +1,6 @@
 {
-  "version": "deefcc6",
-  "commit": "deefcc6f1b2c23913458c41d0de30ef5f5b6f358",
+  "version": "6149a8f",
+  "commit": "6149a8fc3061dec922e93ad5c6cfb02428fd4ff2",
   "files": {
     "core/src/harness/java/dev/letterpress/settingsui/harness/Gallery.java": "68f8066dbeba0f4f5936f27124d9cd286f8d16e6be6d6817fe49a359dc3271a1",
     "core/src/harness/java/dev/letterpress/settingsui/harness/MenuCommands.java": "b341aecc2e6354767934970095d86f96761cd6781a6ae6c479dfec3207387ec0",
@@ -37,7 +37,7 @@
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Keys.java": "ca982e922f6633ee52f55c7651055bd8f5c1ea013804f691f67a74f28232df0a",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Memory.java": "931188dfa0a52b488c2d4d63da0b992e53c2ab539d4397a21638e1953d4e88d3",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/MenuView.java": "e46bd16a85397a1381b6d42502d7d7839befbf0d7bc12df4bd72f2b935a6b618",
-    "core/src/main/java/dev/letterpress/settingsui/internal/menu/Rows.java": "cc8ed771069196396b81fc5cc27b818954069f0c20cd47b8a80adac7ac834a37",
+    "core/src/main/java/dev/letterpress/settingsui/internal/menu/Rows.java": "8518e9cc9a28f8272797c4ed41b195a7d21f7234a36295b1bf8cfef2f8d26df5",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Sizes.java": "66754fa90eb963b880938e2831ba1f138a3c08ced2d87080711f7f57d803aecc",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Spot.java": "c613df36aec3f675c42652e3c779364412fcb24d6e42e4ea5528e7b1e976fc3b",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/State.java": "97a5490ffbfd72e9e7083562d8f9137d4afd6cbfa76a6b8abf8927e59db04964",
