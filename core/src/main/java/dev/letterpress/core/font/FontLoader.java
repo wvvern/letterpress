@@ -69,6 +69,21 @@ final class FontLoader {
         return new Loaded(FontStack.of(loaded, config.keepPackGlyphs), status);
     }
 
+    /** Null for a font that cannot write its name, that fails or that stopped the game before. */
+    NamePicture draw(NamePictures.Wanted name, Config config) {
+        FontEntry entry = name.entry;
+        if (config != null && blockedName(config, entry.face, entry) != null) return null;
+        guard.begin(guardName(entry));
+        try {
+            return NamePicture.draw(backend.open(entry), entry.family, name.scale, name.room);
+        } catch (Throwable e) {
+            platform.warn("The font " + entry.face + " could not draw its name", e);
+            return null;
+        } finally {
+            guard.end();
+        }
+    }
+
     static Loaded failed(Config config, Throwable error) {
         LayerStatus failed = new LayerStatus(LayerStatus.State.FAILED, null, didNotLoad(error), LayerStatus.Reason.IN_LOG);
         return new Loaded(Stack.EMPTY, Collections.nCopies(config.layers.size(), failed));

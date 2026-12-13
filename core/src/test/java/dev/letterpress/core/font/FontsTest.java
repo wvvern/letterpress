@@ -79,6 +79,38 @@ class FontsTest {
         throw new AssertionError("still loading after " + WAIT_MILLIS + " ms");
     }
 
+    private NamePicture awaitName(String family) throws InterruptedException {
+        NamePicture picture = null;
+        for (long end = System.currentTimeMillis() + WAIT_MILLIS; picture == null && System.currentTimeMillis() < end; Thread.sleep(2)) {
+            picture = fonts.name(family, 2, 200);
+        }
+        return picture;
+    }
+
+    @Test
+    void drawsTheNamesOfFontsOnItsThreadAndForgetsThemAfterTheListClosed() throws InterruptedException {
+        start().request(config());
+        awaitStatus(fonts);
+        assertNotNull(awaitName("Alpha"));
+        assertSame(awaitName("Alpha"), awaitName("Alpha"));
+        assertNotNull(awaitName("Beta"));
+        assertNull(fonts.name("Broken", 2, 200));
+        assertNull(fonts.name("No such family", 2, 200));
+        assertFalse(new File(dir, CrashGuard.FILE).exists());
+        for (int i = 0; i <= NamePictures.TICKS_KEPT; i++) fonts.tick();
+        assertNull(fonts.name("Alpha", 2, 200));
+    }
+
+    @Test
+    void aFontThatStoppedTheGameDoesNotDrawItsName() throws InterruptedException {
+        start().request(config().withBlocked(Collections.singletonList("Alpha")));
+        awaitStatus(fonts);
+        fonts.name("Alpha", 2, 200);
+        assertNotNull(awaitName("Beta"));
+        assertNull(fonts.name("Alpha", 2, 200));
+        assertFalse(backend.opened.contains("Alpha"));
+    }
+
     private List<LayerStatus.State> statesOf(Config config) throws InterruptedException {
         fonts.request(config);
         awaitStack(fonts);

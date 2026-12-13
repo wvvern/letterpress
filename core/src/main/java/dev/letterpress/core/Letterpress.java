@@ -122,6 +122,7 @@ public final class Letterpress {
 
     public void clientTick(boolean screenOpen) {
         DevMode.hooks().tick();
+        fonts.tick();
         if (++ticks % TICKS_BETWEEN_FILE_CHECKS == 0) {
             loadFileEdit();
             fonts.lookForNewFiles();

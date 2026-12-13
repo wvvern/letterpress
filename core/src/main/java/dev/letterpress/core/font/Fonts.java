@@ -24,6 +24,7 @@ public final class Fonts {
     private Config pending, last;
     private Stack ready;
     private List<LayerStatus> status = Collections.emptyList();
+    private final NamePictures names = new NamePictures();
 
     private volatile Catalog catalog = Catalog.EMPTY;
 
@@ -85,6 +86,26 @@ public final class Fonts {
         }
     }
 
+    /**
+     * The name of this family in its own letters, or null while it is not drawn and for a font that cannot write it. Ask again in each tick in
+     * which it is in view: only then it is drawn, and it goes soon after the last question. scale: real pixels of a GUI pixel. room: real pixels.
+     */
+    public NamePicture name(String family, int scale, int room) {
+        Catalog.Style style = catalog.plainStyle(family);
+        if (style == null) return null;
+        synchronized (lock) {
+            NamePicture picture = names.ask(new NamePictures.Wanted(style.entry, scale, room));
+            if (names.someWait()) lock.notifyAll();
+            return picture;
+        }
+    }
+
+    public void tick() {
+        synchronized (lock) {
+            names.tick();
+        }
+    }
+
     public File folder() { return folder; }
 
     /** Shows the fonts folder in the file manager. False when that did not work, which is in the log. */
@@ -130,20 +151,24 @@ public final class Fonts {
         try {
             while (true) {
                 boolean scan, look;
-                Config request;
+                Config request, config;
+                NamePictures.Wanted name;
                 synchronized (lock) {
-                    while (!closed && !scanWanted && !lookWanted && pending == null) lock.wait();
+                    while (!closed && !scanWanted && !lookWanted && pending == null && !names.someWait()) lock.wait();
                     if (closed) return;
                     scan = scanRunning = scanWanted;
                     scanWanted = false;
                     request = scan ? null : pending;
                     if (!scan) pending = null;
-                    look = !scan && request == null;
+                    look = !scan && request == null && lookWanted;
                     if (look) lookWanted = false;
+                    name = scan || look || request != null ? null : names.next();
+                    config = last;
                 }
                 if (scan) scan();
                 else if (look) look();
-                else load(request);
+                else if (request != null) load(request);
+                else if (name != null) draw(name, config);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -169,6 +194,13 @@ public final class Fonts {
             if (loader.filesChanged()) rescan();
         } catch (RuntimeException e) {
             platform.warn("Cannot look into the fonts folder", e);
+        }
+    }
+
+    private void draw(NamePictures.Wanted name, Config config) {
+        NamePicture picture = loader.draw(name, config);
+        synchronized (lock) {
+            names.keep(name, picture);
         }
     }
 
