@@ -8,8 +8,10 @@ import dev.letterpress.core.font.Catalog;
 import dev.letterpress.core.font.FontEntry;
 import dev.letterpress.core.font.FontFileCheck;
 import dev.letterpress.core.font.LayerStatus;
+import dev.letterpress.core.font.NamePicture;
 import dev.letterpress.settingsui.api.Button;
 import dev.letterpress.settingsui.api.Cell;
+import dev.letterpress.settingsui.api.Image;
 import dev.letterpress.settingsui.api.Menu;
 import dev.letterpress.settingsui.api.Page;
 import dev.letterpress.settingsui.api.Pages;
@@ -26,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -60,6 +63,8 @@ final class FontPages implements Pages {
     private final Store<Config> store;
     /** One for each font, because the menu also asks for pages that it does not show, to count the changes. */
     private final Map<Integer, SamplePicture> samples = new HashMap<Integer, SamplePicture>();
+    /** An image goes when its picture does. */
+    private final Map<NamePicture, Image> names = new WeakHashMap<NamePicture, Image>();
     private final Value<String> filter = Value.of("");
     private final Map<Integer, Answer> answers = new HashMap<Integer, Answer>();
 
@@ -194,9 +199,10 @@ final class FontPages implements Pages {
     }
 
     private void style(Page page, Layer layer) {
-        List<Catalog.Style> styles = stylesOf(layer);
+        Catalog catalog = catalog();
+        List<Catalog.Style> styles = stylesOf(catalog, layer);
         if (styles.size() < 2) return;
-        Value<Catalog.Style> style = styleOf(layer);
+        Value<Catalog.Style> style = styleOf(catalog, layer);
         if (styles.size() <= STYLES_IN_A_ROW) page.add(Row.choice(word("face"), style, styles, each -> Text.data(each.name)));
         else page.add(Row.link(word("face"), () -> menu.go(FONT, path(layer)[1], STYLES)).value(Text.data(style.get().name))
             .changed(style.isChanged(), style::reset));
@@ -204,29 +210,29 @@ final class FontPages implements Pages {
 
     /** Null for a font that has none any more. */
     private Page styles(Layer layer) {
-        List<Catalog.Style> styles = stylesOf(layer);
-        Value<Catalog.Style> style = styleOf(layer);
+        Catalog catalog = catalog();
+        List<Catalog.Style> styles = stylesOf(catalog, layer);
+        Value<Catalog.Style> style = styleOf(catalog, layer);
         if (styles.isEmpty()) return null;
         return Page.of(Row.cells(word("face"), styles.size(), i -> Cell.of(Text.data(styles.get(i).name), () -> style.set(styles.get(i)))
             .chosen(styles.get(i).equals(style.get()))).columns(MOST_COLUMNS, STYLE_WIDTH)).picture(sample(layer))
             .back(path(layer)).title(name(layer));
     }
 
-    /** The plain style first. */
-    private List<Catalog.Style> stylesOf(Layer layer) {
-        FontEntry entry = catalog().find(layer.font);
+    /** The plain style first. catalog: one for the whole page, because the thread of the fonts can put another in its place at any time. */
+    private List<Catalog.Style> stylesOf(Catalog catalog, Layer layer) {
+        FontEntry entry = catalog.find(layer.font);
         List<Catalog.Style> styles = new ArrayList<Catalog.Style>();
-        if (catalog().styleOf(layer.font) == null) return styles;
-        styles.addAll(catalog().styles(entry.family));
+        if (catalog.styleOf(layer.font) == null) return styles;
+        styles.addAll(catalog.styles(entry.family));
         styles.sort(Comparator.comparingInt(style -> (style.entry.italic ? 2 : 0) + (style.entry.bold ? 1 : 0)));
-        Catalog.Style plain = catalog().plainStyle(entry.family);
+        Catalog.Style plain = catalog.plainStyle(entry.family);
         styles.remove(plain);
         styles.add(0, plain);
         return styles;
     }
 
-    private Value<Catalog.Style> styleOf(Layer layer) {
-        Catalog catalog = catalog();
+    private Value<Catalog.Style> styleOf(Catalog catalog, Layer layer) {
         return layer(layer).part(now -> catalog.styleOf(now.font), (now, style) -> now.withFont(style.layerFont)).withBase(() -> {
             Catalog.Style style = catalog.styleOf(layer.font);
             return style == null ? null : catalog.plainStyle(style.entry.family);
@@ -278,7 +284,8 @@ final class FontPages implements Pages {
         if (found.isEmpty()) page.add(Row.note(word(mod.fonts().scanning() ? "looking" : "no_font")));
         else page.add(Row.cells(word("fonts"), found.size(), i -> {
             String family = found.get(i);
-            Cell cell = Cell.of(Text.data(family), () -> choose.accept(family)).chosen(entry != null && entry.family.equalsIgnoreCase(family));
+            Cell cell = Cell.of(Text.data(family), () -> choose.accept(family)).chosen(entry != null && entry.family.equalsIgnoreCase(family))
+                .drawn((scale, room) -> name(family, scale, room));
             return catalog.hasFile(family) ? cell.note(word("file")) : cell;
         }).columns(MOST_COLUMNS, FONT_WIDTH));
         for (Map.Entry<String, String> file : catalog.rejectedWith(filter.get()).entrySet()) {
@@ -286,6 +293,12 @@ final class FontPages implements Pages {
                 Row.note(reason(FontFileCheck.reasonOf(file.getValue()))).id(file.getKey() + "/reason").close());
         }
         return page;
+    }
+
+    /** Null as long as the menu shows the name in its own letters. The menu sends each new image to the game, so one stays with its picture. */
+    private Image name(String family, int scale, int room) {
+        NamePicture picture = mod.fonts().name(family, scale, room);
+        return picture == null ? null : names.computeIfAbsent(picture, each -> new Image(each.width, each.height, each.argb));
     }
 
     private void openFolder() {
