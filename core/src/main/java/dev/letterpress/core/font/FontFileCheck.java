@@ -93,6 +93,14 @@ public final class FontFileCheck {
         }
     }
 
+    static LayerStatus.Reason reasonOf(String rejection) {
+        if (rejection.contains(WEB_FONT)) return LayerStatus.Reason.WEB_FONT;
+        if (rejection.contains(TYPE1_FONT)) return LayerStatus.Reason.OLD_FORMAT;
+        if (rejection.contains(BITMAP_ONLY)) return LayerStatus.Reason.ONLY_PIXELS;
+        if (rejection.contains(TOO_LARGE)) return LayerStatus.Reason.TOO_LARGE;
+        return rejection.contains(UNREADABLE) ? LayerStatus.Reason.IN_LOG : LayerStatus.Reason.DAMAGED;
+    }
+
     private void check() throws IOException, Rejected {
         if (size < MIN_SIZE) throw new Rejected(TOO_SMALL);
         if (size > MAX_SIZE) throw new Rejected(TOO_LARGE);

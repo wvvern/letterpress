@@ -2,6 +2,7 @@ package dev.letterpress.core.config;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -59,6 +60,18 @@ public final class Config {
 
     public Config withBlocked(List<String> value) {
         return new Config(enabled, layers, keepPackGlyphs, value, settingsKey, toggleKey, keptWithNew("blocked"));
+    }
+
+    public Config withToggleKey(String value) {
+        Map<String, Object> others = kept;
+        if (kept.get("keys") instanceof Map) {
+            Map<String, Object> keys = new LinkedHashMap<String, Object>();
+            for (Map.Entry<?, ?> key : ((Map<?, ?>) kept.get("keys")).entrySet()) keys.put((String) key.getKey(), key.getValue());
+            keys.put("toggle", value);
+            others = new LinkedHashMap<String, Object>(kept);
+            others.put("keys", keys);
+        }
+        return new Config(enabled, layers, keepPackGlyphs, blocked, settingsKey, value, others);
     }
 
     private Map<String, Object> keptWithNew(String list) {

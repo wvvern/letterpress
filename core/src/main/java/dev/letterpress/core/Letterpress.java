@@ -4,6 +4,7 @@ import dev.letterpress.core.config.Config;
 import dev.letterpress.core.config.Layer;
 import dev.letterpress.core.config.Tuning;
 import dev.letterpress.core.font.DerivedStyles;
+import dev.letterpress.core.font.FontBackend;
 import dev.letterpress.core.font.Fonts;
 import dev.letterpress.core.font.GlyphSet;
 import dev.letterpress.core.font.LayerStatus;
@@ -11,11 +12,14 @@ import dev.letterpress.core.font.Stack;
 import dev.letterpress.core.font.awt.AwtBackend;
 import dev.letterpress.core.text.Sample;
 import dev.letterpress.core.text.SampleView;
+import dev.letterpress.settingsui.api.Settings;
+import dev.letterpress.settingsui.api.Store;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 // After init(), only get() and glyphs() may be called off the client thread.
 public final class Letterpress {
@@ -36,13 +40,26 @@ public final class Letterpress {
     private int ticks;
     private final SampleView samples = new SampleView();
     private GlyphSet derivedFrom, derived;
+    private Runnable afterScan;
+    private final Store<Config> store = Store.of(new Settings<Config>() {
+        @Override public Config now() { return config; }
+
+        @Override public void show(Config next) { take(next); }
+
+        @Override public boolean keep() { return save(); }
+    });
 
     Letterpress(Platform platform) {
+        this(platform, folder -> new AwtBackend(platform, folder));
+    }
+
+    /** fontsFrom: the fonts of the system and of this folder. */
+    public Letterpress(Platform platform, Function<File, FontBackend> fontsFrom) {
         this.platform = platform;
         File dir = new File(platform.configDir(), MOD_ID);
         this.file = new ConfigFile(dir, platform);
         Config loaded = file.loadOrCreate();
-        this.fonts = new Fonts(platform, dir, new AwtBackend(platform, new File(dir, Fonts.FOLDER)));
+        this.fonts = new Fonts(platform, dir, fontsFrom.apply(new File(dir, Fonts.FOLDER)));
         this.config = blockCrashedFont(loaded);
         fonts.request(config);
     }
@@ -74,11 +91,32 @@ public final class Letterpress {
 
     public Fonts fonts() { return fonts; }
 
+    /** Every change of the player goes through here, so that Undo takes it back. */
+    public Store<Config> store() { return store; }
+
     public void apply(Config next) {
+        if (!next.equals(config) && take(next)) save();
+    }
+
+    /** Shows a config that is not saved yet. False: the file was edited meanwhile, and the edit stays. */
+    private boolean take(Config next) {
         Config known = config;
         loadFileEdit();
         boolean nextChangesAnOlderConfig = config != known;
-        if (!nextChangesAnOlderConfig) commit(next);
+        if (!nextChangesAnOlderConfig) adopt(next);
+        return !nextChangesAnOlderConfig;
+    }
+
+    private boolean save() {
+        loadFileEdit();
+        file.save(config);
+        return !unsaved();
+    }
+
+    /** Looks for fonts again and loads all of them again. then: in the client tick after the search. */
+    public void rescan(Runnable then) {
+        fonts.rescan();
+        afterScan = then;
     }
 
     public void clientTick(boolean screenOpen) {
@@ -91,6 +129,10 @@ public final class Letterpress {
             if (!screenOpen) perform(action);
         }
         publishGlyphs();
+        if (afterScan == null || fonts.scanning()) return;
+        Runnable scanned = afterScan;
+        afterScan = null;
+        scanned.run();
     }
 
     /**
@@ -140,12 +182,6 @@ public final class Letterpress {
         }
     }
 
-    private void commit(Config next) {
-        if (next.equals(config)) return;
-        file.save(next);
-        adopt(next);
-    }
-
     private void adopt(Config next) {
         if (!loadsSameFonts(config, next)) {
             fonts.request(next);
@@ -163,7 +199,7 @@ public final class Letterpress {
         if (action == HotKeys.Action.SETTINGS) platform.openSettings();
         if (action == HotKeys.Action.TOGGLE) {
             loadFileEdit();
-            commit(config.withEnabled(!config.enabled));
+            store.edit(now -> now.withEnabled(!now.enabled));
             platform.showMessage(NAME + (config.enabled ? " on" : " off") + (unsaved() ? ", not saved, see the log" : ""));
         }
     }

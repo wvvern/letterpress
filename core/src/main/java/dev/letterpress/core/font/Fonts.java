@@ -85,6 +85,8 @@ public final class Fonts {
         }
     }
 
+    public File folder() { return folder; }
+
     /** Shows the fonts folder in the file manager. False when that did not work, which is in the log. */
     public boolean openFolder() {
         return FontsFolder.open(folder, platform);

@@ -282,4 +282,15 @@ class FontFileCheckTest {
         assertReason("'hhea' is too short", Sfnt.valid().table("hhea", new byte[34]).build());
         assertReason("'hmtx' is too short", Sfnt.valid().table("hmtx", new byte[8]).build());
     }
+
+    @Test
+    void theMenuSaysAShortReason() {
+        assertEquals(LayerStatus.Reason.WEB_FONT, FontFileCheck.reasonOf(FontFileCheck.WEB_FONT));
+        assertEquals(LayerStatus.Reason.OLD_FORMAT, FontFileCheck.reasonOf(FontFileCheck.TYPE1_FONT));
+        assertEquals(LayerStatus.Reason.ONLY_PIXELS, FontFileCheck.reasonOf("font 2 of the collection: " + FontFileCheck.BITMAP_ONLY));
+        assertEquals(LayerStatus.Reason.TOO_LARGE, FontFileCheck.reasonOf(FontFileCheck.TOO_LARGE));
+        assertEquals(LayerStatus.Reason.IN_LOG, FontFileCheck.reasonOf(FontFileCheck.UNREADABLE));
+        assertEquals(LayerStatus.Reason.DAMAGED, FontFileCheck.reasonOf(FontFileCheck.DAMAGED + "it has no glyphs"));
+        assertEquals(LayerStatus.Reason.DAMAGED, FontFileCheck.reasonOf(FontFileCheck.NOT_A_FONT));
+    }
 }

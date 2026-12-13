@@ -509,4 +509,35 @@ class LetterpressTest {
         tick(1);
         assertEquals(1, platform.settingsOpened);
     }
+
+    @Test
+    void aChangeInTheMenuIsSavedWhenItEndsAndUndoTakesItBack() throws IOException {
+        start();
+        mod.store().set(Config.defaults().withKeepPackGlyphs(false));
+        assertEquals(mod.config(), onDisk());
+        assertFalse(onDisk().keepPackGlyphs);
+        assertTrue(mod.store().undo());
+        assertEquals(Config.defaults(), onDisk());
+    }
+
+    @Test
+    void aChangeInTheMenuNeverWritesOverAnEditOfTheFileThatIsNotLoadedYet() throws IOException {
+        start();
+        Config edited = Config.defaults().withBlocked(Collections.singletonList("Edited"));
+        writeAsAnotherProgram(ConfigCodec.encode(edited));
+        mod.store().set(Config.defaults().withKeepPackGlyphs(false));
+        assertEquals(edited, mod.config());
+        assertEquals(edited, onDisk());
+    }
+
+    @Test
+    void theKeyOfTheModIsAStepForUndo() {
+        start();
+        mod.apply(Config.defaults().withToggleKey("F7"));
+        platform.press("F7");
+        tick(1);
+        assertFalse(mod.config().enabled);
+        assertTrue(mod.store().undo());
+        assertTrue(mod.config().enabled);
+    }
 }

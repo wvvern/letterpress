@@ -60,7 +60,7 @@ final class FontLoader {
                     loaded.add(new LoadedLayer(layer, font));
                 } catch (Throwable e) {
                     platform.warn("The font " + resolved.entry.face + " did not load", e);
-                    resolved = new LayerStatus(LayerStatus.State.FAILED, resolved.entry, didNotLoad(e));
+                    resolved = new LayerStatus(LayerStatus.State.FAILED, resolved.entry, didNotLoad(e), LayerStatus.Reason.IN_LOG);
                 }
             }
             status.add(resolved);
@@ -70,7 +70,7 @@ final class FontLoader {
     }
 
     static Loaded failed(Config config, Throwable error) {
-        LayerStatus failed = new LayerStatus(LayerStatus.State.FAILED, null, didNotLoad(error));
+        LayerStatus failed = new LayerStatus(LayerStatus.State.FAILED, null, didNotLoad(error), LayerStatus.Reason.IN_LOG);
         return new Loaded(Stack.EMPTY, Collections.nCopies(config.layers.size(), failed));
     }
 
@@ -80,11 +80,13 @@ final class FontLoader {
         String blocked = blockedName(config, font, entry);
         if (blocked != null) {
             return new LayerStatus(LayerStatus.State.BLOCKED, entry,
-                    "The game stopped while \"" + blocked + "\" loaded. It stays off until it is unblocked.");
+                    "The game stopped while \"" + blocked + "\" loaded. It stays off until it is unblocked.",
+                    LayerStatus.Reason.GAME_STOPPED);
         }
         if (entry != null) return new LayerStatus(LayerStatus.State.OK, entry, null);
         String rejection = catalog.rejected().get(font);
-        return rejection != null ? new LayerStatus(LayerStatus.State.FAILED, null, "The file " + font + " is " + rejection)
+        return rejection != null ? new LayerStatus(LayerStatus.State.FAILED, null, "The file " + font + " is " + rejection,
+                FontFileCheck.reasonOf(rejection))
                 : new LayerStatus(LayerStatus.State.NOT_FOUND, null, "No font named \"" + font + "\" is installed or in the fonts folder");
     }
 

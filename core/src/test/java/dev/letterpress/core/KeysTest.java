@@ -32,4 +32,11 @@ class KeysTest {
         assertNull(Keys.byName("F13"));
         assertNull(Keys.byName(""));
     }
+
+    @Test
+    void everyKeyHasItsNameInTheFile() {
+        assertEquals("F8", Keys.nameOf("key.keyboard.f8"));
+        assertEquals("KP_ENTER", Keys.nameOf("key.keyboard.keypad.enter"));
+        assertNull(Keys.nameOf("key.mouse.4"));
+    }
 }

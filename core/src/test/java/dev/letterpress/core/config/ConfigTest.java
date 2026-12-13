@@ -10,6 +10,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigTest {
     private static Config config(String... fonts) {
@@ -82,5 +83,16 @@ class ConfigTest {
     void unblockingIgnoresTheCaseOfTheNames() {
         Config config = config("A").withBlocked(Arrays.asList("A", "Other", "a.ttf"));
         assertEquals(Collections.singletonList("Other"), config.withUnblocked(Arrays.asList("a", "A.TTF")).blocked);
+    }
+
+    @Test
+    void anotherKeyKeepsWhatTheFileSaysAboutOtherKeys() {
+        Config config = ConfigCodec.decode("{\"keys\": {\"settings\": \"F6\", \"toggle\": \"??\", \"next\": \"F7\"}}", problem -> { });
+        String file = ConfigCodec.encode(config.withToggleKey("F5"));
+        Config again = ConfigCodec.decode(file, problem -> { });
+        assertEquals("F6", again.settingsKey);
+        assertEquals("F5", again.toggleKey);
+        assertEquals(config.withToggleKey("F5"), again);
+        assertTrue(file.contains("\"next\": \"F7\""), file);
     }
 }
