@@ -5,7 +5,11 @@ import dev.letterpress.modern.mixin.MouseHandlerInvoker;
 import net.minecraft.client.Minecraft;
 
 final class HarnessMouse {
-    private static final int LEFT = 0;
+    //? if >=1.17 {
+    private static final int LEFT = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
+    //?} else {
+    /*private static final int LEFT = org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT;
+    *///?}
 
     private HarnessMouse() {}
 
