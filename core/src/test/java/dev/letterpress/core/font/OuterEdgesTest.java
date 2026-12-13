@@ -2,8 +2,11 @@ package dev.letterpress.core.font;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 class OuterEdgesTest {
     private static final float EPS = 1e-3f;
@@ -59,5 +62,13 @@ class OuterEdgesTest {
     @Test
     void givesUpOnAnOutlineThatWouldHoldUpTheGame() {
         assertNull(OuterEdges.of(comb(4000)));
+        Outline.Builder oneLongSide = new Outline.Builder();
+        oneLongSide.add(0f, 0.5f);
+        oneLongSide.add(100f, 0.5f);
+        oneLongSide.add(100f, 0.6f);
+        oneLongSide.close();
+        for (int i = 0; i < 16_000; i++) box(oneLongSide, 1f + i * 0.006f, 0.1f, 1.003f + i * 0.006f, 0.9f, false);
+        Outline outline = oneLongSide.build();
+        assertTimeout(Duration.ofSeconds(2), () -> assertNull(OuterEdges.of(outline)));
     }
 }

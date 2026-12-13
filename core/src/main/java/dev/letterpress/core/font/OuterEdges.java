@@ -66,7 +66,7 @@ public final class OuterEdges {
         if (length == 0) return;
         int count = findCrossings(side, x, y, dx, dy);
         double besideX = -dy / length * BESIDE, besideY = dx / length * BESIDE, from = 0;
-        for (int i = 0; i <= count; i++) {
+        for (int i = 0; i <= count && steps <= MOST_STEPS; i++) {
             double to = i < count ? crossings[i] : 1, middle = (from + to) / 2, middleX = x + dx * middle, middleY = y + dy * middle;
             if (to > from && (!hasInk(middleX + besideX, middleY + besideY) || !hasInk(middleX - besideX, middleY - besideY))) {
                 if (used == parts.length) parts = Arrays.copyOf(parts, 2 * used);

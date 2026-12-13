@@ -233,6 +233,9 @@ class StackGlyphsTest {
         Tuning thin = Tuning.DEFAULT.withWeight(-100).withSize(16f);
         int[] pixels = only(new Layer("Narrow", thin, null), narrow, 8f).glyph('A', GlyphSet.REGULAR).pixels();
         assertEquals(255, pixels[0] >>> 24, "as strong as its neighbours");
+        narrow.coverage = 50;
+        int faint = only(new Layer("Narrow", thin.withSmoothing(0), null), narrow, 8f).glyph('A', GlyphSet.REGULAR).pixels()[0] >>> 24;
+        assertTrue(faint >= 64, "a faint one stays visible: " + faint);
     }
 
     @Test
