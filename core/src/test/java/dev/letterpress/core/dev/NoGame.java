@@ -53,8 +53,6 @@ final class NoGame implements Platform {
 
     @Override public boolean isKeyDown(Keys.Key key) { return false; }
 
-    @Override public boolean takesStyledGlyphs() { return true; }
-
     @Override public float guiScale() { return 2f; }
 
     @Override public void refreshFonts() {}

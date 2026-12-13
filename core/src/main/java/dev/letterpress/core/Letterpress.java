@@ -3,7 +3,6 @@ package dev.letterpress.core;
 import dev.letterpress.core.config.Config;
 import dev.letterpress.core.config.Layer;
 import dev.letterpress.core.config.Tuning;
-import dev.letterpress.core.font.DerivedStyles;
 import dev.letterpress.core.font.FontBackend;
 import dev.letterpress.core.font.Fonts;
 import dev.letterpress.core.font.GlyphSet;
@@ -40,7 +39,6 @@ public final class Letterpress {
     private volatile GlyphSet shownGlyphs;
     private int ticks;
     private final SampleView samples = new SampleView();
-    private GlyphSet derivedFrom, derived;
     private final Store<Config> store = Store.of(new Settings<Config>() {
         @Override public Config now() { return config; }
 
@@ -132,24 +130,20 @@ public final class Letterpress {
     }
 
     /**
-     * The sample text in the font of this layer, also while the mod is off. What the font does not have comes from the other layers, and then
-     * from the game. Null before the first one is ready; while fonts load, the last one stays. Sizes are GUI pixels.
+     * Two lines in the font of this layer, also while the mod is off: one in English and one in the language of the font. What the font does not
+     * have comes from the other layers, and then from the game. Null before the first one is ready; while fonts load, the last one stays.
+     * Sizes are real pixels.
      */
-    public Sample sample(int layerId, float width, float height, int scale, Sample.GameFont game) {
+    public Sample sample(int layerId, int width, int height, Sample.GameFont game) {
         int index = config.indexOf(layerId);
         Layer layer = index < 0 ? null : config.layers.get(index);
         Stack first = layer == null ? null : stack.startingWith(layer);
         if (first == null && layer != null && fonts.mayLoad(index)) return samples.last();
+        List<String> lines = Sample.lines(first == null ? null : first.sample());
+        int scale = Sample.scaleFor(lines.size(), height);
         GlyphSet glyphs = (first != null ? first : stack).at(scale);
         if (glyphs == null) glyphs = GlyphSet.NONE;
-        if (!platform.takesStyledGlyphs()) glyphs = styles(glyphs);
-        return samples.show(glyphs, game, width, height, scale, first != null ? layer.tuning.size : Tuning.DEFAULT.size);
-    }
-
-    private GlyphSet styles(GlyphSet glyphs) {
-        if (derivedFrom != glyphs) derived = new DerivedStyles(glyphs);
-        derivedFrom = glyphs;
-        return derived;
+        return samples.show(glyphs, game, lines, width, height, scale, first != null ? layer.tuning.size : Tuning.DEFAULT.size);
     }
 
     GlyphSet shownGlyphs() {

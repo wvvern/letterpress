@@ -3,44 +3,39 @@ package dev.letterpress.core.text;
 import dev.letterpress.core.font.Glyph;
 import dev.letterpress.core.font.GlyphSet;
 
+import java.text.Bidi;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Lines of text as one picture, in real pixels, drawn with glyphs of the mod. It needs no font of the game and changes nothing in it. */
+/** Plain lines of text as one picture, in real pixels, drawn with glyphs of the mod. It needs no font of the game and changes nothing in it. */
 public final class Sample {
-    /** Sizes and places are GUI pixels. */
     public interface GameFont {
-        /** The width of a text in the font that the game uses for what no font of the player has. */
+        /** The width in GUI pixels of a text in the font that the game uses for what no font of the player has. */
         float width(String text);
     }
 
-    /** A character that only the game can draw, over the picture. The text has its format codes, and argb is the color, also of a shadow. */
+    /** What only the game can draw, over the picture. argb is the color, also of a shadow. */
     public static final class GameText {
         public final String text;
-        public final float x, y;
-        public final int argb;
+        /** Real pixels, and size those for each pixel of the font. */
+        public final int x, y, size, argb;
 
-        private GameText(String text, float x, float y, int argb) {
+        private GameText(String text, int x, int y, int size, int argb) {
             this.text = text;
             this.x = x;
             this.y = y;
+            this.size = size;
             this.argb = argb;
         }
     }
 
-    private static final String[][] ROWS = {
-            {"Sphinx", "of", "black", "quartz,", "judge", "my", "vow.", "0123456789"},
-            {"\u00a7lBold", "\u00a7oItalic", "\u00a7nUnderline", "\u00a7cRed", "\u00a7aGreen", "\u00a79Blue", "\u00a7mStrike"},
-            {"\u00c5\u00e9\u00f1\u00f6\u00df", "\u041f\u0440\u0438\u0432\u0435\u0442", "\u0393\u03b5\u03b9\u03ac", "\u4f60\u597d",
-                "\u3053\u3093\u306b\u3061\u306f", "\uc548\ub155", "\u2605", "\u2764", "\u2192"},
-    };
-    private static final String RESET = "\u00a7r";
+    private static final String ENGLISH = "The quick brown fox jumps 0123", CHAT = "<Steve> gg, rematch?";
     private static final int WHITE = 0xFFFFFFFF, SHADOW = 0xFF3F3F3F;
-    private static final float SHADOW_OFFSET = 1f, GAME_LINE = 9f, NARROWEST_PITCH = 13f, PITCH_OF_AN_EM = 1.35f;
-    private static final float SIDE = 10f, EDGES = 8f;
+    private static final float SHADOW_OFFSET = 1f, GAME_LINE = 9f, LINE_OF_EM = 1.25f;
 
     public final int width, height;
     /** 0xAARRGGBB, not premultiplied, row by row from the top. */
@@ -54,48 +49,36 @@ public final class Sample {
         gameTexts = Collections.unmodifiableList(painter.gameTexts);
     }
 
+    /** other: a text in the language of a font that does not write English, or null. */
+    public static List<String> lines(String other) { return Arrays.asList(ENGLISH, other == null ? CHAT : inTheOrderOnTheScreen(other)); }
+
+    private static String inTheOrderOnTheScreen(String text) {
+        return Bidi.requiresBidi(text.toCharArray(), 0, text.length()) ? new StringBuilder(text).reverse().toString() : text;
+    }
+
+    /** The largest scale with room for so many lines of the usual size. height: real pixels. */
+    public static int scaleFor(int lines, int height) { return Math.max(1, (int) (height / (lines * GAME_LINE * LINE_OF_EM))); }
+
     /**
-     * As many rows as fit, each with the words that fit. width and height: GUI pixels. scale: real pixels in one of them, the same that the
-     * glyphs are made for. size: the em square of the first font.
+     * As many of the lines as there is height for, from the first on, and what is too wide is cut. width and height: real pixels. scale: real
+     * pixels of a GUI pixel, the same that the glyphs are made for. size: the em square of the first font.
      */
-    public static Sample draw(GlyphSet glyphs, GameFont game, float width, float height, int scale, float size) {
-        Painter painter = new Painter(game, Math.round(width * scale), Math.round(height * scale), scale);
-        float pitch = Math.max(NARROWEST_PITCH, (float) Math.ceil(size * PITCH_OF_AN_EM));
-        int rows = Math.max(1, Math.min(ROWS.length, (int) ((height - EDGES) / pitch)));
-        float top = (height - rows * pitch) / 2f + (pitch - GAME_LINE) / 2f + (size - GAME_LINE) / 2f;
+    public static Sample draw(GlyphSet glyphs, GameFont game, List<String> lines, int width, int height, int scale, float size) {
+        Painter painter = new Painter(game, width, height, scale);
+        float room = (float) height / scale;
+        int rows = Math.max(1, Math.min(lines.size(), (int) (room / (size * LINE_OF_EM))));
+        float pitch = room / rows, top = (pitch - GAME_LINE) / 2f + (size - GAME_LINE) / 2f;
         for (int row = 0; row < rows; row++) {
-            String line = line(glyphs, painter, ROWS[row], width - 2f * SIDE);
             float y = painter.onPixels(top + row * pitch);
-            LegacyText.draw(glyphs, painter, line, SIDE + SHADOW_OFFSET, y + SHADOW_OFFSET, SHADOW, true);
-            LegacyText.draw(glyphs, painter, line, SIDE, y, WHITE, false);
+            LegacyText.draw(glyphs, painter, lines.get(row), SHADOW_OFFSET, y + SHADOW_OFFSET, SHADOW, true);
+            LegacyText.draw(glyphs, painter, lines.get(row), 0f, y, WHITE, false);
         }
         painter.endRun();
         return new Sample(painter);
     }
 
-    private static String line(GlyphSet glyphs, Painter painter, String[] words, float room) {
-        String line = "";
-        for (String word : words) {
-            String longer = line.isEmpty() ? word + RESET : line + ' ' + word + RESET;
-            if (LegacyText.width(glyphs, painter, longer) > room) break;
-            line = longer;
-        }
-        return line.isEmpty() ? LegacyText.trim(glyphs, painter, words[0], (int) room, false) : line;
-    }
-
-    /** Every character of the rows, for a thread that cannot ask the game for a width. */
-    static String characters() {
-        StringBuilder all = new StringBuilder(" ");
-        for (String[] row : ROWS) {
-            for (String word : row) all.append(word);
-        }
-        return all.toString();
-    }
-
     private static final class Painter implements LegacyText.Host {
-        private static final int COLORS = 16, GOLD = 6;
         private static final float SAME_PLACE = 0.01f;
-        private static final String BOLD = "\u00a7l";
 
         final int width, height;
         final int[] argb;
@@ -104,7 +87,6 @@ public final class Sample {
         private final int scale;
         private final Map<Glyph, int[]> pictures = new IdentityHashMap<Glyph, int[]>();
         private StringBuilder run = new StringBuilder();
-        private String runCodes;
         private float runX, runY, runEnd;
         private int runInk;
 
@@ -134,12 +116,7 @@ public final class Sample {
             }
         }
 
-        @Override
-        public void bar(float x0, float y0, float x1, float y1, int ink) {
-            for (int y = Math.max(0, Math.round(y0 * scale)); y < Math.min(height, Math.round(y1 * scale)); y++) {
-                for (int x = Math.max(0, Math.round(x0 * scale)); x < Math.min(width, Math.round(x1 * scale)); x++) blend(y * width + x, ink);
-            }
-        }
+        @Override public void bar(float x0, float y0, float x1, float y1, int ink) {}
 
         private static int times(int color, int ink) {
             int out = 0;
@@ -157,13 +134,7 @@ public final class Sample {
             argb[index] = out;
         }
 
-        @Override
-        public int formatColor(int index) {
-            int code = index % COLORS, light = (code >> 3) * 0x55;
-            int red = (code >> 2 & 1) * 0xAA + light + (code == GOLD ? 0x55 : 0), green = (code >> 1 & 1) * 0xAA + light;
-            int color = red << 16 | green << 8 | (code & 1) * 0xAA + light;
-            return index < COLORS ? color : color >> 2 & 0x3F3F3F;
-        }
+        @Override public int formatColor(int index) { return WHITE; }
 
         @Override
         public float gameAdvance(char c) {
@@ -172,24 +143,23 @@ public final class Sample {
 
         @Override
         public void gameChar(char c, float posX, float posY, int ink, int style, boolean shadow) {
-            String codes = ((style & LegacyText.BOLD) != 0 ? BOLD : "") + ((style & LegacyText.ITALIC) != 0 ? "\u00a7o" : "");
-            boolean goesOn = codes.equals(runCodes) && posY == runY && ink == runInk && Math.abs(posX - runEnd) < SAME_PLACE;
+            boolean goesOn = posY == runY && ink == runInk && Math.abs(posX - runEnd) < SAME_PLACE;
             if (!goesOn) {
                 endRun();
-                runCodes = codes;
                 runX = posX;
                 runY = posY;
                 runInk = ink;
             }
             run.append(c);
-            runEnd = posX + gameAdvance(c) + (codes.startsWith(BOLD) ? 1f : 0f);
+            runEnd = posX + gameAdvance(c);
         }
 
         // The game draws a run of its characters at once.
         void endRun() {
             String text = run.toString();
             run = new StringBuilder();
-            if (!text.trim().isEmpty()) gameTexts.add(new GameText(runCodes + text, runX, runY, runInk));
+            if (text.trim().isEmpty()) return;
+            gameTexts.add(new GameText(text, Math.round(runX * scale), Math.round(runY * scale), scale, runInk));
         }
 
         @Override

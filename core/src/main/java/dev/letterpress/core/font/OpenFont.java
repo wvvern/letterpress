@@ -20,6 +20,7 @@ final class OpenFont {
     private final BitSet codePoints;
     private final CodePointCache<Measures> measures;
     private final Proportions[] proportionsByStyle = new Proportions[GlyphSet.STYLES];
+    private String sample;
     private final AtomicBoolean warned = new AtomicBoolean();
 
     private OpenFont(String name, Face face, Platform platform, BitSet codePoints) {
@@ -37,6 +38,7 @@ final class OpenFont {
         font.measureEveryCodePoint(progress);
         font.leaveOutWhatHasNoShape();
         font.findProportionsOfEveryStyle();
+        font.sample = font.textInItsLanguage();
         return font;
     }
 
@@ -133,6 +135,19 @@ final class OpenFont {
     private boolean hasAll(int first, int last) {
         return codePoints.nextClearBit(first) > last;
     }
+
+    private boolean draws(int codePoint) {
+        Measures measured = has(codePoint) ? measure(codePoint, GlyphSet.REGULAR) : null;
+        return measured != null && measured.hasOutline();
+    }
+
+    private String textInItsLanguage() {
+        Language first = Language.of(this::draws).iterator().next();
+        return first == Language.ENGLISH ? null : first.sample(this::draws);
+    }
+
+    /** A text in a language that it writes, or null when that is English. */
+    String sample() { return sample; }
 
     Proportions proportions(int style) {
         return proportionsByStyle[style];

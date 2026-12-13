@@ -3,6 +3,7 @@ package dev.letterpress.core.menu;
 import dev.letterpress.core.Keys;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.config.Config;
+import dev.letterpress.settingsui.api.Icon;
 import dev.letterpress.settingsui.api.InstalledMod;
 import dev.letterpress.settingsui.api.Menu;
 import dev.letterpress.settingsui.api.Pages;
@@ -14,7 +15,7 @@ import java.util.Map;
 
 /** Letterpress in the settings menu. */
 public final class FontMenu implements InstalledMod {
-    static final Text USE_OF_THE_KEY = word("toggle.use");
+    static final Text USE_OF_THE_KEY = word("toggle");
 
     private final Letterpress mod;
 
@@ -29,6 +30,8 @@ public final class FontMenu implements InstalledMod {
     @Override public String id() { return Letterpress.MOD_ID; }
 
     @Override public Text name() { return word("name"); }
+
+    @Override public Icon icon() { return Icon.TYPE; }
 
     @Override public boolean isOn() { return mod.config().enabled; }
 

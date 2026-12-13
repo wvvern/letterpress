@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class SampleSheetTest {
     private static final int WIDTH = 352, HEIGHT = 60, GROUND = 0x1B2330, GAP = 8;
 
-    private static void sheet(String name, Tuning tuning, boolean derived, int... scales) throws IOException {
+    private static void sheet(String name, Tuning tuning, int... scales) throws IOException {
         RealFonts sans = RealFonts.orNull(), other = RealFonts.firstOf("Noto Sans CJK JP", "Noto Serif", "DejaVu Serif");
         assumeTrue(sans != null && other != null, "this machine has no fonts");
         List<LoadedLayer> layers = new ArrayList<LoadedLayer>();
@@ -28,7 +28,8 @@ class SampleSheetTest {
         List<Sample> samples = new ArrayList<Sample>();
         for (int scale : scales) {
             GlyphSet glyphs = FontStack.of(layers, true).at(scale);
-            samples.add(Sample.draw(derived ? new DerivedStyles(glyphs) : glyphs, text -> 6f, WIDTH, HEIGHT, scale, tuning.size));
+            samples.add(Sample.draw(glyphs, text -> 6f, Sample.lines(null),
+                WIDTH * scale, HEIGHT * scale, scale, tuning.size));
         }
         for (Sample sample : samples) {
             widest = Math.max(widest, sample.width);
@@ -55,16 +56,11 @@ class SampleSheetTest {
 
     @Test
     void scales() throws IOException {
-        sheet("scales", Tuning.DEFAULT, false, 1, 2, 3, 4);
+        sheet("scales", Tuning.DEFAULT, 1, 2, 3, 4);
     }
 
     @Test
     void pixelatedLargeAndTinted() throws IOException {
-        sheet("pixelated", Tuning.DEFAULT.withPixelate(3).withSize(12f).withColor(0xFFD080), false, 3, 4);
-    }
-
-    @Test
-    void stylesOfTheGame() throws IOException {
-        sheet("derived-styles", Tuning.DEFAULT, true, 1, 2, 3, 4);
+        sheet("pixelated", Tuning.DEFAULT.withPixelate(3).withSize(12f).withColor(0xFFD080), 3, 4);
     }
 }

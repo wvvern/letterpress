@@ -24,7 +24,7 @@ public enum Language {
 
     /** The text of the game is mostly made of these. */
     private static final String LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    private static final int FIRST_CHARACTER = 0xA1, LAST_CHARACTER = 0x1FFFF, CHARACTERS = 12;
+    private static final int FIRST_CHARACTER = 0x21, LAST_CHARACTER = 0x1FFFF, CHARACTERS = 12;
 
     private final String text;
 

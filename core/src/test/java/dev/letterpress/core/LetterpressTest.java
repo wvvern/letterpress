@@ -354,7 +354,7 @@ class LetterpressTest {
     }
 
     private Sample sampleOf(int index) {
-        return mod.sample(mod.config().layers.get(index).id, 200f, 50f, 2, text -> 6f);
+        return mod.sample(mod.config().layers.get(index).id, 400, 100, text -> 6f);
     }
 
     private int mostGreenInTheSampleOf(int index) {

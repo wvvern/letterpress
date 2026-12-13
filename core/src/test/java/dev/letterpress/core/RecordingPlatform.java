@@ -30,7 +30,6 @@ public final class RecordingPlatform implements Platform {
     @Override public void warn(String message, Throwable error) { warnings.add(error == null ? message : message + ": " + error); }
     @Override public void showMessage(String message) { messages.add(message); }
     @Override public boolean isKeyDown(Keys.Key key) { return keysDown.contains(key.minecraftName); }
-    @Override public boolean takesStyledGlyphs() { return true; }
     @Override public float guiScale() { return guiScale; }
     @Override public void refreshFonts() { fontRefreshes++; }
 

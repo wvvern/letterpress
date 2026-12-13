@@ -23,6 +23,8 @@ final class FontStack implements Stack {
         return layers.isEmpty() ? Stack.EMPTY : new FontStack(layers, keepPackGlyphs);
     }
 
+    @Override public String sample() { return layers.get(0).font.sample(); }
+
     @Override
     public synchronized GlyphSet at(float deviceScale) {
         if (last == null || Float.compare(deviceScale, lastScale) != 0) {

@@ -5,9 +5,7 @@ import dev.letterpress.settingsui.api.InstalledMod;
 import dev.letterpress.settingsui.api.Text;
 import dev.letterpress.settingsui.internal.meet.Family;
 import dev.letterpress.settingsui.internal.meet.Meeting;
-import dev.letterpress.settingsui.internal.page.RowData;
 import dev.letterpress.settingsui.internal.port.Game;
-import dev.letterpress.settingsui.internal.port.Painter;
 import dev.letterpress.settingsui.internal.text.Words;
 import dev.letterpress.settingsui.internal.theme.Looks;
 
@@ -19,15 +17,14 @@ import java.util.function.BiConsumer;
 import java.util.function.LongSupplier;
 
 /** The library in one mod: what stays when a menu closes. */
-public final class Host implements Rows.Uses {
+public final class Host {
     private static final int LOOK_EVERY = 20;
 
     final Game game;
     final Looks looks;
     final Meeting meeting;
-    final Painter painter = new Painter();
     final LongSupplier clock;
-    /** The view whose picture the painter has. */
+    /** The menu that was shown last. */
     MenuView shows;
     private final InstalledMod mod;
     private final BiConsumer<String, Throwable> log;
@@ -84,17 +81,14 @@ public final class Host implements Rows.Uses {
         if (logged.add(what + problem)) log.accept(what, problem);
     }
 
-    @Override
-    public List<String> of(RowData row, String key) {
-        boolean isMenuKey = row.use == null;
+    /** What a key does in the game besides its use here. use: null for the key of the menu. */
+    List<String> usesOf(String key, String use) {
         List<String> uses = new ArrayList<>(meeting.usesOf(key));
-        if (!isMenuKey) {
-            uses.remove(row.use.get());
+        if (use != null) {
+            uses.remove(use);
             if (key.equals(game.menuKey())) uses.add(0, Text.of("letterpress.ui.menu_key").get());
         }
         uses.addAll(game.usesOf(key));
         return uses;
     }
-
-    @Override public String name(String key) { return game.nameOf(key); }
 }

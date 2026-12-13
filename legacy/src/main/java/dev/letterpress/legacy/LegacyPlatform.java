@@ -42,11 +42,6 @@ final class LegacyPlatform implements Platform {
     }
 
     @Override
-    public boolean takesStyledGlyphs() {
-        return true;
-    }
-
-    @Override
     public float guiScale() {
         return new ScaledResolution(Minecraft.getMinecraft()).getScaleFactor();
     }

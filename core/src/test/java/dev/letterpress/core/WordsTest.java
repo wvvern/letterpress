@@ -1,5 +1,6 @@
 package dev.letterpress.core;
 
+import dev.letterpress.core.font.Language;
 import dev.letterpress.core.font.LayerStatus;
 import org.junit.jupiter.api.Test;
 
@@ -7,10 +8,11 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -41,18 +43,19 @@ class WordsTest {
     }
 
     @Test
-    void everyTextIsUsedAndEveryReasonHasOne() throws IOException {
-        String code = "";
-        for (String file : Arrays.asList("FontMenu", "FontPages")) {
-            code += new String(Files.readAllBytes(Paths.get("src/main/java/dev/letterpress/core/menu/" + file + ".java")), StandardCharsets.UTF_8);
+    void everyTextIsUsedAndEveryReasonAndLanguageHasOne() throws IOException {
+        StringBuilder code = new StringBuilder();
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(Paths.get("src/main/java/dev/letterpress/core/menu"))) {
+            for (Path file : files) code.append(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
         }
-        List<String> reasons = new ArrayList<String>();
-        for (LayerStatus.Reason reason : LayerStatus.Reason.values()) reasons.add("letterpress.reason." + reason.name().toLowerCase(Locale.ROOT));
+        List<String> named = new ArrayList<String>();
+        for (LayerStatus.Reason reason : LayerStatus.Reason.values()) named.add("letterpress.reason." + reason.name().toLowerCase(Locale.ROOT));
+        for (Language language : Language.values()) named.add("letterpress.language." + language.name().toLowerCase(Locale.ROOT));
         for (String line : Files.readAllLines(Paths.get("src/main/resources/assets/letterpress/lang/en_us.json"), StandardCharsets.UTF_8)) {
             Matcher entry = ENTRY.matcher(line);
-            if (!entry.matches() || reasons.remove(entry.group(1))) continue;
-            assertTrue(code.contains('"' + entry.group(1).substring("letterpress.".length()) + '"'), line);
+            if (!entry.matches() || named.remove(entry.group(1))) continue;
+            assertTrue(code.indexOf('"' + entry.group(1).substring("letterpress.".length()) + '"') >= 0, line);
         }
-        assertEquals(Collections.emptyList(), reasons);
+        assertEquals(Collections.emptyList(), named);
     }
 }

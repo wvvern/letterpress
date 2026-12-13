@@ -53,13 +53,13 @@ Press `F9` to open the settings of your mods, and click Letterpress. The key is 
 
 The first page has a switch for each mod. With Letterpress off, the game uses its own fonts, and your settings stay. In the menu of Letterpress, the list at the left has:
 
-- **Your fonts:** The font at the top is tried first, and the game draws what no font has. A font that could not load is red, and its page says why. The buttons at the top right of a page move the font up or down and remove it.
-- **+ Add a font:** Opens the list of all fonts. Click one, and it goes to the top of your fonts. There can be 8.
-- **Keys:** A key that turns the mod on and off (none at first), and Server icons: Keep leaves the icons of servers and resource packs to the game, so that your fonts do not replace them.
+- **Fonts:** Your fonts in their order. The font at the top is tried first, and the game draws what no font has. Click a font to change its settings, drag it to another place, or copy and delete it with the three dots. A font that could not load is red, and its page says why. **Add font** opens the list of the fonts of your computer. There can be 8.
+- **Server icons:** Keep leaves the icons of servers and resource packs to the game, so that your fonts do not replace them.
+- **Keys:** A key that turns the mod on and off (none at first).
 
-The page of a font has two tabs. **Style** has the settings below. **Font** has the list of all fonts with a filter. A font that comes from your fonts folder is marked with "file". Open folder shows that folder; a new file there is in the list about a second later, and a file that is no usable font is named there with the reason.
+Add font shows each font with a text in its own letters. For English these are your own fonts and those made for Latin letters; the search finds all that have them. The list beside the search shows the fonts for another language, and Other those for symbols and the remaining scripts. Open folder shows your fonts folder; a new file there is in the list about a second later, and a file that is no usable font is named at the end with the reason.
 
-The sample above both tabs shows how text looks in this font, with bold, italic, underline, strikethrough, colors, and letters that are not Latin. A character that the font does not have comes from your other fonts, and at last from the game.
+The sample at the top shows how text looks in the chosen font, with a line in its language when that is not English. A character that the font does not have comes from your other fonts, and at last from the game.
 
 Changes apply at once. Undo takes them back, also with Ctrl+Z. The menu works with the keyboard alone: Tab, the arrow keys, Enter and Escape.
 
@@ -67,18 +67,18 @@ Changes apply at once. Undo takes them back, also with Ctrl+Z. The menu works wi
 |---------|-------------|-------|--------------|
 | Style | `font` | the styles of the font | Regular, Bold, Light and so on, as far as the font has them. |
 | Size | `size` | 5 to 16, in steps of 0.5 (default 9) | Sets how large the letters are. At 9, capital letters are as tall as those of the game's font, whatever the font. |
-| Weight | `weight` | -100 to 100 | Makes the strokes of the letters bolder, or thinner below 0. |
-| Color | `color` | any color (default white) | The color of white text. The game mixes the colors of other text with it. |
-| Slant | `slant` | -20 to 20 degrees | Leans the letters to the right, or to the left below 0. |
 | Width | `width` | 50% to 150% | Makes the letters wider, or narrower below 100%. |
+| Weight | `weight` | -100 to 100 | Makes the strokes of the letters bolder, or thinner below 0. |
+| Slant | `slant` | -20 to 20 degrees | Leans the letters to the right, or to the left below 0. |
 | Spacing | `spacing` | -10 to 30 | Adds space between the letters, or takes some away below 0. |
-| Move down | `baseline` | -4 to 4, in steps of 0.25 | Moves the text down in its line, or up below 0. |
-| Shadow | `shadow` | 0% to 100% (default 50%) | Moves the shadow away from the text, and hides it at 0. |
-| Pixelated | `pixelate` | 1 to 8 | Makes the pixels of the letters larger, and is sharpest at 1. |
-| Smooth edges | `smoothing` | 0% to 100% (default 100%) | Softens the edges of the letters, and gives hard pixels at 0. |
+| Baseline | `baseline` | -4 to 4, in steps of 0.25 | Moves the text up in its line, or down below 0. In the file it is the other way round: above 0 is down. |
+| Color | `color` | any color (default white) | The color of white text. The game mixes the colors of other text with it. |
 | Warm color | `warmth` | -100 to 100 | Shifts the color toward orange, or toward blue below 0. |
+| Shadow | `shadow` | 0% to 100% (default 50%) | Moves the shadow away from the text, and hides it at 0. |
+| Smooth edges | `smoothing` | 0% to 100% (default 100%) | Softens the edges of the letters, and gives hard pixels at 0. |
+| Pixelated | `pixelate` | 1 to 8 | Makes the pixels of the letters larger, and is sharpest at 1. |
 
-From Slant on, the settings are behind More. A setting that is not as usual has Reset beside it. The keys do nothing while a screen is open.
+The keys do nothing while a screen is open.
 
 ## Fonts folder
 

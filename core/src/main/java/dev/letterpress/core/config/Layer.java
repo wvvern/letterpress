@@ -38,6 +38,9 @@ public final class Layer {
         this(font, Tuning.DEFAULT, null);
     }
 
+    /** The same font with the same settings, as another layer. */
+    public Layer copy() { return new Layer(font, tuning, ranges, kept); }
+
     public Layer withFont(String value) { return new Layer(id, value, tuning, ranges, ConfigCodec.without(kept, "font")); }
 
     public Layer withTuning(Tuning value) {

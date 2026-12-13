@@ -4,16 +4,21 @@ import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.RecordingPlatform;
 import dev.letterpress.core.config.Config;
 import dev.letterpress.core.config.Layer;
-import dev.letterpress.core.config.Range;
-import dev.letterpress.core.config.Tuning;
 import dev.letterpress.core.font.LayerStatus;
 import dev.letterpress.core.font.TestFonts;
-import dev.letterpress.settingsui.testing.TestMenu;
+import dev.letterpress.settingsui.api.Button;
+import dev.letterpress.settingsui.api.Control;
+import dev.letterpress.settingsui.api.Menu;
+import dev.letterpress.settingsui.api.Pages;
+import dev.letterpress.settingsui.api.Text;
+import dev.letterpress.settingsui.internal.page.BlockData;
+import dev.letterpress.settingsui.internal.page.ControlData;
+import dev.letterpress.settingsui.internal.page.PageData;
+import dev.letterpress.settingsui.internal.page.RowData;
+import dev.letterpress.settingsui.internal.text.Words;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -23,23 +28,37 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
 import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** What the pages say and do. How the menu shows them is the matter of the library and of allFits. */
 class FontPagesTest {
-    private static final String WORD = "letterpress.", MORE = "letterpress.ui.more";
     private static final long PATIENCE_MILLIS = 30_000;
 
     @TempDir Path folder;
     private RecordingPlatform platform;
     private Letterpress mod;
-    private TestMenu menu;
+    private Pages pages;
+    private final List<String> path = new ArrayList<String>(Collections.singletonList("fonts")), said = new ArrayList<String>();
+
+    private final Menu menu = new Menu() {
+        @Override
+        public void go(String... to) {
+            path.clear();
+            path.addAll(Arrays.asList(to));
+        }
+
+        @Override public void edit(String id) { throw new AssertionError(id); }
+
+        @Override public void say(Text text) { said.add(text.get()); }
+
+        @Override public void sayWithUndo(Text text) { said.add(text.get()); }
+    };
 
     @AfterEach
     void stopLoader() {
@@ -48,20 +67,20 @@ class FontPagesTest {
         mod.fonts().close();
     }
 
-    private void start(TestFonts fonts, int width, int height, int scale, Config config) {
+    private void start(TestFonts fonts, Config config) {
         platform = new RecordingPlatform(folder.toFile());
         mod = new Letterpress(platform, files -> fonts.backend());
         await(this::loaderRests);
         mod.apply(config);
-        menu = new TestMenu(folder, width, height, scale, new FontMenu(mod));
-        menu.open(Letterpress.MOD_ID);
-        rest();
+        Words.install(Letterpress.MOD_ID, key -> null, problem -> { throw new AssertionError(problem); });
+        pages = new FontMenu(mod).pages(menu);
+        await(this::loaderRests);
     }
 
     private void start(String... fonts) {
         List<Layer> layers = new ArrayList<Layer>();
         for (String font : fonts) layers.add(new Layer(font));
-        start(TestFonts.boxes(), 480, 270, 1, Config.defaults().withLayers(layers));
+        start(TestFonts.boxes(), Config.defaults().withLayers(layers));
     }
 
     private boolean loaderRests() {
@@ -82,26 +101,41 @@ class FontPagesTest {
         }
     }
 
-    /** Until the fonts are loaded and the menu shows them. */
-    private void rest() {
-        await(this::loaderRests);
-        mod.clientTick(true);
-        menu.tick();
+    private PageData page() { return (PageData) pages.page(path); }
+
+    /** The list of the fonts, the button below it, and the settings. */
+    private BlockData split() { return page().blocks.get(0); }
+
+    private List<RowData> list() { return split().left.get(0).rows; }
+
+    private static ControlData control(List<BlockData> blocks, String name) {
+        for (BlockData block : blocks) {
+            for (RowData row : block.rows) if (row.name != null && row.name.equals(FontMenu.word(name))) return (ControlData) row.controls.get(0);
+        }
+        return null;
     }
 
-    private String path() { return String.join("/", menu.menu().path()); }
+    private ControlData setting(String name) { return control(split().right, name); }
 
-    private String pathOf(int index) { return "font/" + layer(index).id; }
+    private static String problem(BlockData settings) {
+        BlockData first = settings.right.get(0);
+        return first.kind == BlockData.Kind.BAR ? ((ControlData) first.rows.get(0).controls.get(0)).name.key() : null;
+    }
 
-    private Layer layer(int index) { return mod.config().layers.get(index); }
+    private static void press(Control button) { ((Button) button).action().run(); }
+
+    /** 0 is Copy and 1 is Delete. */
+    private void more(int font, int entry) { ((Button) list().get(font).controls.get(0)).popup().get().entries().get(entry).action().run(); }
+
+    private RowData found(int index) { return (RowData) page().blocks.get(0).row.apply(index); }
+
+    private ControlData search(int control) { return (ControlData) page().top.get(0).rows.get(0).controls.get(control); }
 
     private List<String> fonts() {
         List<String> fonts = new ArrayList<String>();
         for (Layer layer : mod.config().layers) fonts.add(layer.font);
         return fonts;
     }
-
-    private boolean has(String id) { return menu.menu().parts().containsKey(id); }
 
     private String saved() throws IOException {
         return new String(Files.readAllBytes(folder.resolve("letterpress/config.json")), StandardCharsets.UTF_8);
@@ -110,160 +144,132 @@ class FontPagesTest {
     // ---- fonts
 
     @Test
-    void withoutFontsTheMenuOpensTheListAndAClickMakesTheFirstFont() {
+    void withoutFontsThereIsOnlyTheButtonThatAddsOne() {
         start();
-        assertEquals("add", path());
-        menu.click("filter/0").type("int").click(WORD + "fonts/0");
+        BlockData empty = page().blocks.get(0);
+        assertEquals(BlockData.Kind.EMPTY, empty.kind);
+        press(empty.rows.get(0).controls.get(0));
+        assertEquals(Arrays.asList("fonts", "add"), path);
+        search(1).<String>value().set("int");
+        press(found(0).controls.get(0));
         assertEquals(Collections.singletonList("Inter"), fonts());
-        assertEquals(pathOf(0), path());
+        assertEquals(Collections.singletonList("fonts"), path);
+        assertEquals(Collections.singletonList("Inter added"), said);
     }
 
     @Test
-    void addingMakesNothingBeforeAFontIsChosenAndTheNewOneGoesFirst() {
+    void theNewFontGoesFirstAndIsChosen() {
         start("Inter");
-        menu.click("place/1");
-        assertEquals("add", path());
-        assertEquals(Collections.singletonList("Inter"), fonts());
-        menu.click(WORD + "fonts/0");
-        assertEquals(Arrays.asList("Pixel Operator", "Inter"), fonts(), "a file of the player is the first of the list");
-        menu.click("undo");
-        assertEquals(Collections.singletonList("Inter"), fonts());
+        path.add("add");
+        assertEquals("Pixel Operator", found(0).name.get(), "a file of the player is the first of the list");
+        press(found(0).controls.get(0));
+        assertEquals(Arrays.asList("Pixel Operator", "Inter"), fonts());
+        assertTrue(list().get(0).chosen);
+        path.add("add");
+        assertEquals(FontMenu.word("added"), ((ControlData) found(0).controls.get(0)).name);
     }
 
     @Test
-    void enterInTheFilterTakesTheFirstFont() {
-        start("Inter");
-        menu.open(Letterpress.MOD_ID, "add").click("filter/0").type("dej").keys("enter");
-        assertEquals(Arrays.asList("DejaVu Sans", "Inter"), fonts());
-    }
-
-    @Test
-    void aFullListHasNoPlaceToAdd() {
+    void aFullListTakesNoOther() {
         start("Inter", "Inter", "Inter", "Inter", "Inter", "Inter", "Inter", "Inter");
-        menu.open(Letterpress.MOD_ID, "add");
-        assertEquals(pathOf(0), path());
-        assertFalse(menu.menu().parts().containsValue("+ Add a font"));
+        assertTrue(((Button) split().left.get(1).rows.get(0).controls.get(0)).isOff());
+        assertNull(pages.page(Arrays.asList("fonts", "add")));
     }
 
     @Test
-    void movingKeepsThePageOfTheFont() {
+    void anotherPlaceKeepsTheFontChosen() {
         start("Inter", "Cantarell");
-        String path = path();
-        menu.click("tool/down");
+        list().get(0).open.run();
+        split().left.get(0).move.move(0, 1);
         assertEquals(Arrays.asList("Cantarell", "Inter"), fonts());
-        assertEquals(path, path());
-        menu.click("tool/up");
-        assertEquals(Arrays.asList("Inter", "Cantarell"), fonts());
+        assertTrue(list().get(1).chosen);
     }
 
     @Test
-    void removingGoesOnWithTheFontAboveAndUndoBringsTheFontAndItsPageBack() {
+    void aCopyStandsBelowItsFontWithTheSameSettings() {
         start("Inter", "Cantarell");
-        String first = path();
-        menu.click("place/1");
-        String second = path();
-        menu.click("tool/remove");
-        assertEquals(Collections.singletonList("Inter"), fonts());
-        assertEquals(first, path());
-        menu.click("undo");
-        assertEquals(second, path());
-        menu.click("place/0").click("tool/remove").click("tool/remove");
-        assertEquals("add", path());
+        setting("weight").<Double>value().set(40.0);
+        more(0, 0);
+        assertEquals(Arrays.asList("Inter", "Inter", "Cantarell"), fonts());
+        assertEquals(40, mod.config().layers.get(1).tuning.weight);
+        assertTrue(list().get(1).chosen);
+        setting("weight").<Double>value().set(10.0);
+        assertEquals(40, mod.config().layers.get(0).tuning.weight);
     }
 
     @Test
-    void anotherFamilyKeepsTheStyleAndTheSettings() {
-        start("Inter Bold");
-        menu.click("tab/1").click("filter/0").type("dejavu").click(WORD + "fonts/0");
-        assertEquals(Collections.singletonList("DejaVu Sans Bold"), fonts());
-        menu.keys("ctrl z");
-        assertEquals(Collections.singletonList("Inter Bold"), fonts());
+    void afterADeletedFontTheNextOneIsChosen() {
+        start("Inter", "Cantarell", "Noto Sans");
+        list().get(1).open.run();
+        more(1, 1);
+        assertEquals(Arrays.asList("Inter", "Noto Sans"), fonts());
+        assertTrue(list().get(1).chosen);
+        more(1, 1);
+        assertTrue(list().get(0).chosen);
+        assertEquals(Arrays.asList("Cantarell deleted", "Noto Sans deleted"), said);
     }
 
-    // ---- style
+    // ---- settings
 
     @Test
-    void aDragOfASliderShowsAtOnceAndIsSavedAtItsEnd() throws IOException {
-        start("Inter");
-        float[] track = menu.menu().middleOf(WORD + "weight#track");
-        menu.press(WORD + "weight#track").drag(9999, track[1]);
-        assertEquals(Tuning.MAX_WEIGHT, layer(0).tuning.weight);
-        assertFalse(saved().contains("\"weight\": 100"), saved());
-        menu.release();
-        assertTrue(saved().contains("\"weight\": 100"), saved());
-        menu.click("undo");
-        assertEquals(0, layer(0).tuning.weight);
-        assertTrue(saved().contains("\"weight\": 0"), saved());
-    }
-
-    @Test
-    void theStylesOfAFamilyAreAChoiceAndTheOneOfTheFamilyIsTheUsualOne() {
-        start("Inter");
-        assertNull(menu.menu().middleOf(WORD + "face#word"));
-        menu.click(WORD + "face/3");
-        assertEquals(Collections.singletonList("Inter Italic"), fonts());
-        menu.click(WORD + "face#word");
-        assertEquals(Collections.singletonList("Inter"), fonts());
-    }
-
-    @Test
-    void theStylesStandWithTheUprightOnesFirst() {
-        start(TestFonts.boxes().family("Four", "", "Bold Italic", "Italic", "Bold"), 960, 540, 1,
+    void theStylesOfAFamilyStandWithThePlainOneFirst() {
+        start(TestFonts.boxes().family("Four", "", "Bold Italic", "Italic", "Bold"),
             Config.defaults().withLayers(Collections.singletonList(new Layer("Four"))));
         List<String> faces = new ArrayList<>();
-        for (int i = 1; i < 4; i++) {
-            menu.click(WORD + "face/" + i);
+        for (int i = 0; i < 4; i++) {
+            setting("face").choose(i);
             faces.addAll(fonts());
         }
-        assertEquals(Arrays.asList("Four Bold", "Four Italic", "Four Bold Italic"), faces);
+        assertEquals(Arrays.asList("Four", "Four Bold", "Four Italic", "Four Bold Italic"), faces);
+        setting("face").value().reset();
+        assertEquals(Collections.singletonList("Four"), fonts());
     }
 
     @Test
-    void manyStylesHaveAPageOfTheirOwn() {
-        start("Noto Sans");
-        menu.click(WORD + "face").click(WORD + "face/3");
-        assertEquals(pathOf(0) + "/styles", path());
-        String chosen = layer(0).font;
-        assertTrue(chosen.startsWith("Noto Sans "), chosen);
-        menu.click("back");
-        assertEquals(pathOf(0), path());
-        menu.move(WORD + "face").click(WORD + "face#word");
-        assertEquals("Noto Sans", layer(0).font);
+    void theBaselineCountsUp() {
+        start("Inter");
+        assertFalse(setting("baseline").value().isChanged());
+        setting("baseline").<Double>value().set(1.25);
+        assertEquals(-1.25f, mod.config().layers.get(0).tuning.baseline);
+        assertEquals("+1.25", setting("baseline").words());
     }
 
     // ---- problems
 
     @Test
     void aFontThatStoppedTheGameSaysSoAndLoadsAgain() {
-        start(TestFonts.boxes(), 480, 270, 1,
+        start(TestFonts.boxes(),
             Config.defaults().withLayers(Collections.singletonList(new Layer("Inter"))).withBlocked(Collections.singletonList("Inter")));
-        assertTrue(has("problem/0"));
-        menu.click("problem/0");
+        assertEquals("letterpress.reason.game_stopped", problem(split()));
+        assertTrue(list().get(0).wrong);
+        press(split().right.get(0).rows.get(0).controls.get(1));
         assertEquals(Collections.emptyList(), mod.config().blocked);
-        rest();
-        assertFalse(has("problem/0"));
+        await(this::loaderRests);
+        assertNull(problem(split()));
     }
 
     @Test
     void aBrokenFontKeepsItsWarningWhileTheFontsLoadAgain() {
         start("Broken", "Inter");
-        assertTrue(has("problem/0"));
+        assertNotNull(problem(split()));
         platform.holdLoaderAtItsNextLog();
-        menu.click("problem/0").tick();
-        assertTrue(has("problem/0"));
+        press(split().right.get(0).rows.get(0).controls.get(1));
+        assertNotNull(problem(split()));
         platform.releaseLoader();
-        rest();
-        assertTrue(has("problem/0"));
+        await(this::loaderRests);
+        assertNotNull(problem(split()));
     }
 
     @Test
-    void aFileThatIsNoFontSaysWhy() throws IOException {
+    void aFileThatIsNoFontSaysWhyAtTheEndOfTheList() {
         start("Inter");
-        menu.click("tab/1").click("filter/0").type("web.w");
-        assertEquals(1, mod.fonts().catalog().rejectedWith("WEB").size());
-        assertEquals(0, mod.fonts().catalog().rejectedWith("inter").size());
-        assertEquals("[][]", "" + menu.menu().overlaps() + menu.menu().cuts());
-        menu.save("no-font-file");
+        path.add("add");
+        List<BlockData> blocks = page().blocks;
+        RowData file = blocks.get(blocks.size() - 1).rows.get(0);
+        assertEquals("web.woff", file.name.get());
+        assertEquals("letterpress.reason.web_font", ((ControlData) file.controls.get(0)).name.key());
+        search(1).<String>value().set("inter");
+        assertEquals(1, page().blocks.size());
     }
 
     // ---- the rest
@@ -271,7 +277,8 @@ class FontPagesTest {
     @Test
     void theKeyIsSavedByItsNameAndTurnsTheModOffAndOn() throws IOException {
         start("Inter");
-        menu.open(Letterpress.MOD_ID, "keys").click(WORD + "toggle").keys("f7");
+        menu.go("keys");
+        control(page().blocks, "toggle").<String>value().set("key.keyboard.f7");
         assertEquals("F7", mod.config().toggleKey);
         assertTrue(saved().contains("\"toggle\": \"F7\""), saved());
         assertEquals(Collections.singletonMap(FontMenu.USE_OF_THE_KEY, "key.keyboard.f7"), new FontMenu(mod).keys());
@@ -281,47 +288,11 @@ class FontPagesTest {
         assertTrue(saved().contains("\"enabled\": false"), saved());
     }
 
-    @ParameterizedTest
-    @CsvSource({"320,240,3", "427,240,3", "480,270,3", "640,360,2", "960,540,2"})
-    void allFits(int width, int height, int scale) throws IOException {
-        Config config = Config.defaults().withLayers(Arrays.asList(
-            new Layer("Inter", Tuning.DEFAULT.withWeight(20), null), new Layer("Noto Sans CJK JP", Tuning.DEFAULT, Collections.singletonList(
-                new Range(0x3040, 0x30FF))), new Layer("Noto Sans Bold"), new Layer("Pixel Operator"), new Layer("Cantarell"),
-            new Layer("Old Standard"), new Layer("web.woff"))).withBlocked(Collections.singletonList("Cantarell"));
-        start(TestFonts.real(), width, height, scale, config);
-        Set<String> problems = new TreeSet<String>();
-        for (int i = 0; i < config.layers.size(); i++) {
-            menu.open(Letterpress.MOD_ID, "font", String.valueOf(layer(i).id));
-            check("font" + i, width, problems);
-            if (menu.menu().middleOf(WORD + "shadow#track") == null) menu.wheel(99).click(MORE);
-            check("font" + i + "-more", width, problems);
-        }
-        menu.open(Letterpress.MOD_ID, "font", String.valueOf(layer(0).id), "font");
-        check("list", width, problems);
-        menu.open(Letterpress.MOD_ID, "font", String.valueOf(layer(2).id), "styles");
-        check("styles", width, problems);
-        for (String page : Arrays.asList("add", "keys")) {
-            menu.open(Letterpress.MOD_ID, page);
-            check(page, width, problems);
-        }
-        assertEquals(Collections.emptySet(), problems);
-        assertEquals(Collections.emptyList(), menu.log);
-    }
-
-    private void check(String name, int width, Set<String> problems) throws IOException {
-        rest();
-        // The sample is drawn on a thread of its own.
-        try {
-            Thread.sleep(60);
-        } catch (InterruptedException e) {
-            throw new IllegalStateException(e);
-        }
-        menu.tick().move(-1, -1).save(name + "-" + width);
-        for (int i = 0; i < 12; i++) {
-            for (String overlap : menu.menu().overlaps()) problems.add(name + ": " + overlap);
-            for (String cut : menu.menu().cuts()) problems.add(name + ": cut: " + cut);
-            menu.wheel(3);
-        }
-        menu.wheel(-9999);
+    @Test
+    void theIconsOfServersStayUnlessThePlayerReplacesThem() {
+        start();
+        menu.go("icons");
+        control(page().blocks, "server_icons").choose(1);
+        assertFalse(mod.config().keepPackGlyphs);
     }
 }

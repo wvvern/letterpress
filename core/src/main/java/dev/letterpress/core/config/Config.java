@@ -94,9 +94,11 @@ public final class Config {
         return withLayers(next);
     }
 
+    public boolean isFull() { return layers.size() >= MAX_LAYERS; }
+
     /** The same config when the list is full. */
     public Config withLayerAdded(int index, Layer layer) {
-        if (layers.size() >= MAX_LAYERS) return this;
+        if (isFull()) return this;
         List<Layer> next = new ArrayList<Layer>(layers);
         next.add(index, layer);
         return withLayers(next);

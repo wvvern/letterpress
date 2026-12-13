@@ -3,6 +3,7 @@ package dev.letterpress.core.text;
 import dev.letterpress.core.font.GlyphSet;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -16,11 +17,13 @@ public final class SampleView {
 
     private static final class Request {
         final GlyphSet glyphs;
-        final float width, height, size;
-        final int scale;
+        final List<String> lines;
+        final int width, height, scale;
+        final float size;
 
-        Request(GlyphSet glyphs, float width, float height, int scale, float size) {
+        Request(GlyphSet glyphs, List<String> lines, int width, int height, int scale, float size) {
             this.glyphs = glyphs;
+            this.lines = lines;
             this.width = width;
             this.height = height;
             this.scale = scale;
@@ -31,12 +34,12 @@ public final class SampleView {
         public boolean equals(Object o) {
             if (!(o instanceof Request)) return false;
             Request r = (Request) o;
-            return glyphs == r.glyphs && width == r.width && height == r.height && scale == r.scale && size == r.size;
+            return glyphs == r.glyphs && lines.equals(r.lines) && width == r.width && height == r.height && scale == r.scale && size == r.size;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(System.identityHashCode(glyphs), width, height, scale, size);
+            return Objects.hash(System.identityHashCode(glyphs), lines, width, height, scale, size);
         }
     }
 
@@ -56,13 +59,13 @@ public final class SampleView {
     }
 
     /** The newest sample that is ready, or null before the first one. See {@link Sample#draw}. Call it on the client thread. */
-    public Sample show(GlyphSet glyphs, Sample.GameFont game, float width, float height, int scale, float size) {
-        Request wanted = new Request(glyphs, width, height, scale, size);
+    public Sample show(GlyphSet glyphs, Sample.GameFont game, List<String> lines, int width, int height, int scale, float size) {
+        Request wanted = new Request(glyphs, lines, width, height, scale, size);
         if (!wanted.equals(asked)) {
             asked = wanted;
             Map<String, Float> widths = new HashMap<String, Float>();
-            for (char c : Sample.characters().toCharArray()) widths.computeIfAbsent(String.valueOf(c), game::width);
-            drawer.execute(() -> ready = Sample.draw(glyphs, widths::get, width, height, scale, size));
+            for (char c : String.join("", lines).toCharArray()) widths.computeIfAbsent(String.valueOf(c), game::width);
+            drawer.execute(() -> ready = Sample.draw(glyphs, widths::get, lines, width, height, scale, size));
         }
         return ready;
     }
