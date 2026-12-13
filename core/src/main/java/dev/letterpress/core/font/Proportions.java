@@ -23,7 +23,7 @@ final class Proportions {
         this.stem = stem;
     }
 
-    static Proportions of(OpenFont font, int style, int[] strokeSamples) {
+    static Proportions of(Face font, int style, int[] strokeSamples) {
         float cap = -topOfFirst(font, style, FLAT_CAPITALS), x = -topOfFirst(font, style, FLAT_SMALL_LETTERS);
         float ascender = -topOfFirst(font, style, TALL_SMALL_LETTERS), descender = bottomOfFirst(font, style, DEEP_SMALL_LETTERS);
         if (!(cap >= LEAST_CAP_HEIGHT && cap <= MOST_CAP_HEIGHT)) cap = 0f;
@@ -37,17 +37,17 @@ final class Proportions {
         return new Proportions(cap, x, ascender, descender, hair, stem);
     }
 
-    private static float topOfFirst(OpenFont font, int style, String letters) {
+    private static float topOfFirst(Face font, int style, String letters) {
         Measures measures = first(font, style, letters);
         return measures == null ? 0f : measures.top;
     }
 
-    private static float bottomOfFirst(OpenFont font, int style, String letters) {
+    private static float bottomOfFirst(Face font, int style, String letters) {
         Measures measures = first(font, style, letters);
         return measures == null ? 0f : measures.bottom;
     }
 
-    private static Measures first(OpenFont font, int style, String letters) {
+    private static Measures first(Face font, int style, String letters) {
         for (int i = 0; i < letters.length(); i++) {
             Measures measures = font.has(letters.charAt(i)) ? font.measure(letters.charAt(i), style) : null;
             if (measures != null && measures.hasOutline()) return measures;
@@ -55,7 +55,7 @@ final class Proportions {
         return null;
     }
 
-    private static void countInk(OpenFont font, int codePoint, int style, int[] inkByThickness) {
+    private static void countInk(Face font, int codePoint, int style, int[] inkByThickness) {
         Measures m = font.measure(codePoint, style);
         if (m == null || !m.hasOutline()) return;
         int width = (int) Math.ceil((m.right - m.left) * REFERENCE_EM) + 2 * MARGIN;

@@ -102,6 +102,17 @@ class FontsTest {
     }
 
     @Test
+    void theStatusTellsOfAFontWithoutTheLetters() throws InterruptedException {
+        FakeFace logo = new FakeFace(' ', '~');
+        for (int letter = ' '; letter <= '~'; letter++) logo.blank.add(letter);
+        backend.font("Logo", logo).font("Kana", new FakeFace(0x3041, 0x3096));
+        start().request(config("Alpha", "Logo", "Kana"));
+        List<Boolean> without = new ArrayList<Boolean>();
+        for (LayerStatus status : awaitStatus(fonts)) without.add(status.withoutLetters);
+        assertEquals(Arrays.asList(false, true, true), without);
+    }
+
+    @Test
     void aFontThatStoppedTheGameDoesNotDrawItsName() throws InterruptedException {
         start().request(config().withBlocked(Collections.singletonList("Alpha")));
         awaitStatus(fonts);

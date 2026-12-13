@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.BitSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-final class OpenFont {
+final class OpenFont implements Face {
     private static final String PROBE = "Ag0", STROKE_SAMPLES = "HEnoel";
     // The Hangul fillers and the Braille cell without dots.
     private static final String BLANK_IN_EVERY_FONT = "\u115f\u1160\u3164\uffa0\u2800";
@@ -117,23 +117,36 @@ final class OpenFont {
         }
     }
 
-    boolean has(int codePoint) {
+    @Override
+    public boolean has(int codePoint) {
         return codePoints.get(codePoint);
     }
 
-    Measures measure(int codePoint, int style) {
+    @Override
+    public Measures measure(int codePoint, int style) {
         return measures.get(codePoint, style);
+    }
+
+    /** Whether it draws the capitals or the small letters from A to Z. */
+    boolean hasLetters() {
+        return hasAll('A', 'Z') || hasAll('a', 'z');
+    }
+
+    private boolean hasAll(int first, int last) {
+        return codePoints.nextClearBit(first) > last;
     }
 
     Proportions proportions(int style) {
         return proportionsByStyle[style];
     }
 
-    Outline outline(int codePoint, int style) {
+    @Override
+    public Outline outline(int codePoint, int style) {
         return face.outline(codePoint, style);
     }
 
-    byte[] cover(Outline outline, float cut, int width, int height) {
+    @Override
+    public byte[] cover(Outline outline, float cut, int width, int height) {
         return face.cover(outline, cut, width, height);
     }
 

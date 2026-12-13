@@ -13,15 +13,26 @@ public final class LayerStatus {
     public final String message;
     // Null for a font that draws, loads or is not there.
     public final Reason reason;
+    /** The font draws, but not the letters from A to Z, so most text of the game stays as it is. Known only of a font that loaded. */
+    public final boolean withoutLetters;
 
     public LayerStatus(State state, FontEntry entry, String message) {
-        this(state, entry, message, null);
+        this(state, entry, message, null, false);
     }
 
     LayerStatus(State state, FontEntry entry, String message, Reason reason) {
+        this(state, entry, message, reason, false);
+    }
+
+    private LayerStatus(State state, FontEntry entry, String message, Reason reason, boolean withoutLetters) {
         this.state = state;
         this.entry = entry;
         this.message = message;
         this.reason = reason;
+        this.withoutLetters = withoutLetters;
+    }
+
+    static LayerStatus loaded(FontEntry entry, OpenFont font) {
+        return new LayerStatus(State.OK, entry, null, null, !font.hasLetters());
     }
 }

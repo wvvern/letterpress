@@ -22,12 +22,10 @@ final class FamilyOrder {
 
     private FamilyOrder() {}
 
-    static int of(String family, boolean own, boolean latin) {
-        String name = family.toLowerCase(Locale.ROOT);
+    static int of(String family, boolean own, boolean latin, boolean madeForLatin) {
         if (!latin) return WITHOUT_LATIN;
         if (own) return OWN;
-        if (TEXT_FONTS.contains(name)) return KNOWN;
-        // Noto has a family for each script of the world, and some of them have Latin letters too.
-        return name.startsWith("noto ") ? OF_A_SCRIPT : OTHER;
+        if (!madeForLatin) return OF_A_SCRIPT;
+        return TEXT_FONTS.contains(family.toLowerCase(Locale.ROOT)) ? KNOWN : OTHER;
     }
 }

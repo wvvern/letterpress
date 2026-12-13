@@ -60,7 +60,7 @@ The config holds up to 8 layers. A layer is one font with its own `Tuning` (the 
 `font/Fonts` is the facade. Nothing on the client thread waits for a font.
 
 1. One daemon thread (the loader) scans the catalog: the system fonts and the files of `config/letterpress/fonts/`. Every 20 client ticks it compares the files of the folder (name, size, time) with those of the last scan, and scans and loads again only when they differ. A system font that is open stays open.
-2. `Fonts.request(config)` queues a build; of several requests only the newest builds. A build resolves each layer in the catalog, opens its font, and produces an immutable `Stack`. A layer that fails is skipped and reported in `Fonts.status()`; the other layers load. A font that a layer names is looked up by file name, face name, family name, then the old family name that Java gives.
+2. `Fonts.request(config)` queues a build; of several requests only the newest builds. A build resolves each layer in the catalog, opens its font, and produces an immutable `Stack`. A layer that fails is skipped and reported in `Fonts.status()`; the other layers load. A font that a layer names is looked up by file name, face name, the old family name that Java gives, then the name of the whole family.
 3. `Letterpress.clientTick` takes a finished stack with `Fonts.takeReady()`, asks it for the `GlyphSet` of the current GUI scale, and calls `Platform.refreshFonts()`. A GUI scale change does the same with the stack it already has. See Config for what a config change does before that.
 4. A `Glyph` carries its metrics at once. Its picture is drawn on the first `pixels()` call, on the render thread, when the game first shows the character.
 

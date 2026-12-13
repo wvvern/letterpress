@@ -16,6 +16,10 @@ public final class FontEntry {
     final int weight, width;
     /** Has the letters A to Z and a to z and the digits, so that the text of the game changes with it. */
     public final boolean latin;
+    /** Made for text with Latin letters, and not for another script with the plain Latin letters besides it. */
+    final boolean madeForLatin;
+    /** Draws lighter than it is meant to: see {@link FontNames#startsThin}. */
+    public final boolean startsThin;
     /** The player put it there: in the fonts folder or in a font folder of their own. */
     final boolean own;
     private final String style;
@@ -32,23 +36,28 @@ public final class FontEntry {
         int byName = StyleWords.weight(style);
         this.weight = bold && byName < StyleWords.BOLD ? StyleWords.BOLD : byName;
         this.width = StyleWords.width(style);
-        this.latin = true;
+        this.latin = this.madeForLatin = true;
+        this.startsThin = false;
         this.own = fileName != null;
     }
 
     /** names: what the file says, or null. */
-    public FontEntry(String face, String family, String oldFamily, String fileName, FontNames names, boolean latin, boolean own) {
+    public FontEntry(String face, String family, String oldFamily, String fileName, FontNames names, boolean latin, boolean madeForLatin,
+                     boolean own) {
         this.face = face;
         this.family = family;
         this.oldFamily = oldFamily;
         this.fileName = fileName;
-        this.style = names != null && names.family != null && names.style != null ? names.style : styleIn(face, family, oldFamily);
+        this.startsThin = names != null && names.startsThin;
+        String stated = names != null && names.family != null && names.style != null ? names.style : styleIn(face, family, oldFamily);
+        this.style = !startsThin ? stated : StyleWords.isItalic(stated) ? "Italic" : "Regular";
         this.italic = StyleWords.isItalic(style) || names != null && names.italic;
-        this.weight = names != null && names.weight > 0 ? names.weight : StyleWords.weight(style);
+        this.weight = startsThin ? StyleWords.REGULAR : names != null && names.weight > 0 ? names.weight : StyleWords.weight(style);
         this.width = names != null && names.width > 0 ? names.width : StyleWords.width(style);
         String lower = style.toLowerCase(Locale.ROOT);
         this.bold = lower.contains("bold") || lower.contains("black") || lower.contains("heavy") || weight >= StyleWords.BOLD;
         this.latin = latin;
+        this.madeForLatin = madeForLatin;
         this.own = own || fileName != null;
     }
 

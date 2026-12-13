@@ -129,7 +129,7 @@ class CatalogTest {
     }
 
     private static FontEntry of(String family, String oldFamily, String style, boolean latin, boolean own) {
-        return new FontEntry(family + ' ' + style, family, oldFamily, null, null, latin, own);
+        return new FontEntry(family + ' ' + style, family, oldFamily, null, null, latin, latin, own);
     }
 
     @Test
@@ -156,7 +156,8 @@ class CatalogTest {
 
     @Test
     void theOldNameOfAFamilyStillFindsItsFont() {
-        FontEntry light = new FontEntry("Noto Sans Arabic UI Light", "Noto Sans Arabic UI", "Noto Sans Arabic UI Lt", null, null, false, false);
+        FontEntry light = new FontEntry("Noto Sans Arabic UI Light", "Noto Sans Arabic UI", "Noto Sans Arabic UI Lt", null, null, false,
+            false, false);
         FontEntry regular = of("Noto Sans Arabic UI", "Noto Sans Arabic UI", "Regular", false, false);
         Catalog catalog = new Catalog(Arrays.asList(light, regular));
         assertSame(light, catalog.find("Noto Sans Arabic UI Lt"), "in a config of before");
@@ -182,9 +183,39 @@ class CatalogTest {
     @Test
     void theFontsOfThePlayerComeFirstAndThoseOfOtherScriptsLast() {
         Catalog catalog = new Catalog(Arrays.asList(of("Alpha", "Alpha", "Regular", true, false),
-                of("Noto Sans Sinhala", "Noto Sans Sinhala", "Regular", true, false),
+                new FontEntry("Noto Sans Sinhala", "Noto Sans Sinhala", "Noto Sans Sinhala", null, null, true, false, false),
+                new FontEntry("My Kana", "My Kana", "My Kana", null, null, true, false, true),
                 of("Noto Sans", "Noto Sans", "Regular", true, false), of("Arial", "Arial", "Regular", true, false),
                 of("Zeta", "Zeta", "Regular", true, true), of("Abc Icons", "Abc Icons", "Regular", false, true)));
-        assertEquals(Arrays.asList("Zeta", "Arial", "Noto Sans", "Alpha", "Noto Sans Sinhala", "Abc Icons"), catalog.families());
+        assertEquals(Arrays.asList("My Kana", "Zeta", "Arial", "Noto Sans", "Alpha", "Noto Sans Sinhala", "Abc Icons"), catalog.families());
+        assertEquals(Arrays.asList("My Kana", "Zeta", "Arial", "Noto Sans", "Alpha"), catalog.familiesWith(""));
+        assertEquals(Collections.singletonList("Noto Sans Sinhala"), catalog.familiesWith("sinhala"));
+    }
+
+    @Test
+    void aLightFileDoesNotTakeThePlaceOfTheRegularFontOfTheSystem() {
+        FontEntry light = new FontEntry("Noto Sans Light", "Noto Sans", "Noto Sans Light", "Light.ttf", null, true, true, true);
+        FontEntry regular = of("Noto Sans", "Noto Sans", "Regular", true, false);
+        Catalog catalog = new Catalog(Arrays.asList(light, regular));
+        assertSame(regular, catalog.find("Noto Sans"));
+        assertSame(regular, catalog.plainStyle("Noto Sans").entry);
+        assertEquals("Noto Sans Regular", catalog.fontOfFamily("Noto Sans", ""));
+    }
+
+    @Test
+    void aSavedOldFamilyKeepsItsFontWhenTheFamilyHasAPlainerOne() {
+        FontEntry bold = of("Sans", "Sans", "Bold", true, false), condensed = of("Sans", "Sans Condensed", "Condensed", true, false);
+        Catalog catalog = new Catalog(Arrays.asList(bold, condensed));
+        assertSame(bold, catalog.find("Sans"), "before, only the bold one had this family");
+        assertSame(condensed, catalog.plainStyle("Sans").entry);
+    }
+
+    @Test
+    void twoFontsOfTheSystemWithOneStyleNameAreToldApartByTheirFace() {
+        FontEntry text = new FontEntry("Foo Text", "Foo", "Foo Text", null, null, true, true, false);
+        FontEntry other = new FontEntry("Foo - Text", "Foo", "Foo Other", null, null, true, true, false);
+        List<String> names = new ArrayList<String>();
+        for (Catalog.Style style : new Catalog(Arrays.asList(text, other)).styles("Foo")) names.add(style.name);
+        assertEquals(Arrays.asList("Text", "Text, Foo Text"), names);
     }
 }

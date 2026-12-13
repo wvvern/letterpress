@@ -58,6 +58,7 @@ final class FontLoader {
                     if (font == null) font = open(resolved.entry);
                     used.put(resolved.entry, font);
                     loaded.add(new LoadedLayer(layer, font));
+                    resolved = LayerStatus.loaded(resolved.entry, font);
                 } catch (Throwable e) {
                     platform.warn("The font " + resolved.entry.face + " did not load", e);
                     resolved = new LayerStatus(LayerStatus.State.FAILED, resolved.entry, didNotLoad(e), LayerStatus.Reason.IN_LOG);

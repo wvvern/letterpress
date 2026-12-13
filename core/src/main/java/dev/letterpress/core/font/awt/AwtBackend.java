@@ -8,6 +8,8 @@ import dev.letterpress.core.font.FontEntry;
 import dev.letterpress.core.font.FontFileCheck;
 import dev.letterpress.core.font.FontNames;
 import dev.letterpress.core.font.GlyphSet;
+import dev.letterpress.core.font.LatinText;
+import dev.letterpress.core.font.RaisedFace;
 import dev.letterpress.core.font.StyleWords;
 import dev.letterpress.core.font.SystemFontFiles;
 
@@ -45,7 +47,7 @@ public final class AwtBackend implements FontBackend {
         final Font font;
         final String face, family, fileName;
         final FontNames names;
-        final boolean latin, own;
+        final boolean latin, madeForLatin, own;
 
         Named(Font font, String fileName, FontNames names, boolean own) {
             this.font = font;
@@ -54,6 +56,7 @@ public final class AwtBackend implements FontBackend {
             this.fileName = fileName;
             this.names = names;
             this.latin = font.canDisplayUpTo(LATIN) < 0;
+            this.madeForLatin = latin && LatinText.isMadeForIt(font::canDisplay);
             this.own = own;
         }
 
@@ -181,7 +184,8 @@ public final class AwtBackend implements FontBackend {
             // With the same entry the loader keeps the font open. One of the folder opens again, because a bold file can have come to it.
             FontEntry known = named.fileName == null ? scan.before.get(named.font) : null;
             scan.add(known != null && known.family.equals(family) ? known
-                : new FontEntry(named.face, family, named.family, named.fileName, named.names, named.latin, named.own), named.font);
+                : new FontEntry(named.face, family, named.family, named.fileName, named.names, named.latin, named.madeForLatin,
+                    named.own), named.font);
         }
     }
 
@@ -266,7 +270,8 @@ public final class AwtBackend implements FontBackend {
             Font fromFile = entry.fromFile() ? fileOfFamily(entry, style) : null;
             byStyle[style] = fromFile != null ? fromFile : style == GlyphSet.REGULAR ? regular : regular.deriveFont(awtStyle(style));
         }
-        return new AwtFace(byStyle);
+        Face face = new AwtFace(byStyle);
+        return entry.startsThin ? RaisedFace.of(face) : face;
     }
 
     private static int awtStyle(int style) {

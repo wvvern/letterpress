@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class Catalog {
     public static final Catalog EMPTY = new Catalog(Collections.<FontEntry>emptyList());
-    private static final int NO_MATCH = Integer.MAX_VALUE, FARTHEST = 2048;
+    private static final int NO_MATCH = Integer.MAX_VALUE, FARTHEST = 2048, RANKS_OF_A_NAME = 12 * FARTHEST;
 
     /** Within a family upright before italic, the normal width first, then from thin to black. */
     private static final Comparator<FontEntry> BY_FAMILY_THEN_STYLE = new Comparator<FontEntry>() {
@@ -46,7 +46,7 @@ public final class Catalog {
     }
 
     private final List<FontEntry> entries;
-    private final List<String> families, latinFamilies;
+    private final List<String> families, listed;
     private final Map<String, List<FontEntry>> facesByFamily = new HashMap<String, List<FontEntry>>();
     private final Map<String, String> rejected;
     private final Map<String, List<Style>> stylesByFamily = new ConcurrentHashMap<String, List<Style>>();
@@ -59,7 +59,7 @@ public final class Catalog {
         List<FontEntry> sorted = new ArrayList<FontEntry>(entries);
         Collections.sort(sorted, BY_FAMILY_THEN_STYLE);
         this.entries = Collections.unmodifiableList(sorted);
-        List<String> names = new ArrayList<String>(), latin = new ArrayList<String>();
+        List<String> names = new ArrayList<String>(), shown = new ArrayList<String>();
         for (FontEntry e : sorted) {
             List<FontEntry> faces = facesByFamily.get(key(e.family));
             if (faces == null) {
@@ -70,16 +70,20 @@ public final class Catalog {
         }
         final Map<String, Integer> places = new HashMap<String, Integer>();
         for (String family : names) {
-            if (hasLatin(family)) latin.add(family);
-            boolean own = false;
-            for (FontEntry e : faces(family)) own |= e.own;
-            places.put(family, FamilyOrder.of(family, own, hasLatin(family)));
+            boolean own = false, madeForLatin = false;
+            for (FontEntry e : faces(family)) {
+                own |= e.own;
+                madeForLatin |= e.madeForLatin;
+            }
+            int place = FamilyOrder.of(family, own, hasLatin(family), madeForLatin);
+            places.put(family, place);
+            if (place < FamilyOrder.OF_A_SCRIPT) shown.add(family);
         }
         Comparator<String> byPlace = Comparator.comparingInt(places::get);
         Collections.sort(names, byPlace);
-        Collections.sort(latin, byPlace);
+        Collections.sort(shown, byPlace);
         this.families = Collections.unmodifiableList(names);
-        this.latinFamilies = Collections.unmodifiableList(latin);
+        this.listed = Collections.unmodifiableList(shown);
         TreeMap<String, String> files = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
         files.putAll(reasonByRejectedFileName);
         this.rejected = Collections.unmodifiableMap(files);
@@ -108,11 +112,11 @@ public final class Catalog {
     /**
      * The families with this text in their name or in an old one, as "Noto Sans Light" of Noto Sans.
      * The case and spaces around the text do not count.
-     * Without a text only those with the Latin letters: of the others there can be hundreds, and a player of such a script knows the name.
+     * Without a text only the fonts of the player and those made for Latin text: of the others there can be hundreds.
      */
     public List<String> familiesWith(String text) {
         String wanted = text.trim().toLowerCase(Locale.ROOT);
-        if (wanted.isEmpty()) return latinFamilies.isEmpty() ? families : latinFamilies;
+        if (wanted.isEmpty()) return listed.isEmpty() ? families : listed;
         List<String> out = new ArrayList<String>();
         for (String family : families) if (isNamed(family, wanted)) out.add(family);
         return out;
@@ -150,7 +154,7 @@ public final class Catalog {
             String layerFont = find(e.face) == e ? e.face : e.fromFile() && find(e.fileName) == e ? e.fileName : null;
             if (layerFont == null) continue;
             String name = e.styleName();
-            out.add(new Style(names.add(name) ? name : name + ", " + e.fileName, layerFont, e));
+            out.add(new Style(names.add(name) ? name : name + ", " + (e.fromFile() ? e.fileName : e.face), layerFont, e));
         }
         return Collections.unmodifiableList(out);
     }
@@ -166,7 +170,9 @@ public final class Catalog {
     /** The style that a family has before the player chooses another one, or null when the family is not there. */
     public Style plainStyle(String family) {
         Style plain = null;
-        for (Style style : styles(family)) if (plain == null || rank(style.entry, family) < rank(plain.entry, family)) plain = style;
+        for (Style style : styles(family)) {
+            if (plain == null || distanceFromPlain(style.entry) < distanceFromPlain(plain.entry)) plain = style;
+        }
         return plain;
     }
 
@@ -194,12 +200,20 @@ public final class Catalog {
         int byName;
         if (e.fromFile() && e.fileName.equalsIgnoreCase(name)) byName = 0;
         else if (e.face.equalsIgnoreCase(name)) byName = 1;
-        else if (e.family.equalsIgnoreCase(name)) byName = 2;
-        else if (e.oldFamily.equalsIgnoreCase(name)) byName = 3;
+        // Before the whole family, so that a config of before keeps its font.
+        else if (e.oldFamily.equalsIgnoreCase(name)) byName = 2;
+        else if (e.family.equalsIgnoreCase(name)) return RANKS_OF_A_NAME * 3 + distanceFromPlain(e);
         else return NO_MATCH;
-        int byStyle = byName < 2 ? 0 : (e.bold ? 1 : 0) + (e.italic ? 1 : 0);
-        int bySource = e.fromFile() ? 0 : 1;
-        int byStyleName = "Regular".equalsIgnoreCase(e.styleName()) ? 0 : 1;
-        return (((byName * 3 + byStyle) * 2 + bySource) * 2 + byStyleName) * FARTHEST + Math.min(FARTHEST - 1, e.distanceFromPlain());
+        int byStyle = byName < 2 ? 0 : styles(e), byStyleName = "Regular".equalsIgnoreCase(e.styleName()) ? 0 : 1;
+        return RANKS_OF_A_NAME * byName + ((byStyle * 2 + source(e)) * 2 + byStyleName) * FARTHEST + distance(e);
     }
+
+    /** The smaller, the more the font is the plain one of its family. A file of the folder comes first only before its equal. */
+    private static int distanceFromPlain(FontEntry e) { return (styles(e) * FARTHEST + distance(e)) * 2 + source(e); }
+
+    private static int styles(FontEntry e) { return (e.bold ? 1 : 0) + (e.italic ? 1 : 0); }
+
+    private static int source(FontEntry e) { return e.fromFile() ? 0 : 1; }
+
+    private static int distance(FontEntry e) { return Math.min(FARTHEST - 1, e.distanceFromPlain()); }
 }

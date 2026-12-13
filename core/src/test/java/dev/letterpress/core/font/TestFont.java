@@ -17,6 +17,7 @@ final class TestFont {
     private final String family, style;
     private String typographicFamily, typographicStyle;
     private int weight, width = 5;
+    private int[] weights;
     private int last = '~';
     private int advance = 600;
     private byte[] fontProgram = new byte[0], glyphProgram = new byte[0];
@@ -35,6 +36,12 @@ final class TestFont {
 
     TestFont weight(int value) {
         weight = value;
+        return this;
+    }
+
+    /** A variable font: the least weight, the one with which it starts and the most. */
+    TestFont weights(int... leastFirstMost) {
+        weights = leastFirstMost;
         return this;
     }
 
@@ -104,6 +111,10 @@ final class TestFont {
                         (short) 1, (short) 0, (short) 64, (short) glyphProgram.length, (short) 0, (short) 0))
                 .table("name", names())
                 .table("post", bytes(0x00030000, 0, (short) -100, (short) 50, 0, 0, 0, 0, 0));
+        if (weights != null) {
+            font.table("fvar", bytes(0x00010000, (short) 16, (short) 2, (short) 1, (short) 20, (short) 0, (short) 8,
+                    0x77676874, weights[0] << 16, weights[1] << 16, weights[2] << 16, (short) 0, (short) 256));
+        }
         return fontProgram.length == 0 ? font : font.table("fpgm", fontProgram);
     }
 
