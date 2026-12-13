@@ -18,6 +18,10 @@
     <property name="fileExtensions" value="java"/>
 
     <module name="SuppressWarningsFilter"/>
+    <!-- The copy of settings-ui follows the rules of its own repository. -->
+    <module name="BeforeExecutionExclusionFileFilter">
+        <property name="fileNamePattern" value="[\\/]dev[\\/]letterpress[\\/]settingsui[\\/]"/>
+    </module>
     <!-- The one package that reads and draws fonts with AWT. -->
     <module name="SuppressionSingleFilter">
         <property name="files" value="[\\/]core[\\/]font[\\/]awt[\\/]"/>
