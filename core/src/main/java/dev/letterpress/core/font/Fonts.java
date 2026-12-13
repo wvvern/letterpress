@@ -12,6 +12,7 @@ public final class Fonts {
     static final String THREAD_NAME = "Letterpress fonts";
 
     private final Platform platform;
+    private final File folder;
     private final CrashGuard guard;
     private final FontLoader loader;
     private final Thread thread;
@@ -28,6 +29,7 @@ public final class Fonts {
 
     public Fonts(Platform platform, File modConfigDir, FontBackend backend) {
         this.platform = platform;
+        this.folder = new File(modConfigDir, FOLDER);
         this.guard = new CrashGuard(modConfigDir, platform);
         this.loader = new FontLoader(platform, backend, guard);
         this.thread = new Thread(this::scanAndLoadUntilClosed, THREAD_NAME);
@@ -81,6 +83,11 @@ public final class Fonts {
             lookWanted = true;
             lock.notifyAll();
         }
+    }
+
+    /** Shows the fonts folder in the file manager. False when that did not work, which is in the log. */
+    public boolean openFolder() {
+        return FontsFolder.open(folder, platform);
     }
 
     public List<LayerStatus> status() {
