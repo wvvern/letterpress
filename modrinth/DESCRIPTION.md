@@ -11,7 +11,7 @@ Resource packs and servers keep working. The game's own fonts draw every charact
 - **Settings for each font:** Style, size, weight, color, slant, width, spacing, shadow and more, with a live sample.
 - **Sharp text:** Glyphs are drawn from outlines at the pixel size of your screen and snapped to the pixel grid, so text of the normal size is crisp at any GUI scale. Pixelated brings back the chunky look of the game's font.
 - **Bold, italic, colors and obfuscated text:** Format codes work as in the game.
-- **Changes and Undo:** A list of everything that you changed, with a reset for each setting and for all. Undo takes back each step.
+- **Undo and Reset:** Undo takes back each step, and each setting has its own reset.
 - **Config reload:** Changes in the settings apply at once. An edit of `config/letterpress/config.json` loads within a second.
 
 ## Usage

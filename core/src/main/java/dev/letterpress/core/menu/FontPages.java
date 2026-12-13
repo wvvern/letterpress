@@ -61,7 +61,6 @@ final class FontPages implements Pages {
     private final Letterpress mod;
     private final Menu menu;
     private final Store<Config> store;
-    /** One for each font, because the menu also asks for pages that it does not show, to count the changes. */
     private final Map<Integer, SamplePicture> samples = new HashMap<Integer, SamplePicture>();
     /** An image goes when its picture does. */
     private final Map<NamePicture, Image> names = new WeakHashMap<NamePicture, Image>();
@@ -88,8 +87,7 @@ final class FontPages implements Pages {
             places.add(hasProblem(status(config, i)) ? place.wrong() : place);
         }
         if (config.layers.size() < Config.MAX_LAYERS) places.add(Place.of(word("add"), ADD).quiet());
-        places.add(Place.changes().gap());
-        places.add(Place.of(word("keys"), KEYS));
+        places.add(Place.of(word("keys"), KEYS).gap());
         return places;
     }
 

@@ -55,7 +55,6 @@ The first page has a switch for each mod. With Letterpress off, the game uses it
 
 - **Your fonts:** The font at the top is tried first, and the game draws what no font has. A font that could not load is red, and its page says why. The buttons at the top right of a page move the font up or down and remove it.
 - **+ Add a font:** Opens the list of all fonts. Click one, and it goes to the top of your fonts. There can be 8.
-- **Changes:** Every setting that is not at its default, with a reset for each and for all.
 - **Keys:** A key that turns the mod on and off (none at first), and Server icons: Keep leaves the icons of servers and resource packs to the game, so that your fonts do not replace them.
 
 The page of a font has two tabs. **Style** has the settings below. **Font** has the list of all fonts with a filter. A font that comes from your fonts folder is marked with "file". Open folder shows that folder; a new file there is in the list about a second later, and a file that is no usable font is named there with the reason.
@@ -79,7 +78,7 @@ Changes apply at once. Undo takes them back, also with Ctrl+Z. The menu works wi
 | Smooth edges | `smoothing` | 0% to 100% (default 100%) | Softens the edges of the letters, and gives hard pixels at 0. |
 | Warm color | `warmth` | -100 to 100 | Shifts the color toward orange, or toward blue below 0. |
 
-From Slant on, the settings are behind More. The page Changes lists what is not as usual, font by font, with Reset for each setting and for all. The keys do nothing while a screen is open.
+From Slant on, the settings are behind More. A setting that is not as usual has Reset beside it. The keys do nothing while a screen is open.
 
 ## Fonts folder
 

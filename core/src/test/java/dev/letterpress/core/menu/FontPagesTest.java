@@ -231,17 +231,6 @@ class FontPagesTest {
         assertEquals("Noto Sans", layer(0).font);
     }
 
-    @Test
-    void changesListsEveryFontAndResetsAll() {
-        start(TestFonts.boxes(), 960, 540, 1, Config.defaults().withKeepPackGlyphs(false).withLayers(Arrays.asList(
-            new Layer("Inter Bold", Tuning.DEFAULT.withWarmth(20), null), new Layer("Noto Sans Bold"), new Layer("Cantarell"))));
-        menu.open(Letterpress.MOD_ID, "changes");
-        assertTrue(has(pathOf(0) + "/" + WORD + "warmth#word"));
-        assertTrue(has(pathOf(1) + "/" + WORD + "face#word"));
-        menu.click("reset_all/0");
-        assertEquals(Config.defaults().withLayers(Arrays.asList(new Layer("Inter"), new Layer("Noto Sans"), new Layer("Cantarell"))), mod.config());
-    }
-
     // ---- problems
 
     @Test
@@ -311,7 +300,7 @@ class FontPagesTest {
         check("list", width, problems);
         menu.open(Letterpress.MOD_ID, "font", String.valueOf(layer(2).id), "styles");
         check("styles", width, problems);
-        for (String page : Arrays.asList("add", "changes", "keys")) {
+        for (String page : Arrays.asList("add", "keys")) {
             menu.open(Letterpress.MOD_ID, page);
             check(page, width, problems);
         }
