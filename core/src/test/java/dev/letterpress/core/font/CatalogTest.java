@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -93,10 +92,8 @@ class CatalogTest {
     void anotherFamilyKeepsTheStyleIfItHasIt() {
         Catalog catalog = new Catalog(Arrays.asList(systemRegular, systemBold, new FontEntry("Sans Bold", "Sans", null, true, false),
                 new FontEntry("Sans", "Sans", null, false, false), new FontEntry("Mono Light", "Mono", null, false, false)));
-        assertEquals("Sans Bold", catalog.fontOfFamily("Sans", "Inter Bold"));
-        assertEquals("Sans", catalog.fontOfFamily("Sans", "Inter"));
-        assertEquals("Sans", catalog.fontOfFamily("Sans", ""));
-        assertEquals("Mono Light", catalog.fontOfFamily("Mono", "Inter Bold"));
+        assertEquals("Sans", catalog.plainStyle("Sans").layerFont);
+        assertEquals("Mono Light", catalog.plainStyle("Mono").layerFont);
     }
 
     @Test
@@ -105,17 +102,14 @@ class CatalogTest {
         Catalog catalog = new Catalog(Arrays.asList(elsewhere, new FontEntry("Odd Bold", "Odd", null, true, false),
                 new FontEntry("Odd Regular", "Odd", null, false, false)));
         assertEquals("Odd Regular", catalog.plainStyle("odd").layerFont);
-        assertEquals("Odd Regular", catalog.fontOfFamily("Odd", "Collection"));
         assertNull(catalog.plainStyle("Not Installed"));
     }
 
     @Test
-    void familiesAreFoundByAPartOfTheirNameAndKnowTheirFiles() {
+    void familiesAreFoundByAPartOfTheirName() {
         Catalog catalog = new Catalog(Arrays.asList(systemRegular, fileBold, other));
         assertEquals(Collections.singletonList("Inter"), catalog.families(Language.ENGLISH, " nTe "));
         assertEquals(catalog.families(), catalog.families(Language.ENGLISH, ""));
-        assertTrue(catalog.hasFile("inter"));
-        assertFalse(catalog.hasFile("Odd"));
     }
 
     @Test
@@ -199,7 +193,7 @@ class CatalogTest {
         Catalog catalog = new Catalog(Arrays.asList(light, regular));
         assertSame(regular, catalog.find("Noto Sans"));
         assertSame(regular, catalog.plainStyle("Noto Sans").entry);
-        assertEquals("Noto Sans Regular", catalog.fontOfFamily("Noto Sans", ""));
+        assertEquals("Noto Sans Regular", catalog.plainStyle("Noto Sans").layerFont);
     }
 
     @Test

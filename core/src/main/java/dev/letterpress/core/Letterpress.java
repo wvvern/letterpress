@@ -131,8 +131,8 @@ public final class Letterpress {
 
     /**
      * Two lines in the font of this layer, also while the mod is off: one in English and one in the language of the font. What the font does not
-     * have comes from the other layers, and then from the game. Null before the first one is ready; while fonts load, the last one stays.
-     * Sizes are real pixels.
+     * have comes from the other layers, and then from the game, which draws everything for a font that is not there. Null before the first one
+     * is ready; while fonts load, the last one stays. Sizes are real pixels.
      */
     public Sample sample(int layerId, int width, int height, Sample.GameFont game) {
         int index = config.indexOf(layerId);
@@ -141,8 +141,7 @@ public final class Letterpress {
         if (first == null && layer != null && fonts.mayLoad(index)) return samples.last();
         List<String> lines = Sample.lines(first == null ? null : first.sample());
         int scale = Sample.scaleFor(lines.size(), height);
-        GlyphSet glyphs = (first != null ? first : stack).at(scale);
-        if (glyphs == null) glyphs = GlyphSet.NONE;
+        GlyphSet glyphs = first == null ? GlyphSet.NONE : first.at(scale);
         return samples.show(glyphs, game, lines, width, height, scale, first != null ? layer.tuning.size : Tuning.DEFAULT.size);
     }
 

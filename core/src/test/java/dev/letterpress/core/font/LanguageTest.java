@@ -14,12 +14,14 @@ class LanguageTest {
         assertEquals(EnumSet.of(Language.ENGLISH, Language.GREEK, Language.CYRILLIC), Language.of(cp -> cp < 0x530));
         assertEquals(EnumSet.complementOf(EnumSet.of(Language.OTHER)), Language.of(cp -> true));
         assertEquals(Collections.singleton(Language.OTHER), Language.of(cp -> cp >= 0xE000 && cp < 0xF000), "only symbols");
+        assertEquals(EnumSet.of(Language.ENGLISH, Language.OTHER), Language.of(cp -> cp < 0x80 || cp >= 0x2600 && cp < 0x2700), "symbols");
         assertEquals(Collections.singleton(Language.OTHER), Language.of(cp -> cp >= 'A' && cp <= 'Z'), "no small letters");
     }
 
     @Test
     void aFontForNoneOfThemShowsItsFirstCharacters() {
         assertEquals("\ue000\ue001\ue002", Language.OTHER.sample(cp -> cp >= 0xE000 && cp < 0xE003));
+        assertEquals("\u2600\u2601", Language.OTHER.sample(cp -> cp < 0x80 || cp == 0x2600 || cp == 0x2601), "not its Latin letters");
         assertEquals("The quick brown fox 123", Language.ENGLISH.sample(cp -> true));
     }
 }

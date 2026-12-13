@@ -143,7 +143,7 @@ final class OpenFont {
 
     private String textInItsLanguage() {
         Language first = Language.of(this::draws).iterator().next();
-        return first == Language.ENGLISH ? null : first.sample(this::draws);
+        return first == Language.ENGLISH ? null : first.sampleOnTheScreen(this::draws);
     }
 
     /** A text in a language that it writes, or null when that is English. */

@@ -85,7 +85,10 @@ final class ChosenFonts {
         return entry == null ? row : row.drawn(images.name(entry.family));
     }
 
-    private void move(int from, int to) { store.edit(config -> config.withLayerMoved(from, to)); }
+    /** The file can change while a font is dragged or its menu is open. */
+    private void move(int from, int to) {
+        store.edit(config -> Math.max(from, to) < config.layers.size() ? config.withLayerMoved(from, to) : config);
+    }
 
     private void copy(Layer layer) {
         Layer copy = layer.copy();
@@ -96,6 +99,7 @@ final class ChosenFonts {
     private void delete(Layer layer, Text name) {
         List<Layer> layers = store.get().layers;
         int index = store.get().indexOf(layer.id);
+        if (index < 0) return;
         if (layer.id == chosen && layers.size() > 1) choose(layers.get(index + 1 < layers.size() ? index + 1 : index - 1));
         store.edit(config -> config.withoutLayer(index));
         menu.sayWithUndo(word("deleted", name));

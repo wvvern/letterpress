@@ -353,6 +353,20 @@ class LetterpressTest {
         assertFalse(sampleOf(0).gameTexts.isEmpty());
     }
 
+    @Test
+    void theSampleLeavesTheGlyphsOfTheGameAlone() {
+        start();
+        Config shown = showAnyFontOfThisMachine();
+        mod.apply(shown.withLayers(Arrays.asList(new Layer("No Such Font Of This Test"), shown.layers.get(0))));
+        glyphsOfTheLoadedFonts();
+        int before = platform.fontRefreshes;
+        for (int i = 0; i < 10; i++) {
+            mod.sample(mod.config().layers.get(i % 2).id, 400, 300, text -> 6f);
+            tick(1);
+        }
+        assertEquals(before, platform.fontRefreshes);
+    }
+
     private Sample sampleOf(int index) {
         return mod.sample(mod.config().layers.get(index).id, 400, 100, text -> 6f);
     }

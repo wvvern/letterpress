@@ -3,7 +3,6 @@ package dev.letterpress.core.text;
 import dev.letterpress.core.font.Glyph;
 import dev.letterpress.core.font.GlyphSet;
 
-import java.text.Bidi;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -50,11 +49,7 @@ public final class Sample {
     }
 
     /** other: a text in the language of a font that does not write English, or null. */
-    public static List<String> lines(String other) { return Arrays.asList(ENGLISH, other == null ? CHAT : inTheOrderOnTheScreen(other)); }
-
-    private static String inTheOrderOnTheScreen(String text) {
-        return Bidi.requiresBidi(text.toCharArray(), 0, text.length()) ? new StringBuilder(text).reverse().toString() : text;
-    }
+    public static List<String> lines(String other) { return Arrays.asList(ENGLISH, other == null ? CHAT : other); }
 
     /** The largest scale with room for so many lines of the usual size. height: real pixels. */
     public static int scaleFor(int lines, int height) { return Math.max(1, (int) (height / (lines * GAME_LINE * LINE_OF_EM))); }

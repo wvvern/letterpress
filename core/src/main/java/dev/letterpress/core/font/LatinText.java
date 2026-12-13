@@ -19,7 +19,7 @@ public final class LatinText {
         return true;
     }
 
-    private static boolean isOfAnotherKind(int codePoint) {
+    static boolean isOfAnotherKind(int codePoint) {
         // Symbols, pictures and mathematical letters.
         if (codePoint >= 0x2600 && codePoint < 0x27C0 || codePoint >= 0x1D000 && codePoint < 0x20000) return true;
         if (!Character.isLetter(codePoint)) return false;

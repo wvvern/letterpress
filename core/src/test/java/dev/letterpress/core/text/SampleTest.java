@@ -112,6 +112,5 @@ class SampleTest {
     void theSecondLineIsInTheLanguageOfTheFont() {
         assertEquals("<Steve> gg, rematch?", Sample.lines(null).get(1));
         assertEquals("\u4f60\u597d", Sample.lines("\u4f60\u597d").get(1));
-        assertEquals("\u05dd\u05d5\u05dc\u05e9", Sample.lines("\u05e9\u05dc\u05d5\u05dd").get(1), "from the right to the left");
     }
 }

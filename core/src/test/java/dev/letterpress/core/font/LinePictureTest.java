@@ -60,5 +60,12 @@ class LinePictureTest {
     @Test
     void aRoomOfNothingGivesNothing() {
         assertNull(LinePicture.draw(face, "Name", 30f, 0));
+        assertNull(LinePicture.draw(new FakeFace('A', 'z'), "Name", 30f, 2), "no letter and no dots fit");
+    }
+
+    @Test
+    void lettersThatReachFartherAreSmaller() {
+        face.bottom = 1f;
+        assertTrue(draw(face, "Name").width < draw(new FakeFace(' ', '~'), "Name").width);
     }
 }

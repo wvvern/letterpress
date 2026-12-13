@@ -73,7 +73,8 @@ final class NewFont {
     }
 
     private void add(String family) {
-        Layer layer = new Layer(mod.fonts().catalog().fontOfFamily(family, ""));
+        Catalog.Style plain = mod.fonts().catalog().plainStyle(family);
+        Layer layer = new Layer(plain == null ? family : plain.layerFont);
         mod.store().edit((Config config) -> config.withLayerAdded(0, layer));
         search.set("");
         chosen.choose(layer);

@@ -56,6 +56,13 @@ public final class Outline {
         return most - least;
     }
 
+    /** How far the ink goes up or down from this height. */
+    float reachFrom(float middle) {
+        float farthest = 0f;
+        for (float place : y) farthest = Math.max(farthest, Math.abs(place - middle));
+        return farthest;
+    }
+
     /** From em squares to pixels, with the ink from the left edge on. */
     Outline placed(float em, int baseline) {
         float left = Float.POSITIVE_INFINITY;

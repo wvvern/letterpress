@@ -6,6 +6,7 @@ import dev.letterpress.core.config.Config;
 import dev.letterpress.core.config.Layer;
 import dev.letterpress.core.font.LayerStatus;
 import dev.letterpress.core.font.TestFonts;
+import dev.letterpress.settingsui.api.Block;
 import dev.letterpress.settingsui.api.Button;
 import dev.letterpress.settingsui.api.Control;
 import dev.letterpress.settingsui.api.Menu;
@@ -207,6 +208,17 @@ class FontPagesTest {
         more(1, 1);
         assertTrue(list().get(0).chosen);
         assertEquals(Arrays.asList("Cantarell deleted", "Noto Sans deleted"), said);
+    }
+
+    @Test
+    void whatIsDoneToAFontThatTheFileNoLongerHasDoesNothing() {
+        start("Inter", "Cantarell");
+        Runnable delete = ((Button) list().get(1).controls.get(0)).popup().get().entries().get(1).action();
+        Block.Move move = split().left.get(0).move;
+        mod.apply(Config.defaults().withLayers(Collections.singletonList(new Layer("Noto Sans"))));
+        delete.run();
+        move.move(1, 0);
+        assertEquals(Collections.singletonList("Noto Sans"), fonts());
     }
 
     // ---- settings

@@ -136,11 +136,6 @@ public final class Catalog {
         return out;
     }
 
-    public boolean hasFile(String family) {
-        for (FontEntry e : faces(family)) if (e.fromFile()) return true;
-        return false;
-    }
-
     /** The styles of a family that a layer can name. */
     public List<Style> styles(String family) {
         return stylesByFamily.computeIfAbsent(family.toLowerCase(Locale.ROOT), this::findStyles);
@@ -174,13 +169,6 @@ public final class Catalog {
             if (plain == null || distanceFromPlain(style.entry) < distanceFromPlain(plain.entry)) plain = style;
         }
         return plain;
-    }
-
-    /** What a layer with the font before names after the player chose another family: the same style if the family has it, else its plain one. */
-    public String fontOfFamily(String family, String before) {
-        Style old = styleOf(before), plain = plainStyle(family);
-        if (old != null) for (Style style : styles(family)) if (style.name.equalsIgnoreCase(old.name)) return style.layerFont;
-        return plain == null ? family : plain.layerFont;
     }
 
     public FontEntry find(String name) {

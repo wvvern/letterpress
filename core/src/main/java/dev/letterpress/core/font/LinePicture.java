@@ -18,17 +18,19 @@ public final class LinePicture {
         for (int i = 0; i < argb.length; i++) argb[i] = (coverage[i] & 0xFF) << 24 | WHITE;
     }
 
-    /** em: the size of the font. room: a longer text ends with dots. Null when the font cannot write the text. */
-    static LinePicture draw(Face face, String text, float em, int room) {
+    /** size: of the font; letters that need more height are smaller. room: a longer text ends with dots. Null when the font cannot write the text. */
+    static LinePicture draw(Face face, String text, float size, int room) {
         if (room < 1 || text.isEmpty() || !writes(face, text)) return null;
+        int height = Math.round(HEIGHT_OF_EM * size);
         Outline line = face.line(text);
-        for (int end = text.length(); line != null && line.width() * em > room;) {
-            if (end == 0) return null;
+        for (int end = text.length(); line != null && line.width() * size > room;) {
             end = text.offsetByCodePoints(end, -1);
-            line = face.line(text.substring(0, end).trim() + (writes(face, MORE) ? MORE : ""));
+            String cut = text.substring(0, end).trim();
+            line = cut.isEmpty() ? null : face.line(cut + (writes(face, MORE) ? MORE : ""));
         }
         if (line == null) return null;
-        int width = Math.max(1, (int) Math.ceil(line.width() * em)), height = Math.round(HEIGHT_OF_EM * em);
+        float em = Math.min(size, height / 2f / line.reachFrom(-HALF_A_CAPITAL_OF_EM));
+        int width = Math.max(1, (int) Math.ceil(line.width() * em));
         Outline placed = line.placed(em, Math.round(height / 2f + HALF_A_CAPITAL_OF_EM * em));
         return new LinePicture(width, height, face.cover(placed, 0f, width, height));
     }
