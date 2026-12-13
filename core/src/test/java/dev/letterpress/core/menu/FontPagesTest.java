@@ -125,7 +125,7 @@ class FontPagesTest {
         assertEquals("add", path());
         assertEquals(Collections.singletonList("Inter"), fonts());
         menu.click(WORD + "fonts/0");
-        assertEquals(Arrays.asList("Broken", "Inter"), fonts());
+        assertEquals(Arrays.asList("Pixel Operator", "Inter"), fonts(), "a file of the player is the first of the list");
         menu.click("undo");
         assertEquals(Collections.singletonList("Inter"), fonts());
     }

@@ -6,7 +6,10 @@ import dev.letterpress.core.font.Face;
 import dev.letterpress.core.font.FontBackend;
 import dev.letterpress.core.font.FontEntry;
 import dev.letterpress.core.font.FontFileCheck;
+import dev.letterpress.core.font.FontNames;
 import dev.letterpress.core.font.GlyphSet;
+import dev.letterpress.core.font.StyleWords;
+import dev.letterpress.core.font.SystemFontFiles;
 
 import java.awt.Font;
 import java.awt.FontFormatException;
@@ -34,11 +37,54 @@ public final class AwtBackend implements FontBackend {
     private static final int MAX_FILES = 512;
     private static final Method CREATE_FONTS_SINCE_JAVA_9 = createFontsMethod();
 
+    /** The text of the game is mostly made of these. */
+    private static final String LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+    /** A font of which the family is not known yet, because that can depend on the other fonts. */
+    private static final class Named {
+        final Font font;
+        final String face, family, fileName;
+        final FontNames names;
+        final boolean latin, own;
+
+        Named(Font font, String fileName, FontNames names, boolean own) {
+            this.font = font;
+            this.face = FontNames.singleLine(font.getFontName(Locale.ENGLISH));
+            this.family = FontNames.singleLine(font.getFamily(Locale.ENGLISH));
+            this.fileName = fileName;
+            this.names = names;
+            this.latin = font.canDisplayUpTo(LATIN) < 0;
+            this.own = own;
+        }
+
+        boolean hasName() { return !face.isEmpty() && !family.isEmpty(); }
+
+        /** The family of the file, or the one of Java, which then can still have the weight in it. */
+        String statedFamily() { return names != null && names.family != null ? names.family : family; }
+
+        boolean isStated() { return names != null && names.family != null; }
+    }
+
     private static final class Scan {
+        final List<Named> named = new ArrayList<Named>();
         final Map<Font, FontEntry> before = new IdentityHashMap<Font, FontEntry>();
+        final Map<Font, Named> namedByFont = new IdentityHashMap<Font, Named>();
         final Map<FontEntry, Font> fonts = new IdentityHashMap<FontEntry, Font>();
         final List<FontEntry> entries = new ArrayList<FontEntry>();
         final Map<String, String> rejected = new TreeMap<String, String>();
+
+        /** Opens every file of the fonts of the system, so only when there is a font that no scan saw before. */
+        SystemFontFiles files;
+
+        SystemFontFiles files() {
+            if (files == null) files = SystemFontFiles.read();
+            return files;
+        }
+
+        void add(Named font) {
+            named.add(font);
+            namedByFont.put(font.font, font);
+        }
 
         void add(FontEntry entry, Font font) {
             entries.add(entry);
@@ -50,6 +96,8 @@ public final class AwtBackend implements FontBackend {
     private final File fontsDir;
     private Map<FontEntry, Font> fonts = Collections.emptyMap();
     private Map<String, Font[]> fontsByFileStamp = new HashMap<String, Font[]>();
+    /** Of the last scan: the JVM gives the same font each time. */
+    private Map<Font, Named> namedByFont = Collections.emptyMap();
     private Set<String> scannedStamps;
 
     public AwtBackend(Platform platform, File fontsDir) {
@@ -80,7 +128,9 @@ public final class AwtBackend implements FontBackend {
         } catch (Throwable e) {
             platform.warn("Cannot list the fonts of the system", e);
         }
+        addFamilies(scan);
         fonts = scan.fonts;
+        namedByFont = scan.namedByFont;
         return new Catalog(scan.entries, scan.rejected);
     }
 
@@ -100,13 +150,38 @@ public final class AwtBackend implements FontBackend {
         return file.getName() + '|' + file.length() + '|' + file.lastModified();
     }
 
-    private static void scanSystem(Scan scan) {
+    private void scanSystem(Scan scan) {
         Set<String> seen = new HashSet<String>();
         for (Font font : GraphicsEnvironment.getLocalGraphicsEnvironment().getAllFonts()) {
-            // The JVM gives the same font each time, and with the same entry the loader keeps it open.
-            FontEntry known = scan.before.get(font), entry = known != null ? known : entry(font, null);
-            if (entry == null || JVM_COMPOSITES.contains(entry.family.toLowerCase(Locale.ROOT))) continue;
-            if (seen.add(entry.face.toLowerCase(Locale.ROOT))) scan.add(entry, font);
+            if (JVM_COMPOSITES.contains(font.getFamily(Locale.ENGLISH).toLowerCase(Locale.ROOT))) continue;
+            Named named = namedByFont.get(font);
+            if (named == null) {
+                SystemFontFiles.Found file = scan.files().find(font.getFontName(Locale.ENGLISH), font.getPSName());
+                named = new Named(font, null, file == null ? null : file.names, file != null && file.own);
+            }
+            if (named.hasName() && seen.add(named.face.toLowerCase(Locale.ROOT))) scan.add(named);
+        }
+    }
+
+    /**
+     * A font without a typographic family can have its weight in the name of its family. It goes to the family without the weight if that one is
+     * there or if another weight wants to go there too. So "Archivo Black" stays what it is when there is no "Archivo".
+     */
+    private static void addFamilies(Scan scan) {
+        Set<String> stated = new HashSet<String>();
+        Map<String, Set<String>> weights = new HashMap<String, Set<String>>();
+        for (Named named : scan.named) {
+            String family = named.statedFamily().toLowerCase(Locale.ROOT);
+            stated.add(family);
+            weights.computeIfAbsent(StyleWords.familyOf(family), each -> new HashSet<String>()).add(family);
+        }
+        for (Named named : scan.named) {
+            String family = named.statedFamily(), shorter = StyleWords.familyOf(family), key = shorter.toLowerCase(Locale.ROOT);
+            if (!named.isStated() && (stated.contains(key) || weights.get(key).size() > 1)) family = shorter;
+            // With the same entry the loader keeps the font open. One of the folder opens again, because a bold file can have come to it.
+            FontEntry known = named.fileName == null ? scan.before.get(named.font) : null;
+            scan.add(known != null && known.family.equals(family) ? known
+                : new FontEntry(named.face, family, named.family, named.fileName, named.names, named.latin, named.own), named.font);
         }
     }
 
@@ -123,7 +198,7 @@ public final class AwtBackend implements FontBackend {
                 platform.warn("The fonts folder has more than " + MAX_FILES + " font files; the rest is left out", null);
                 break;
             }
-            String name = singleLine(file.getName());
+            String name = FontNames.singleLine(file.getName());
             String rejection = addFile(file, name, scan, kept);
             if (rejection != null) scan.rejected.put(name, rejection);
         }
@@ -144,14 +219,19 @@ public final class AwtBackend implements FontBackend {
             }
         }
         kept.put(stamp, created);
-        boolean named = false;
+        boolean hasName = false;
+        List<FontNames> names = null;
         for (Font font : created) {
-            FontEntry entry = entry(font, name);
-            if (entry == null) continue;
-            scan.add(entry, font);
-            named = true;
+            Named named = namedByFont.get(font);
+            if (named == null) {
+                if (names == null) names = FontNames.read(file);
+                named = new Named(font, name, namesOf(font, names), true);
+            }
+            if (!named.hasName()) continue;
+            scan.add(named);
+            hasName = true;
         }
-        return named ? null : "a font with no name";
+        return hasName ? null : "a font with no name";
     }
 
     private static boolean isFontFile(File file) {
@@ -172,21 +252,9 @@ public final class AwtBackend implements FontBackend {
         }
     }
 
-    private static FontEntry entry(Font font, String fileName) {
-        String face = singleLine(font.getFontName(Locale.ENGLISH)), family = singleLine(font.getFamily(Locale.ENGLISH));
-        if (face.isEmpty() || family.isEmpty()) return null;
-        // AWT does not tell whether a face is bold or italic, so the words of its name do.
-        String style = new FontEntry(face, family, fileName, false, false).styleName().toLowerCase(Locale.ROOT);
-        boolean bold = style.contains("bold") || style.contains("black") || style.contains("heavy");
-        boolean italic = style.contains("italic") || style.contains("oblique");
-        return new FontEntry(face, family, fileName, bold, italic);
-    }
-
-    private static String singleLine(String name) {
-        if (name == null) return "";
-        StringBuilder out = new StringBuilder(name.length());
-        for (int i = 0; i < name.length(); i++) out.append(Character.isISOControl(name.charAt(i)) ? ' ' : name.charAt(i));
-        return out.toString().trim();
+    private static FontNames namesOf(Font font, List<FontNames> names) {
+        for (FontNames each : names) if (each.isOf(font.getFontName(Locale.ENGLISH), font.getPSName())) return each;
+        return null;
     }
 
     @Override
@@ -211,9 +279,15 @@ public final class AwtBackend implements FontBackend {
         FontEntry first = null;
         for (FontEntry e : fonts.keySet()) {
             if (!e.fromFile() || !e.family.equalsIgnoreCase(entry.family) || e.bold != bold || e.italic != italic) continue;
-            if (first == null || fileAndFace(e).compareToIgnoreCase(fileAndFace(first)) < 0) first = e;
+            if (first == null || comesBefore(e, first, entry)) first = e;
         }
         return first == null ? null : fonts.get(first);
+    }
+
+    /** The width of the font comes first, then the weight that is nearest to a plain or a bold one. */
+    private static boolean comesBefore(FontEntry a, FontEntry b, FontEntry font) {
+        int order = Integer.compare(a.distanceFromStyleOf(font), b.distanceFromStyleOf(font));
+        return order != 0 ? order < 0 : fileAndFace(a).compareToIgnoreCase(fileAndFace(b)) < 0;
     }
 
     private static String fileAndFace(FontEntry entry) {

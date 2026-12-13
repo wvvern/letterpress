@@ -3,24 +3,29 @@ package dev.letterpress.core.font;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class Catalog {
     public static final Catalog EMPTY = new Catalog(Collections.<FontEntry>emptyList());
-    private static final int NO_MATCH = Integer.MAX_VALUE;
+    private static final int NO_MATCH = Integer.MAX_VALUE, FARTHEST = 2048;
 
-    private static final Comparator<FontEntry> BY_FAMILY_THEN_FACE = new Comparator<FontEntry>() {
+    /** Within a family upright before italic, the normal width first, then from thin to black. */
+    private static final Comparator<FontEntry> BY_FAMILY_THEN_STYLE = new Comparator<FontEntry>() {
         @Override
         public int compare(FontEntry a, FontEntry b) {
-            int byFamily = a.family.compareToIgnoreCase(b.family);
-            return byFamily != 0 ? byFamily : a.face.compareToIgnoreCase(b.face);
+            int order = a.family.compareToIgnoreCase(b.family);
+            if (order == 0) order = Boolean.compare(a.italic, b.italic);
+            if (order == 0) order = Integer.compare(Math.abs(a.width - StyleWords.NORMAL_WIDTH), Math.abs(b.width - StyleWords.NORMAL_WIDTH));
+            if (order == 0) order = Integer.compare(a.width, b.width);
+            if (order == 0) order = Integer.compare(a.weight, b.weight);
+            return order != 0 ? order : a.face.compareToIgnoreCase(b.face);
         }
     };
 
@@ -41,7 +46,8 @@ public final class Catalog {
     }
 
     private final List<FontEntry> entries;
-    private final List<String> families;
+    private final List<String> families, latinFamilies;
+    private final Map<String, List<FontEntry>> facesByFamily = new HashMap<String, List<FontEntry>>();
     private final Map<String, String> rejected;
     private final Map<String, List<Style>> stylesByFamily = new ConcurrentHashMap<String, List<Style>>();
 
@@ -51,11 +57,29 @@ public final class Catalog {
 
     public Catalog(List<FontEntry> entries, Map<String, String> reasonByRejectedFileName) {
         List<FontEntry> sorted = new ArrayList<FontEntry>(entries);
-        Collections.sort(sorted, BY_FAMILY_THEN_FACE);
+        Collections.sort(sorted, BY_FAMILY_THEN_STYLE);
         this.entries = Collections.unmodifiableList(sorted);
-        TreeSet<String> names = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
-        for (FontEntry e : sorted) names.add(e.family);
-        this.families = Collections.unmodifiableList(new ArrayList<String>(names));
+        List<String> names = new ArrayList<String>(), latin = new ArrayList<String>();
+        for (FontEntry e : sorted) {
+            List<FontEntry> faces = facesByFamily.get(key(e.family));
+            if (faces == null) {
+                facesByFamily.put(key(e.family), faces = new ArrayList<FontEntry>());
+                names.add(e.family);
+            }
+            faces.add(e);
+        }
+        final Map<String, Integer> places = new HashMap<String, Integer>();
+        for (String family : names) {
+            if (hasLatin(family)) latin.add(family);
+            boolean own = false;
+            for (FontEntry e : faces(family)) own |= e.own;
+            places.put(family, FamilyOrder.of(family, own, hasLatin(family)));
+        }
+        Comparator<String> byPlace = Comparator.comparingInt(places::get);
+        Collections.sort(names, byPlace);
+        Collections.sort(latin, byPlace);
+        this.families = Collections.unmodifiableList(names);
+        this.latinFamilies = Collections.unmodifiableList(latin);
         TreeMap<String, String> files = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
         files.putAll(reasonByRejectedFileName);
         this.rejected = Collections.unmodifiableMap(files);
@@ -63,22 +87,41 @@ public final class Catalog {
 
     public List<FontEntry> entries() { return entries; }
 
+    /** The fonts of the player first, then the well-known ones for text, the others, and last those for other scripts. */
     public List<String> families() { return families; }
+
+    /** Whether the family can write the Latin letters and the digits. The text of the game hardly changes with one that cannot. */
+    public boolean hasLatin(String family) {
+        for (FontEntry e : faces(family)) if (e.latin) return true;
+        return false;
+    }
+
+    private static String key(String family) { return family.toLowerCase(Locale.ROOT); }
 
     public Map<String, String> rejected() { return rejected; }
 
     public List<FontEntry> faces(String family) {
-        List<FontEntry> out = new ArrayList<FontEntry>();
-        for (FontEntry e : entries) if (e.family.equalsIgnoreCase(family)) out.add(e);
+        List<FontEntry> faces = facesByFamily.get(key(family));
+        return faces == null ? Collections.<FontEntry>emptyList() : Collections.unmodifiableList(faces);
+    }
+
+    /**
+     * The families with this text in their name or in an old one, as "Noto Sans Light" of Noto Sans.
+     * The case and spaces around the text do not count.
+     * Without a text only those with the Latin letters: of the others there can be hundreds, and a player of such a script knows the name.
+     */
+    public List<String> familiesWith(String text) {
+        String wanted = text.trim().toLowerCase(Locale.ROOT);
+        if (wanted.isEmpty()) return latinFamilies.isEmpty() ? families : latinFamilies;
+        List<String> out = new ArrayList<String>();
+        for (String family : families) if (isNamed(family, wanted)) out.add(family);
         return out;
     }
 
-    /** The families with this text in their name. The case and spaces around the text do not count. */
-    public List<String> familiesWith(String text) {
-        String wanted = text.trim().toLowerCase(Locale.ROOT);
-        List<String> out = new ArrayList<String>();
-        for (String family : families) if (family.toLowerCase(Locale.ROOT).contains(wanted)) out.add(family);
-        return out;
+    private boolean isNamed(String family, String wanted) {
+        if (key(family).contains(wanted)) return true;
+        for (FontEntry e : faces(family)) if (key(e.oldFamily).contains(wanted)) return true;
+        return false;
     }
 
     /** Files of the fonts folder that are no font for this mod, with the reason. */
@@ -151,10 +194,12 @@ public final class Catalog {
         int byName;
         if (e.fromFile() && e.fileName.equalsIgnoreCase(name)) byName = 0;
         else if (e.face.equalsIgnoreCase(name)) byName = 1;
-        else if (e.family.equalsIgnoreCase(name)) byName = 2 + (e.bold ? 1 : 0) + (e.italic ? 1 : 0);
+        else if (e.family.equalsIgnoreCase(name)) byName = 2;
+        else if (e.oldFamily.equalsIgnoreCase(name)) byName = 3;
         else return NO_MATCH;
+        int byStyle = byName < 2 ? 0 : (e.bold ? 1 : 0) + (e.italic ? 1 : 0);
         int bySource = e.fromFile() ? 0 : 1;
-        int byStyleName = "Regular".equals(e.styleName()) ? 0 : 1;
-        return (byName * 2 + bySource) * 2 + byStyleName;
+        int byStyleName = "Regular".equalsIgnoreCase(e.styleName()) ? 0 : 1;
+        return (((byName * 3 + byStyle) * 2 + bySource) * 2 + byStyleName) * FARTHEST + Math.min(FARTHEST - 1, e.distanceFromPlain());
     }
 }

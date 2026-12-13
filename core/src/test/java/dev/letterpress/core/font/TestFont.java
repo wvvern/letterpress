@@ -12,9 +12,11 @@ final class TestFont {
     private static final int UNITS_PER_EM = 1000, FIRST = ' ';
     private static final int PUSH_ONE_BYTE = 0xB0, POP = 0x21, CALL = 0x2B, FUNCTION = 0x2C, END_FUNCTION = 0x2D;
     private static final int WINDOWS = 3, UNICODE_BMP = 1, ENGLISH_US = 0x409;
-    private static final int FAMILY = 1, STYLE = 2, FULL_NAME = 4, POSTSCRIPT_NAME = 6;
+    private static final int FAMILY = 1, STYLE = 2, FULL_NAME = 4, POSTSCRIPT_NAME = 6, TYPOGRAPHIC_FAMILY = 16, TYPOGRAPHIC_STYLE = 17;
 
     private final String family, style;
+    private String typographicFamily, typographicStyle;
+    private int weight, width = 5;
     private int last = '~';
     private int advance = 600;
     private byte[] fontProgram = new byte[0], glyphProgram = new byte[0];
@@ -22,6 +24,23 @@ final class TestFont {
     TestFont(String family, String style) {
         this.family = family;
         this.style = style;
+    }
+
+    /** The names for a family with more than the four styles that each program knows. */
+    TestFont typographic(String family, String style) {
+        typographicFamily = family;
+        typographicStyle = style;
+        return this;
+    }
+
+    TestFont weight(int value) {
+        weight = value;
+        return this;
+    }
+
+    TestFont width(int value) {
+        width = value;
+        return this;
     }
 
     TestFont lastCodePoint(int value) {
@@ -66,7 +85,8 @@ final class TestFont {
         }
         write(loca, glyf.size());
         byte[] os2 = new byte[78];
-        Sfnt.put16(os2, 4, bold ? 700 : 400);
+        Sfnt.put16(os2, 4, weight != 0 ? weight : bold ? 700 : 400);
+        Sfnt.put16(os2, 6, width);
         Sfnt.put16(os2, 62, selection);
         Sfnt font = Sfnt.withoutTables().padTo(0)
                 .table("OS/2", os2)
@@ -101,15 +121,16 @@ final class TestFont {
 
     private byte[] names() {
         String full = style.equals("Regular") ? family : family + ' ' + style;
-        String[] texts = {family, style, full, full.replace(' ', '-')};
-        int[] ids = {FAMILY, STYLE, FULL_NAME, POSTSCRIPT_NAME};
+        String[] texts = {family, style, full, full.replace(' ', '-'), typographicFamily, typographicStyle};
+        int[] ids = {FAMILY, STYLE, FULL_NAME, POSTSCRIPT_NAME, TYPOGRAPHIC_FAMILY, TYPOGRAPHIC_STYLE};
+        int count = typographicFamily == null ? 4 : ids.length;
         ByteArrayOutputStream records = new ByteArrayOutputStream(), strings = new ByteArrayOutputStream();
-        for (int i = 0; i < ids.length; i++) {
+        for (int i = 0; i < count; i++) {
             byte[] text = texts[i].getBytes(StandardCharsets.UTF_16BE);
             write(records, (short) WINDOWS, (short) UNICODE_BMP, (short) ENGLISH_US, (short) ids[i], (short) text.length, (short) strings.size());
             write(strings, text);
         }
-        return bytes((short) 0, (short) ids.length, (short) (6 + records.size()), records.toByteArray(), strings.toByteArray());
+        return bytes((short) 0, (short) count, (short) (6 + records.size()), records.toByteArray(), strings.toByteArray());
     }
 
     private static byte[] bytes(Object... shortsIntsAndArrays) {

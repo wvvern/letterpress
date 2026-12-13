@@ -2,19 +2,54 @@ package dev.letterpress.core.font;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class FontEntry {
     public final String face;
+    /** The family with all its weights and widths. */
     public final String family;
+    /** The family that Java gives, which can have the weight in it: "Noto Sans Arabic UI Lt". Configs name fonts by it too. */
+    public final String oldFamily;
     public final String fileName;
     public final boolean bold, italic;
+    /** 100 to 900, and 1 to 9 with 5 for the normal width, as font files count them. */
+    final int weight, width;
+    /** Has the letters A to Z and a to z and the digits, so that the text of the game changes with it. */
+    public final boolean latin;
+    /** The player put it there: in the fonts folder or in a font folder of their own. */
+    final boolean own;
+    private final String style;
 
+    /** A font of which only the names are known. */
     public FontEntry(String face, String family, String fileName, boolean bold, boolean italic) {
         this.face = face;
         this.family = family;
+        this.oldFamily = family;
         this.fileName = fileName;
+        this.style = styleIn(face, family, family);
         this.bold = bold;
         this.italic = italic;
+        int byName = StyleWords.weight(style);
+        this.weight = bold && byName < StyleWords.BOLD ? StyleWords.BOLD : byName;
+        this.width = StyleWords.width(style);
+        this.latin = true;
+        this.own = fileName != null;
+    }
+
+    /** names: what the file says, or null. */
+    public FontEntry(String face, String family, String oldFamily, String fileName, FontNames names, boolean latin, boolean own) {
+        this.face = face;
+        this.family = family;
+        this.oldFamily = oldFamily;
+        this.fileName = fileName;
+        this.style = names != null && names.family != null && names.style != null ? names.style : styleIn(face, family, oldFamily);
+        this.italic = StyleWords.isItalic(style) || names != null && names.italic;
+        this.weight = names != null && names.weight > 0 ? names.weight : StyleWords.weight(style);
+        this.width = names != null && names.width > 0 ? names.width : StyleWords.width(style);
+        String lower = style.toLowerCase(Locale.ROOT);
+        this.bold = lower.contains("bold") || lower.contains("black") || lower.contains("heavy") || weight >= StyleWords.BOLD;
+        this.latin = latin;
+        this.own = own || fileName != null;
     }
 
     // The names in Config.blocked that keep a layer off: the one that the layer gives, and those of the font behind it. The family of
@@ -31,9 +66,23 @@ public final class FontEntry {
         return fileName != null;
     }
 
-    public String styleName() {
-        String rest = face.regionMatches(true, 0, family, 0, family.length()) ? face.substring(family.length()).trim() : face;
+    public String styleName() { return style; }
+
+    /** How far the weight and the width are from those of plain text. */
+    int distanceFromPlain() { return Math.abs(weight - StyleWords.REGULAR) + 100 * Math.abs(width - StyleWords.NORMAL_WIDTH); }
+
+    /** For the bold or the italic font that goes with another one: a bold one has the plain bold weight, and an italic one that of the font. */
+    public int distanceFromStyleOf(FontEntry font) {
+        int wanted = bold && !font.bold ? StyleWords.BOLD : font.weight;
+        return 1000 * Math.abs(width - font.width) + Math.abs(weight - wanted);
+    }
+
+    private static String styleIn(String face, String family, String oldFamily) {
+        String before = startsWith(face, family) ? family : startsWith(face, oldFamily) ? oldFamily : "";
+        String rest = face.substring(before.length()).trim();
         if (rest.startsWith("-")) rest = rest.substring(1).trim();
         return rest.isEmpty() ? "Regular" : rest;
     }
+
+    private static boolean startsWith(String face, String family) { return face.regionMatches(true, 0, family, 0, family.length()); }
 }

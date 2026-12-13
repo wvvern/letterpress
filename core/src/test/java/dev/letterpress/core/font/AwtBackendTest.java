@@ -246,4 +246,55 @@ class AwtBackendTest {
         String version = System.getProperty("java.specification.version");
         return version.startsWith("1.") ? Integer.parseInt(version.substring(2)) : Integer.parseInt(version);
     }
+
+    @Test
+    void theWeightsOfAFamilyAreOneFamily() throws IOException {
+        write("a.ttf", new TestFont(FAMILY, "Regular").bytes());
+        write("b.ttf", new TestFont(FAMILY + " Lt", "Regular").typographic(FAMILY, "Light").weight(300).bytes());
+        write("c.ttf", new TestFont(FAMILY + " Blk", "Regular").typographic(FAMILY, "Black").weight(900).bytes());
+        write("d.ttf", new TestFont(FAMILY + " Cond", "Regular").typographic(FAMILY, "Condensed").width(3).bytes());
+        Catalog catalog = backend.scan();
+        StringBuilder styles = new StringBuilder();
+        for (Catalog.Style style : catalog.styles(FAMILY)) styles.append(style.name).append(' ');
+        assertEquals("Light Regular Black Condensed ", styles.toString());
+        assertEquals("a.ttf", catalog.find(FAMILY).fileName);
+        assertEquals("b.ttf", catalog.find(FAMILY + " Lt").fileName);
+        assertTrue(catalog.find("c.ttf").bold);
+    }
+
+    @Test
+    void aFontWithOnlyTheOldNamesGoesToTheFamilyThatIsThere() throws IOException {
+        write("a.ttf", new TestFont(FAMILY, "Regular").bytes());
+        write("b.ttf", new TestFont(FAMILY + " Thin", "Regular").weight(100).bytes());
+        write("c.ttf", new TestFont("Alone Letterpress Black", "Regular").weight(900).bytes());
+        write("d.ttf", new TestFont("Two Letterpress Light", "Regular").weight(300).bytes());
+        write("e.ttf", new TestFont("Two Letterpress Medium", "Regular").weight(500).bytes());
+        Catalog catalog = backend.scan();
+        assertEquals(FAMILY, catalog.find("b.ttf").family);
+        assertEquals("Thin", catalog.find("b.ttf").styleName());
+        assertEquals("Alone Letterpress Black", catalog.find("c.ttf").family, "there is no other font of that family");
+        assertEquals("Two Letterpress", catalog.find("d.ttf").family);
+        assertEquals("Two Letterpress", catalog.find("e.ttf").family);
+
+        Files.delete(new File(dir, "a.ttf").toPath());
+        assertEquals(FAMILY + " Thin", backend.scan().find("b.ttf").family, "the family that it went to is gone");
+    }
+
+    @Test
+    void theBoldFontThatGoesWithAnotherIsThePlainBoldOneOfItsWidth() throws IOException {
+        write("a.ttf", new TestFont(FAMILY, "Regular").bytes());
+        write("b.ttf", new TestFont(FAMILY + " Black", "Regular").typographic(FAMILY, "Black").weight(900).advance(900).bytes());
+        write("c.ttf", new TestFont(FAMILY + " Cond", "Bold").typographic(FAMILY, "Condensed Bold").width(3).advance(300).bytes());
+        write("d.ttf", new TestFont(FAMILY, "Bold").advance(700).bytes());
+        assertEquals(0.7f, backend.open(backend.scan().find("a.ttf")).measure('A', GlyphSet.BOLD).advance, EPS);
+    }
+
+    @Test
+    void aFontWithoutTheLettersOrTheDigitsIsNoLatinOne() throws IOException {
+        write("a.ttf", new TestFont(FAMILY, "Regular").bytes());
+        write("b.ttf", new TestFont("Digits Letterpress", "Regular").lastCodePoint('9').bytes());
+        Catalog catalog = backend.scan();
+        assertTrue(catalog.find("a.ttf").latin);
+        assertFalse(catalog.find("b.ttf").latin);
+    }
 }
