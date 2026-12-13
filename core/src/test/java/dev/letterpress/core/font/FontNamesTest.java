@@ -46,14 +46,6 @@ class FontNamesTest {
     }
 
     @Test
-    void knowsAVariableFontThatStartsThin() throws IOException {
-        assertTrue(FontNames.read(file("a.ttf", new TestFont("Sans", "Regular").weights(100, 100, 900).bytes())).get(0).startsThin);
-        assertFalse(FontNames.read(file("b.ttf", new TestFont("Sans", "Regular").weights(100, 400, 900).bytes())).get(0).startsThin);
-        assertFalse(FontNames.read(file("c.ttf", new TestFont("Sans", "Regular").weights(100, 100, 300).bytes())).get(0).startsThin);
-        assertFalse(FontNames.read(file("d.ttf", light().bytes())).get(0).startsThin, "a light font of its own");
-    }
-
-    @Test
     void readsEachFontOfACollection() throws IOException {
         List<FontNames> names = FontNames.read(file("two.ttc", Sfnt.collection(light().sfnt(), new TestFont("Serif", "Bold").sfnt())));
         assertEquals(2, names.size());

@@ -9,7 +9,6 @@ import dev.letterpress.core.font.FontFileCheck;
 import dev.letterpress.core.font.FontNames;
 import dev.letterpress.core.font.GlyphSet;
 import dev.letterpress.core.font.LatinText;
-import dev.letterpress.core.font.RaisedFace;
 import dev.letterpress.core.font.StyleWords;
 import dev.letterpress.core.font.SystemFontFiles;
 
@@ -270,8 +269,7 @@ public final class AwtBackend implements FontBackend {
             Font fromFile = entry.fromFile() ? fileOfFamily(entry, style) : null;
             byStyle[style] = fromFile != null ? fromFile : style == GlyphSet.REGULAR ? regular : regular.deriveFont(awtStyle(style));
         }
-        Face face = new AwtFace(byStyle);
-        return entry.startsThin ? RaisedFace.of(face) : face;
+        return new AwtFace(byStyle);
     }
 
     private static int awtStyle(int style) {

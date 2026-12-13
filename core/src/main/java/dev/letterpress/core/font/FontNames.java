@@ -16,23 +16,21 @@ import java.util.Map;
  * regular and the bold one is a family of its own.
  */
 public final class FontNames {
-    private static final int COLLECTION = 0x74746366, NAME = 0x6E616D65, OS2 = 0x4F532F32, VARIATIONS = 0x66766172, WEIGHT_AXIS = 0x77676874;
+    private static final int COLLECTION = 0x74746366, NAME = 0x6E616D65, OS2 = 0x4F532F32;
     private static final int MAX_FONTS = 64, MAX_TABLES = 512, MAX_NAMES = 4096, MAX_TABLE = 4 << 20;
     private static final int HEADER = 12, RECORD = 16, NAME_HEADER = 6, NAME_RECORD = 12;
     private static final int OLD_FAMILY = 1, FULL_NAME = 4, POSTSCRIPT_NAME = 6, FAMILY = 16, STYLE = 17;
     private static final int UNICODE = 0, MACINTOSH = 1, WINDOWS = 3, ENGLISH = 9, ENGLISH_US = 0x409, LANGUAGE = 0x3FF;
-    private static final int LIGHTEST_PLAIN = 350, ITALIC = 1, OBLIQUE = 1 << 9, SELECTION_AT = 62;
+    private static final int ITALIC = 1, OBLIQUE = 1 << 9, SELECTION_AT = 62;
 
     /** family, style: the typographic names, null when the file has only the old ones. weight: 0 when the file does not tell it. */
     public final String family, style, oldFamily;
     public final int weight, width;
     public final boolean italic;
-    /** A variable font with a regular weight, but Java draws only the one with which it starts, and that is a light one. */
-    public final boolean startsThin;
     /** The full names and the PostScript names, by which Java gives the font. Lower case. */
     final List<String> faces;
 
-    private FontNames(Map<Integer, String> best, List<String> faces, int weight, int width, boolean italic, boolean startsThin) {
+    private FontNames(Map<Integer, String> best, List<String> faces, int weight, int width, boolean italic) {
         this.family = best.get(FAMILY);
         this.style = best.get(STYLE);
         this.oldFamily = best.get(OLD_FAMILY);
@@ -40,7 +38,6 @@ public final class FontNames {
         this.weight = weight;
         this.width = width;
         this.italic = italic;
-        this.startsThin = startsThin;
     }
 
     public boolean isOf(String face, String postScriptName) {
@@ -67,17 +64,16 @@ public final class FontNames {
 
     private static void add(List<FontNames> out, RandomAccessFile in, long start) throws IOException {
         int count = Math.min(MAX_TABLES, u16(read(in, start, HEADER), 4));
-        byte[] records = read(in, start + HEADER, count * RECORD), names = null, os2 = null, variations = null;
+        byte[] records = read(in, start + HEADER, count * RECORD), names = null, os2 = null;
         for (int at = 0; at < records.length; at += RECORD) {
             int tag = u32(records, at);
             if (tag == NAME) names = read(in, u32(records, at + 8) & 0xFFFFFFFFL, u32(records, at + 12));
             else if (tag == OS2) os2 = read(in, u32(records, at + 8) & 0xFFFFFFFFL, u32(records, at + 12));
-            else if (tag == VARIATIONS) variations = read(in, u32(records, at + 8) & 0xFFFFFFFFL, u32(records, at + 12));
         }
-        if (names != null) out.add(of(names, os2, variations != null && startsThin(variations)));
+        if (names != null) out.add(of(names, os2));
     }
 
-    private static FontNames of(byte[] names, byte[] os2, boolean startsThin) {
+    private static FontNames of(byte[] names, byte[] os2) {
         Map<Integer, String> best = new HashMap<Integer, String>();
         Map<Integer, Integer> rankOfBest = new HashMap<Integer, Integer>();
         List<String> faces = new ArrayList<String>();
@@ -100,16 +96,7 @@ public final class FontNames {
         int weight = hasStyle ? u16(os2, 4) : 0, width = hasStyle ? u16(os2, 6) : 0, selection = hasStyle ? u16(os2, SELECTION_AT) : 0;
         // Old fonts count from 1 to 9.
         if (weight > 0 && weight < 10) weight *= 100;
-        return new FontNames(best, faces, weight > 1000 ? 0 : weight, width > 9 ? 0 : width, (selection & (ITALIC | OBLIQUE)) != 0, startsThin);
-    }
-
-    private static boolean startsThin(byte[] variations) {
-        int axes = u16(variations, 4), count = u16(variations, 8), size = u16(variations, 10);
-        for (int at = axes, i = 0; i < count && at + 16 <= variations.length; at += size, i++) {
-            // The least, the first and the most weight have 16 bits after the point.
-            if (u32(variations, at) == WEIGHT_AXIS) return u16(variations, at + 8) < LIGHTEST_PLAIN && u16(variations, at + 12) >= StyleWords.REGULAR;
-        }
-        return false;
+        return new FontNames(best, faces, weight > 1000 ? 0 : weight, width > 9 ? 0 : width, (selection & (ITALIC | OBLIQUE)) != 0);
     }
 
     private static int rank(int platform, int language) {

@@ -18,8 +18,6 @@ public final class FontEntry {
     public final boolean latin;
     /** Made for text with Latin letters, and not for another script with the plain Latin letters besides it. */
     final boolean madeForLatin;
-    /** Draws lighter than it is meant to: see {@link FontNames#startsThin}. */
-    public final boolean startsThin;
     /** The player put it there: in the fonts folder or in a font folder of their own. */
     final boolean own;
     private final String style;
@@ -37,7 +35,6 @@ public final class FontEntry {
         this.weight = bold && byName < StyleWords.BOLD ? StyleWords.BOLD : byName;
         this.width = StyleWords.width(style);
         this.latin = this.madeForLatin = true;
-        this.startsThin = false;
         this.own = fileName != null;
     }
 
@@ -48,11 +45,9 @@ public final class FontEntry {
         this.family = family;
         this.oldFamily = oldFamily;
         this.fileName = fileName;
-        this.startsThin = names != null && names.startsThin;
-        String stated = names != null && names.family != null && names.style != null ? names.style : styleIn(face, family, oldFamily);
-        this.style = !startsThin ? stated : StyleWords.isItalic(stated) ? "Italic" : "Regular";
+        this.style = names != null && names.family != null && names.style != null ? names.style : styleIn(face, family, oldFamily);
         this.italic = StyleWords.isItalic(style) || names != null && names.italic;
-        this.weight = startsThin ? StyleWords.REGULAR : names != null && names.weight > 0 ? names.weight : StyleWords.weight(style);
+        this.weight = names != null && names.weight > 0 ? names.weight : StyleWords.weight(style);
         this.width = names != null && names.width > 0 ? names.width : StyleWords.width(style);
         String lower = style.toLowerCase(Locale.ROOT);
         this.bold = lower.contains("bold") || lower.contains("black") || lower.contains("heavy") || weight >= StyleWords.BOLD;

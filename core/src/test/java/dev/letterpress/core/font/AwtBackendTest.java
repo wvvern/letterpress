@@ -297,14 +297,4 @@ class AwtBackendTest {
         assertTrue(catalog.find("a.ttf").latin);
         assertFalse(catalog.find("b.ttf").latin);
     }
-
-    @Test
-    void aVariableFontThatStartsThinIsTheRegularOne() throws IOException {
-        write("a.ttf", new TestFont(FAMILY + " Thin", "Regular").typographic(FAMILY, "Thin").weight(100).weights(100, 100, 900).bytes());
-        Catalog catalog = backend.scan();
-        assertEquals("Regular", catalog.styles(FAMILY).get(0).name);
-        assertTrue(catalog.find("a.ttf").startsThin);
-        assertFalse(catalog.find("a.ttf").bold);
-        assertNotNull(backend.open(catalog.find("a.ttf")).outline('A', GlyphSet.REGULAR));
-    }
 }
