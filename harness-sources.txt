@@ -6,3 +6,4 @@ dev/letterpress/modern/mixin/MouseGrabMixin.java
 dev/letterpress/modern/mixin/MouseHandlerInvoker.java
 dev/letterpress/legacy/harness/**
 dev/letterpress/legacy/mixin/MouseGrabMixin.java
+dev/letterpress/settingsui/harness/**

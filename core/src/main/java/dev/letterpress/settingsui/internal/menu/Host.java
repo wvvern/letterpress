@@ -53,16 +53,20 @@ public final class Host implements Rows.Uses {
         return new Host(mod, Meeting.create(log), game, System::nanoTime, log);
     }
 
-    /** A press of the shared key, while no screen is open. */
     public void keyPressed() { meeting.openHome(); }
+
+    public Game game() { return game; }
 
     /** The menu that was shown last, or null. */
     public MenuView view() { return shows; }
 
     /** The menu of this mod. back: to the page before. Null: to the home page. */
-    public void open(Runnable back) {
+    public void open(Runnable back) { game.show(menu(back)); }
+
+    /** The same, for a game that opens the screen by itself. */
+    public MenuView menu(Runnable back) {
         looks.reload();
-        game.show(new MenuView(this, mod::pages, memory, back == null ? meeting::openHome : back));
+        return new MenuView(this, mod::pages, memory, back == null ? meeting::openHome : back);
     }
 
     private void openHome() {
@@ -79,8 +83,6 @@ public final class Host implements Rows.Uses {
     void failed(String what, Throwable problem) {
         if (logged.add(what + problem)) log.accept(what, problem);
     }
-
-    // ---- keys
 
     @Override
     public List<String> of(RowData row, String key) {

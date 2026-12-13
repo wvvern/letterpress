@@ -63,17 +63,25 @@ public final class History<S> implements Store<S> {
         if (next.equals(before)) return;
         settings.show(next);
         last = settings.now();
+        unsaved = true;
+        if (!last.equals(next)) {
+            // The mod did not take it, because of a change from outside. A step back would write over that.
+            past.clear();
+            undone.clear();
+            hasStep = false;
+            if (!inGesture) end();
+            return;
+        }
         if (!hasStep) past.push(new Step<>(before, path));
         if (past.size() > STEPS) past.removeLast();
         undone.clear();
         hasStep = true;
-        unsaved = true;
         if (!inGesture) end();
     }
 
     /** kind: edits go into the step of the gesture before when both have the same kind. Null for one that stands alone. */
     public void begin(Object kind, List<String> openPath) {
-        if (kind == null || !kind.equals(gesture)) hasStep = false;
+        if (kind == null || !kind.equals(gesture) || !openPath.equals(path)) hasStep = false;
         gesture = kind;
         path = openPath;
         inGesture = true;
@@ -112,9 +120,10 @@ public final class History<S> implements Store<S> {
     /** The page where the last undone or repeated step was made. */
     public List<String> path() { return path; }
 
-    @Override public boolean undo() { return move(past, undone); }
+    /** Returns false when there is nothing to take back. */
+    public boolean undo() { return move(past, undone); }
 
-    @Override public boolean redo() { return move(undone, past); }
+    public boolean redo() { return move(undone, past); }
 
     private boolean move(Deque<Step<S>> from, Deque<Step<S>> to) {
         boolean held = inGesture;

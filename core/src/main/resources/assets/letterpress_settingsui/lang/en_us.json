@@ -1,8 +1,7 @@
 {
-  "letterpress.ui.accent": "Accent",
   "letterpress.ui.also": "Also: %s",
+  "letterpress.ui.auto": "Auto",
   "letterpress.ui.back": "Back",
-  "letterpress.ui.background": "Background",
   "letterpress.ui.changes": "Changes",
   "letterpress.ui.degrees": "%s°",
   "letterpress.ui.done": "Done",
@@ -28,6 +27,7 @@
   "letterpress.ui.remove": "Remove",
   "letterpress.ui.reset": "Reset",
   "letterpress.ui.reset_all": "Reset all",
+  "letterpress.ui.scale": "Scale",
   "letterpress.ui.say.button": "%s, button",
   "letterpress.ui.say.choice": "%s, choice, %s",
   "letterpress.ui.say.chosen": "%s, chosen",
@@ -45,11 +45,6 @@
   "letterpress.ui.say.switch": "%s, switch, %s",
   "letterpress.ui.say.tab": "%s, tab",
   "letterpress.ui.theme": "Theme",
-  "letterpress.ui.theme.black": "Black",
-  "letterpress.ui.theme.brown": "Brown",
-  "letterpress.ui.theme.default": "Default",
-  "letterpress.ui.theme.gray": "Gray",
-  "letterpress.ui.theme.light": "Light",
   "letterpress.ui.undo": "Undo",
   "letterpress.ui.up": "Up"
 }
