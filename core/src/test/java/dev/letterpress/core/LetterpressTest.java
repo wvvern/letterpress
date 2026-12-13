@@ -330,6 +330,18 @@ class LetterpressTest {
     }
 
     @Test
+    void aFileThatIsPutIntoTheFontsFolderIsFoundByItself() throws IOException {
+        start();
+        await(this::loaderRests);
+        Path folder = json.resolveSibling("fonts");
+        Files.write(folder.resolve("broken.ttf"), new byte[4096]);
+        await(() -> {
+            tick(TICKS_TO_THE_FILE_CHECK);
+            return mod.fonts().catalog().rejected().containsKey("broken.ttf");
+        });
+    }
+
+    @Test
     void anEditOfTheFileKeepsTheIdsOfTheLayers() throws IOException {
         start();
         mod.apply(Config.defaults().withLayers(Arrays.asList(new Layer("A"), new Layer("B"))));

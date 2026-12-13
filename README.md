@@ -76,7 +76,7 @@ The key to open the settings, and an optional key to switch the mod on and off, 
 
 ## Fonts folder
 
-Put font files in `config/letterpress/fonts/` (`.ttf`, `.otf`, `.ttc` and `.otc`, at most 512 files), then click Rescan in the font picker, or restart. Letterpress ships no fonts: you are responsible for the license of the files that you add, as for any font that you install. A file that is not a sound TrueType or OpenType font (WOFF, Type 1, bitmap fonts, damaged files) is rejected with a reason, which a layer that names the file shows in the settings screen.
+Put font files in `config/letterpress/fonts/` (`.ttf`, `.otf`, `.ttc` and `.otc`, at most 512 files). The mod looks for new and changed files once a second. Letterpress ships no fonts: you are responsible for the license of the files that you add, as for any font that you install. A file that is not a sound TrueType or OpenType font (WOFF, Type 1, bitmap fonts, damaged files) is rejected with a reason, which a layer that names the file shows in the settings screen.
 
 ## Configuration
 

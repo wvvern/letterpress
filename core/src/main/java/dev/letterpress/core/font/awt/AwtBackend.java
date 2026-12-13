@@ -35,6 +35,7 @@ public final class AwtBackend implements FontBackend {
     private static final Method CREATE_FONTS_SINCE_JAVA_9 = createFontsMethod();
 
     private static final class Scan {
+        final Map<Font, FontEntry> before = new IdentityHashMap<Font, FontEntry>();
         final Map<FontEntry, Font> fonts = new IdentityHashMap<FontEntry, Font>();
         final List<FontEntry> entries = new ArrayList<FontEntry>();
         final Map<String, String> rejected = new TreeMap<String, String>();
@@ -49,6 +50,7 @@ public final class AwtBackend implements FontBackend {
     private final File fontsDir;
     private Map<FontEntry, Font> fonts = Collections.emptyMap();
     private Map<String, Font[]> fontsByFileStamp = new HashMap<String, Font[]>();
+    private Set<String> scannedStamps;
 
     public AwtBackend(Platform platform, File fontsDir) {
         this.platform = platform;
@@ -66,6 +68,8 @@ public final class AwtBackend implements FontBackend {
     @Override
     public Catalog scan() {
         Scan scan = new Scan();
+        for (Map.Entry<FontEntry, Font> known : fonts.entrySet()) scan.before.put(known.getValue(), known.getKey());
+        scannedStamps = stamps();
         try {
             scanFolder(scan);
         } catch (Throwable e) {
@@ -80,10 +84,27 @@ public final class AwtBackend implements FontBackend {
         return new Catalog(scan.entries, scan.rejected);
     }
 
+    @Override
+    public boolean filesChanged() {
+        return !stamps().equals(scannedStamps);
+    }
+
+    private Set<String> stamps() {
+        Set<String> stamps = new HashSet<String>();
+        File[] files = fontsDir.listFiles();
+        if (files != null) for (File file : files) if (isFontFile(file)) stamps.add(stamp(file));
+        return stamps;
+    }
+
+    private static String stamp(File file) {
+        return file.getName() + '|' + file.length() + '|' + file.lastModified();
+    }
+
     private static void scanSystem(Scan scan) {
         Set<String> seen = new HashSet<String>();
         for (Font font : GraphicsEnvironment.getLocalGraphicsEnvironment().getAllFonts()) {
-            FontEntry entry = entry(font, null);
+            // The JVM gives the same font each time, and with the same entry the loader keeps it open.
+            FontEntry known = scan.before.get(font), entry = known != null ? known : entry(font, null);
             if (entry == null || JVM_COMPOSITES.contains(entry.family.toLowerCase(Locale.ROOT))) continue;
             if (seen.add(entry.face.toLowerCase(Locale.ROOT))) scan.add(entry, font);
         }
@@ -110,7 +131,7 @@ public final class AwtBackend implements FontBackend {
     }
 
     private String addFile(File file, String name, Scan scan, Map<String, Font[]> kept) {
-        String stamp = file.getName() + '|' + file.length() + '|' + file.lastModified();
+        String stamp = stamp(file);
         Font[] created = fontsByFileStamp.get(stamp);
         if (created == null) {
             String unsound = FontFileCheck.check(file);

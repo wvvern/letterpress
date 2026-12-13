@@ -218,6 +218,29 @@ class FontsTest {
     }
 
     @Test
+    void aLookScansOnlyWhenTheFilesChanged() throws InterruptedException {
+        start();
+        assertEquals(Arrays.asList(LayerStatus.State.OK, LayerStatus.State.NOT_FOUND), statesOf(config("Alpha", "Delta")));
+        fonts.lookForNewFiles();
+        awaitLooks(1);
+        assertEquals(Arrays.asList(LayerStatus.State.OK, LayerStatus.State.NOT_FOUND), states(fonts.status()), "nothing loads again");
+        assertNull(fonts.takeReady());
+        assertEquals(1, backend.scans.get());
+        backend.font("Delta", new FakeFace(0x20, 0x7E));
+        backend.filesChanged = true;
+        fonts.lookForNewFiles();
+        awaitStack(fonts);
+        assertEquals(Arrays.asList(LayerStatus.State.OK, LayerStatus.State.OK), states(awaitStatus(fonts)));
+        assertEquals(2, backend.scans.get());
+    }
+
+    private void awaitLooks(int count) throws InterruptedException {
+        long end = System.currentTimeMillis() + WAIT_MILLIS;
+        while (backend.looks.get() < count && System.currentTimeMillis() < end) Thread.sleep(2);
+        assertEquals(count, backend.looks.get());
+    }
+
+    @Test
     void aScanWithNoRequestOnlyFillsTheCatalog() throws InterruptedException {
         start();
         awaitStatus(fonts);
@@ -306,6 +329,11 @@ class FontsTest {
     void theLoaderIsADaemonThreadThatSurvivesAFailingBackendAndStopsOnClose() throws InterruptedException {
         FontBackend failsItsFirstScan = new FontBackend() {
             private int scans;
+
+            @Override
+            public boolean filesChanged() {
+                return false;
+            }
 
             @Override
             public Catalog scan() {

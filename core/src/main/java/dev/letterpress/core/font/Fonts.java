@@ -19,7 +19,7 @@ public final class Fonts {
     private final Object lock = new Object();
 
     // Guarded by lock.
-    private boolean scanWanted = true, scanRunning, closed;
+    private boolean scanWanted = true, scanRunning, lookWanted, closed;
     private Config pending, last;
     private Stack ready;
     private List<LayerStatus> status = Collections.emptyList();
@@ -75,6 +75,14 @@ public final class Fonts {
         }
     }
 
+    /** Scans again if a file of the fonts folder came, went or changed. Else nothing loads again. */
+    public void lookForNewFiles() {
+        synchronized (lock) {
+            lookWanted = true;
+            lock.notifyAll();
+        }
+    }
+
     public List<LayerStatus> status() {
         synchronized (lock) {
             return status;
@@ -105,17 +113,20 @@ public final class Fonts {
     private void scanAndLoadUntilClosed() {
         try {
             while (true) {
-                boolean scan;
+                boolean scan, look;
                 Config request;
                 synchronized (lock) {
-                    while (!closed && !scanWanted && pending == null) lock.wait();
+                    while (!closed && !scanWanted && !lookWanted && pending == null) lock.wait();
                     if (closed) return;
                     scan = scanRunning = scanWanted;
                     scanWanted = false;
                     request = scan ? null : pending;
                     if (!scan) pending = null;
+                    look = !scan && request == null;
+                    if (look) lookWanted = false;
                 }
                 if (scan) scan();
+                else if (look) look();
                 else load(request);
             }
         } catch (InterruptedException e) {
@@ -134,6 +145,14 @@ public final class Fonts {
             synchronized (lock) {
                 scanRunning = false;
             }
+        }
+    }
+
+    private void look() {
+        try {
+            if (loader.filesChanged()) rescan();
+        } catch (RuntimeException e) {
+            platform.warn("Cannot look into the fonts folder", e);
         }
     }
 

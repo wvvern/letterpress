@@ -172,6 +172,32 @@ class AwtBackendTest {
     }
 
     @Test
+    void onlyFontFilesThatCameWentOrChangedCount() throws IOException {
+        write("one.ttf", new TestFont(FAMILY, "Regular").bytes());
+        assertTrue(backend.filesChanged(), "nothing was read yet");
+        backend.scan();
+        assertFalse(backend.filesChanged());
+        write("notes.txt", new byte[1]);
+        assertFalse(backend.filesChanged());
+        write("half.ttf", new byte[2000]);
+        assertTrue(backend.filesChanged());
+        backend.scan();
+        assertFalse(backend.filesChanged(), "a rejected file is known too");
+        write("half.ttf", new TestFont(FAMILY + " Two", "Regular").bytes());
+        assertTrue(backend.filesChanged(), "a file that was not copied to its end yet");
+        backend.scan();
+        Files.delete(new File(dir, "half.ttf").toPath());
+        assertTrue(backend.filesChanged());
+    }
+
+    @Test
+    void aNewScanKeepsTheEntriesOfTheSystemSoThatTheirFontsStayOpen() {
+        Catalog first = backend.scan();
+        assumeTrue(!first.entries().isEmpty(), "this machine has no fonts");
+        assertEquals(first.entries(), backend.scan().entries());
+    }
+
+    @Test
     void aNewScanSeesWhatChangedInTheFolder() throws IOException {
         write("one.ttf", new TestFont("Family One", "Regular").bytes());
         FontEntry one = backend.scan().find("one.ttf");

@@ -19,9 +19,10 @@ final class FakeBackend implements FontBackend {
     private final List<FontEntry> entries = new ArrayList<FontEntry>();
     private final Map<String, Face> faces = new HashMap<String, Face>();
     private final Map<String, String> rejected = new HashMap<String, String>();
-    final AtomicInteger scans = new AtomicInteger(), opens = new AtomicInteger();
+    final AtomicInteger scans = new AtomicInteger(), opens = new AtomicInteger(), looks = new AtomicInteger();
     final List<String> opened = Collections.synchronizedList(new ArrayList<String>());
     final List<String> guardFileAtEachOpen = Collections.synchronizedList(new ArrayList<String>());
+    volatile boolean filesChanged;
     volatile File guardFile;
     volatile CountDownLatch gate;
     volatile CountDownLatch entered;
@@ -42,7 +43,14 @@ final class FakeBackend implements FontBackend {
     }
 
     @Override
+    public boolean filesChanged() {
+        looks.incrementAndGet();
+        return filesChanged;
+    }
+
+    @Override
     public Catalog scan() {
+        filesChanged = false;
         scans.incrementAndGet();
         List<FontEntry> fresh = new ArrayList<FontEntry>();
         for (FontEntry e : entries) fresh.add(new FontEntry(e.face, e.family, e.fileName, e.bold, e.italic));

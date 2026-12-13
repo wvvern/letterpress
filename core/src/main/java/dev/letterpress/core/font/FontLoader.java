@@ -34,6 +34,10 @@ final class FontLoader {
         this.guard = guard;
     }
 
+    boolean filesChanged() {
+        return backend.filesChanged();
+    }
+
     Catalog scan() {
         catalog = backend.scan();
         platform.info("Found " + catalog.entries().size() + " fonts in " + catalog.families().size() + " families"

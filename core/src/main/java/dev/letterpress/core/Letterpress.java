@@ -76,7 +76,10 @@ public final class Letterpress {
 
     public void clientTick(boolean screenOpen) {
         DevMode.hooks().tick();
-        if (++ticks % TICKS_BETWEEN_FILE_CHECKS == 0) loadFileEdit();
+        if (++ticks % TICKS_BETWEEN_FILE_CHECKS == 0) {
+            loadFileEdit();
+            fonts.lookForNewFiles();
+        }
         for (HotKeys.Action action : hotKeys.pressed(config, platform::isKeyDown)) {
             if (!screenOpen) perform(action);
         }
