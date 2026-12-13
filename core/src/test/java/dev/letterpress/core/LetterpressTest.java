@@ -7,6 +7,7 @@ import dev.letterpress.core.config.Tuning;
 import dev.letterpress.core.font.GlyphSet;
 import dev.letterpress.core.font.LayerStatus;
 import dev.letterpress.core.text.Sample;
+import dev.letterpress.settingsui.internal.page.History;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -519,7 +520,7 @@ class LetterpressTest {
         mod.store().set(Config.defaults().withKeepPackGlyphs(false));
         assertEquals(mod.config(), onDisk());
         assertFalse(onDisk().keepPackGlyphs);
-        assertTrue(mod.store().undo());
+        assertTrue(((History<Config>) mod.store()).undo());
         assertEquals(Config.defaults(), onDisk());
     }
 
@@ -540,7 +541,7 @@ class LetterpressTest {
         platform.press("F7");
         tick(1);
         assertFalse(mod.config().enabled);
-        assertTrue(mod.store().undo());
+        assertTrue(((History<Config>) mod.store()).undo());
         assertTrue(mod.config().enabled);
     }
 }

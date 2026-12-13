@@ -99,18 +99,19 @@ Suites in `tools/harness/suites/`:
 
 | Suite | What it covers |
 |-------|----------------|
-| `boot` | The smallest run: title screen, settings screen, `fonts`, `glyphs`, quit. Needs no font and no world. |
-| `shots` | One screenshot per feature on each version: the title screen with the game's font and with a system font, the settings screen, a test room with name tags and chat in each style, colors and scripts that are not Latin, obfuscated text, and the settings under the pointer. |
-| `legacy-extra` | What `shots` does not show on 1.8.9 and 1.12.2: the mod list of Forge and its Config button, the settings screen under the real mouse, the debug screen, the scoreboard, a sign, item counts, the chat while it fades. |
+| `boot` | The smallest run: title screen, settings menu, `fonts`, `glyphs`, quit. Needs no font and no world. |
+| `shots` | One screenshot per feature on each version: the title screen with the game's font and with a system font, the settings menu, a test room with name tags and chat in each style, colors and scripts that are not Latin, and obfuscated text. |
+| `legacy-extra` | What `shots` does not show on 1.8.9 and 1.12.2: the mod list of Forge and its Config button, the menu that it opens, the debug screen, the scoreboard, a sign, item counts, the chat while it fades. |
 | `modern-extra` | The same for 1.16.5 and later: a sign, names behind a wall, the sidebar, the boss bar, the title, item counts, tooltips, the debug screen, the player list, wrapped chat, the input line. |
+| `menu` | Each page of the settings menu at five sizes of the window: every label fits, and nothing lies over something else. |
 | `mod-list` | The mod list of Forge and NeoForge with the icon of the mod, and its Config button. |
 | `scene-modern`, `scene-legacy` | The test room. A suite gets one with a line `scene`; they are not run alone. |
 
 Rules for suites:
 
 - A suite is a text file, one command per line, `#` for comments, ASCII only. Write other characters as escapes (`\uXXXX` in `glyphs` and `expect glyphs`).
-- Suites are written for the newest Minecraft. `tools/harness/script.py` rewrites lines for older versions (heights before 1.18, entity names, the form of `CustomName`, `ui realclick` as `ui click` on legacy); a line that starts with `modern:`, `legacy:`, a loader (`forge:`) or a version bound (`>=1.20:`, `<1.21.5:`) runs only there, and prefixes can follow each other.
-- Put a short `wait` after `ui` commands before a screenshot.
+- Suites are written for the newest Minecraft. `tools/harness/script.py` rewrites lines for older versions (heights before 1.18, entity names, the form of `CustomName`); a line that starts with `modern:`, `legacy:`, a loader (`forge:`) or a version bound (`>=1.20:`, `<1.21.5:`) runs only there, and prefixes can follow each other.
+- Put a short `wait` after `menu` commands before a screenshot, and between a `menu click` on a text field and `type`.
 
 Commands (see `Harness.addVerbs` and the classes next to it):
 
@@ -120,8 +121,9 @@ Commands (see `Harness.addVerbs` and the classes next to it):
 | `world <name>`, `waitworld` | Creates or opens a test world; waits until the player is in it. |
 | `run <command>` | Runs a game command on the singleplayer server (a rejected command fails the run). |
 | `hud on\|off` | Shows or hides the HUD. |
-| `settings open\|close`, `expect open\|closed` | Opens or closes the settings screen; checks it. |
-| `ui click <label>`, `ui realclick <label>`, `ui scroll <steps> <label>`, `ui expect <field id> [<text>]`, `ui pointer` | Drive the settings screen by the labels of its widgets (`realclick` moves the real pointer). |
+| `menu open [<page>]`, `menu home`, `menu click <part>`, `menu part <part> = <words>` | Open the settings menu, click a part of it by its id (`done`, `tab/1`, `letterpress.size#track`), check the words of a part. |
+| `menu fits`, `menu walk`, `menu screen <class or none>` | Check that the open page fits, walk over all pages at five sizes with a picture of each, check which screen is open. |
+| `menu press <X key>`, `menu controls [<text>]`, `menu bind <key>` | Press a real key through the X server, check the entry in the controls of the game, change its key. |
 | `type <text>`, `key <name>`, `keydown <name>`, `keyup <name>`, `mousedown <x> <y>`, `mouseup <x> <y>` | Keyboard and mouse input, in GUI pixels. |
 | `mod on\|off` | Turns the mod on or off. |
 | `font <name>\|auto\|none`, `layer <font>`, `tune <slider> <value>` | Set the stack to one font (`auto` takes the first of a list of common families, else the first of the catalog), add a layer, set a slider or `color RRGGBB` of the last layer. |
@@ -130,7 +132,7 @@ Commands (see `Harness.addVerbs` and the classes next to it):
 | `screenshot <name>` | Saves the frame as a PNG. |
 | `keepframe [<left> <top> <right> <bottom>]`, `framechanged <name>`, `framesame <name>` | Keep a part of the frame (percent) and compare a later frame with it. |
 | `hooks` | Logs how often each hook of the mod ran (the tool adds it before `quit`). |
-| `quit` | Waits for pending screenshots and ui commands (200 ticks at most), then closes the game. |
+| `quit` | Waits for pending screenshots (200 ticks at most), then closes the game. |
 
 `Harness.QUIT_TICKS` (10 seconds) must stay well under `EXIT_SECONDS` (30) of `tools/harness/session.py`, which stops a game that still runs after its `quit`.
 

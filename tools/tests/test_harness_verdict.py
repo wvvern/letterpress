@@ -149,7 +149,7 @@ class JudgeTest(unittest.TestCase):
 
 class RequiredHooksTest(unittest.TestCase):
     def test_a_run_with_no_world_and_no_font_needs_the_hooks_of_each_start(self):
-        boot = ["wait 100", "settings open", "hooks", "quit"]
+        boot = ["wait 100", "menu open", "hooks", "quit"]
         self.assertEqual(("provider", "select"), verdict.required_hooks(FABRIC_26_3, boot))
         self.assertEqual(("provider", "select"), verdict.required_hooks(NEOFORGE_26_3, boot))
         self.assertEqual(("provider", "select"), verdict.required_hooks(FABRIC_1_21_10, boot))
@@ -160,7 +160,7 @@ class RequiredHooksTest(unittest.TestCase):
 
     def test_a_legacy_run_needs_its_text_hooks_only_when_it_loads_a_font(self):
         state = ("blend_on", "blend_off", "alpha_func")
-        self.assertEqual(state, verdict.required_hooks(LEGACY_1_8_9, ["wait 100", "settings open", "quit"]))
+        self.assertEqual(state, verdict.required_hooks(LEGACY_1_8_9, ["wait 100", "menu open", "quit"]))
         for load in ("font auto", "layer DejaVu Sans"):
             self.assertEqual((*state, "legacy_draw", "legacy_width"), verdict.required_hooks(LEGACY_1_8_9, ["wait 100", load, "quit"]), load)
 

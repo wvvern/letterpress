@@ -38,6 +38,7 @@ screenshot 02-mod-entry
 >=26.2: wait 2
 >=26.2: mouseup 425 251
 wait 20
-expect open
-screenshot 03-settings-from-mod-list
+menu screen MenuScreen
+menu fits
+screenshot 03-menu-from-mod-list
 quit

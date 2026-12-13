@@ -5,9 +5,6 @@ import dev.letterpress.core.DevMode;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.dev.HarnessQueue.Command;
 import dev.letterpress.core.dev.HarnessQueue.Outcome;
-import dev.letterpress.core.ui.ScreenInput;
-import dev.letterpress.core.ui.ScriptedInput;
-import dev.letterpress.core.ui.UiCommand;
 import dev.letterpress.settingsui.harness.MenuCommands;
 
 import java.io.File;
@@ -27,16 +24,14 @@ public final class Harness implements DevHooks {
 
     // Fewer seconds than EXIT_SECONDS of tools/harness/session.py, which stops a game that still runs that long after its quit line.
     static final int QUIT_TICKS = 200;
-    private static final String EXPECT_USAGE = "expect open|closed|glyphs <text>|noglyphs <text>";
+    private static final String EXPECT_USAGE = "expect glyphs <text>|noglyphs <text>";
     private static final String[] HOST_CLASSES = {
         "dev.letterpress.modern.harness.ModernHarnessHost", "dev.letterpress.legacy.harness.LegacyHarnessHost"};
 
     private final File dir;
-    private final Letterpress mod;
     private final HarnessHost host;
     private final HookRuns hookRuns;
     private final HarnessQueue queue = new HarnessQueue();
-    private final UiScript ui = new UiScript();
     private final HarnessFrameCommands frames;
     private final HarnessKeyCommands keys;
     private final HarnessFontCommands fonts;
@@ -45,7 +40,6 @@ public final class Harness implements DevHooks {
 
     Harness(File dir, Letterpress mod, HarnessHost host, HookRuns hookRuns) {
         this.dir = dir;
-        this.mod = mod;
         this.host = host;
         this.hookRuns = hookRuns;
         this.frames = new HarnessFrameCommands(host, dir);
@@ -86,16 +80,10 @@ public final class Harness implements DevHooks {
     }
 
     @Override
-    public ScreenInput screenInput() {
-        return new ScriptedInput(ui);
-    }
-
-    @Override
     public void tick() {
         host.quiet();
         takeCommandFile();
         if (host.loading()) return;
-        ui.tick(host);
         queue.advance(host.inWorld(), this::run);
     }
 
@@ -124,10 +112,8 @@ public final class Harness implements DevHooks {
         verb("waitworld", arg -> queue.waitWorld());
         verb("run", host::runCommand);
         verb("hud", arg -> host.setHudVisible(onOff(arg)));
-        verb("settings", this::settings);
         verbs.put("menu", command -> menu.run(command.arg) ? Outcome.DONE : Outcome.RETRY);
         verb("expect", this::expect);
-        verb("ui", arg -> ui.add(UiCommand.parse(arg)));
         verb("type", keys::type);
         verb("key", keys::tap);
         verb("keydown", keys::press);
@@ -167,21 +153,9 @@ public final class Harness implements DevHooks {
         return arg.equals("on");
     }
 
-    private void settings(String arg) {
-        if (arg.equals("open")) mod.platform().openSettings();
-        else if (arg.equals("close")) host.closeScreen();
-        else throw new IllegalArgumentException("settings open|close");
-    }
-
     private void expect(String arg) {
         String[] words = arg.split(" ", 2);
         switch (words[0]) {
-            case "open":
-                expectSettings(true);
-                break;
-            case "closed":
-                expectSettings(false);
-                break;
             case "glyphs":
                 fonts.expectGlyphs(textAfter(words), true);
                 break;
@@ -198,21 +172,10 @@ public final class Harness implements DevHooks {
         return expectWords[1].trim();
     }
 
-    private void expectSettings(boolean wantOpen) {
-        boolean open = host.settingsOpen();
-        if (open == wantOpen) HarnessLog.log("PASS the settings screen is " + openOrClosed(open));
-        else HarnessLog.fail("the settings screen is " + openOrClosed(open) + ", expected " + openOrClosed(wantOpen));
-    }
-
-    private static String openOrClosed(boolean open) {
-        return open ? "open" : "closed";
-    }
-
     private Outcome quit(Command command) {
-        int framesWithoutResult = frames.framesWithoutResult(), uiCommandsLeft = ui.commandsLeft();
-        if (framesWithoutResult + uiCommandsLeft > 0 && command.retries() < QUIT_TICKS) return Outcome.RETRY;
+        int framesWithoutResult = frames.framesWithoutResult();
+        if (framesWithoutResult > 0 && command.retries() < QUIT_TICKS) return Outcome.RETRY;
         if (framesWithoutResult > 0) HarnessLog.fail("quit: " + framesWithoutResult + " screenshots or frame compares still have no result");
-        if (uiCommandsLeft > 0) HarnessLog.fail("quit: " + uiCommandsLeft + " ui commands never ran");
         host.quit();
         return Outcome.DONE;
     }

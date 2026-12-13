@@ -17,7 +17,7 @@ OPEN_WORLD = f"{protocol.WORLD} {rundir.TEST_WORLD}"
 
 class ComposeTest(unittest.TestCase):
     def test_the_newest_version_runs_the_lines_as_they_are(self):
-        lines = ["# a comment", "run setblock 8 -60 -4 smooth_stone", NAMED, "ui realclick Copy", "run tp @p ~ ~ ~ 90 0", "wait 5"]
+        lines = ["# a comment", "run setblock 8 -60 -4 smooth_stone", NAMED, "run tp @p ~ ~ ~ 90 0", "wait 5"]
         self.assertEqual(lines, compose(lines, NEWEST))
 
     def test_the_hook_counters_are_logged_before_each_quit(self):
@@ -34,9 +34,6 @@ class ComposeTest(unittest.TestCase):
         self.assertEqual(["key A", "key B"], compose(lines, FORGE_1_17_1))
         self.assertEqual(["key C"], compose(lines, NEWEST))
         self.assertEqual(["key B"], compose(lines, LEGACY_1_8_9))
-
-    def test_a_legacy_target_clicks_with_no_real_click(self):
-        self.assertEqual(["ui click + Add font"], compose(["ui realclick + Add font"], LEGACY_1_12_2))
 
     def test_the_name_of_an_entity_is_json_before_1_21_5(self):
         quoted = "run summon armor_stand 0.5 4 -1.5 {CustomName:'\"A name tag\"',CustomNameVisible:1b}"

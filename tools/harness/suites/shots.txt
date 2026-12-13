@@ -14,11 +14,12 @@ expect glyphs Letterpress 0123
 wait 20
 framechanged title-font
 screenshot 02-title-font
-settings open
+menu open
 wait 20
-expect open
+menu screen MenuScreen
+menu fits
 screenshot 03-settings
-settings close
+menu click done
 wait 10
 scene
 # Text in the world: the name of an entity, and chat lines with each style, colors, and letters that are not Latin

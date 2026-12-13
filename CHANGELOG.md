@@ -10,7 +10,7 @@ First release.
 - feat: Keep the pixel grid of the screen at any GUI scale, so that text of the normal size is sharp, with Pixelate for the look of the game's own font
 - feat: Use the real bold and italic faces of a font on 1.8.9, 1.12.2 and 1.21.9 and later, and keep colors, underline, strikethrough and obfuscated text working on every version
 - feat: Keep the private-use icons of servers and resource packs with the game
-- feat: In-game settings screen (`F8`, also in Mod Menu and the Forge and NeoForge mods list) with a font picker, an enabled switch, a color picker and tooltips, and an optional key to toggle the mod
+- feat: Settings menu in the game (`F9`, also in Mod Menu and the Forge and NeoForge mods list) with a sample of each font, a font list with a filter, a color picker, Undo and a page of all changes, and an optional key to toggle the mod. Mods with the same menu share one key and one home page
 - feat: Apply changes at the next client tick, save `config/letterpress/config.json` atomically, reload edits of the file within a second, and keep a copy of a file that cannot be read in `config.invalid.json`
 - feat: Reject font files that are not sound TrueType or OpenType fonts before the font parser reads them, and block a font that was loading when the game stopped
 - compat: Supports the Minecraft versions and loaders in the table of the README, with no loader API required

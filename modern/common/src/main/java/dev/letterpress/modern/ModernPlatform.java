@@ -9,6 +9,7 @@ import dev.letterpress.settingsui.game.SettingsMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 //? if >=1.18 {
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,9 +53,17 @@ final class ModernPlatform implements Platform {
     public void showMessage(String message) {
         Minecraft mc = Minecraft.getInstance();
         //? if >=26.1 {
-        if (mc.player != null) mc.player.sendOverlayMessage(ModernScreens.text(message));
+        if (mc.player != null) mc.player.sendOverlayMessage(text(message));
         //?} else {
-        /*mc.gui.setOverlayMessage(ModernScreens.text(message), false);
+        /*mc.gui.setOverlayMessage(text(message), false);
+        *///?}
+    }
+
+    private static Component text(String text) {
+        //? if >=1.19 {
+        return Component.literal(text);
+        //?} else {
+        /*return new net.minecraft.network.chat.TextComponent(text);
         *///?}
     }
 
@@ -77,16 +86,6 @@ final class ModernPlatform implements Platform {
         } catch (RuntimeException e) {
             return NO_KEY_CODE;
         }
-    }
-
-    @Override
-    public void openSettings() {
-        ModernScreens.setScreen(new SettingsScreen(SettingsMenu.current()));
-    }
-
-    @Override
-    public String clipboard() {
-        return Minecraft.getInstance().keyboardHandler.getClipboard();
     }
 
     @Override

@@ -52,10 +52,6 @@ def for_target(line: str, target: Target) -> str | None:
     return line
 
 
-def legacy_click(line: str) -> str:
-    return re.sub(r"^ui realclick\b", "ui click", line)
-
-
 def entity_ids_of_1_12(line: str) -> str | None:
     if line.startswith("run achievement "):
         return None
@@ -97,7 +93,6 @@ def custom_name_as_json(line: str) -> str:
 
 
 RULES = (
-    Rule(lambda target: target.legacy, legacy_click),
     Rule(lambda target: target.legacy and target.at_least("1.12"), entity_ids_of_1_12),
     Rule(lambda target: not target.legacy and not target.at_least("1.21.5"), custom_name_as_json),
     Rule(lambda target: not target.legacy and not target.at_least("1.18"), move_scene_up),

@@ -1,11 +1,12 @@
 package dev.letterpress.modern.harness;
 
 import com.mojang.blaze3d.platform.Window;
-import dev.letterpress.modern.KeyCodes;
 import dev.letterpress.modern.mixin.MouseHandlerInvoker;
 import net.minecraft.client.Minecraft;
 
 final class HarnessMouse {
+    private static final int LEFT = 0;
+
     private HarnessMouse() {}
 
     static void leftButton(int guiX, int guiY, boolean down) {
@@ -22,9 +23,9 @@ final class HarnessMouse {
         /*mouse.letterpress$onMove(handle, x, y);
         *///?}
         //? if >=1.21.9 {
-        mouse.letterpress$onButton(handle, new net.minecraft.client.input.MouseButtonInfo(KeyCodes.MOUSE_BUTTON_LEFT, 0), action);
+        mouse.letterpress$onButton(handle, new net.minecraft.client.input.MouseButtonInfo(LEFT, 0), action);
         //?} else {
-        /*mouse.letterpress$onPress(handle, KeyCodes.MOUSE_BUTTON_LEFT, action, 0);
+        /*mouse.letterpress$onPress(handle, LEFT, action, 0);
         *///?}
     }
 

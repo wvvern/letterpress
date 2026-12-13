@@ -1,4 +1,4 @@
-# The smallest run: the game starts with the mod, shows the title screen and the settings screen, and quits.
+# The smallest run: the game starts with the mod, shows the title screen and the settings menu, and quits.
 # It needs no font and no world, so it passes on a build whose font stack is empty.
 wait 100
 screenshot 01-title
@@ -7,13 +7,14 @@ screenshot 01-title
 keepframe 35 49.5 65 55
 wait 40
 framesame title-still
-settings open
+menu open
 wait 20
-expect open
+menu screen MenuScreen
+menu fits
 screenshot 02-settings
-settings close
+menu click done
 wait 10
-expect closed
+menu screen none
 fonts
 glyphs Aa0
 quit

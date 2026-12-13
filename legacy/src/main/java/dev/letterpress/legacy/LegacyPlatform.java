@@ -4,9 +4,7 @@ import dev.letterpress.core.Keys;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.Platform;
 import dev.letterpress.settingsui.game.MenuScreen;
-import dev.letterpress.settingsui.game.SettingsMenu;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraftforge.common.ForgeVersion;
 import org.apache.logging.log4j.LogManager;
@@ -44,17 +42,6 @@ final class LegacyPlatform implements Platform {
     }
 
     @Override
-    public void openSettings() {
-        Minecraft mc = Minecraft.getMinecraft();
-        mc.displayGuiScreen(new GuiSettings(mc.currentScreen));
-    }
-
-    @Override
-    public String clipboard() {
-        return GuiScreen.getClipboardString();
-    }
-
-    @Override
     public boolean takesStyledGlyphs() {
         return true;
     }
@@ -70,7 +57,7 @@ final class LegacyPlatform implements Platform {
         chatIsStale = true;
     }
 
-    // The chat keeps its messages split into lines, as wide as they were in the old fonts. It waits for the settings screen to close,
+    // The chat keeps its messages split into lines, as wide as they were in the old fonts. It waits for the menu to close,
     // because the game drops messages with an id from its history when it splits them twice, and a drag changes the fonts in each tick.
     void refreshStaleChat() {
         Minecraft mc = Minecraft.getMinecraft();

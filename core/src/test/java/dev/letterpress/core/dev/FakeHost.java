@@ -12,7 +12,6 @@ import java.util.List;
 final class FakeHost implements HarnessHost {
     boolean inWorld;
     boolean loading;
-    boolean settingsOpen;
     boolean holdsFrames;
     boolean dropsCharacters;
     boolean throwsForFrames;
@@ -42,8 +41,6 @@ final class FakeHost implements HarnessHost {
 
     @Override public void setHudVisible(boolean visible) { calls.add("hud " + visible); }
 
-    @Override public void closeScreen() { calls.add("close screen"); }
-
     @Override
     public void mouseButton(int guiX, int guiY, boolean down) {
         calls.add("mouse " + guiX + "," + guiY + (down ? " down" : " up"));
@@ -60,8 +57,6 @@ final class FakeHost implements HarnessHost {
         return !dropsCharacters;
     }
 
-    @Override public boolean settingsOpen() { return settingsOpen; }
-
     @Override public MenuGame menu() { return null; }
 
     @Override public void quit() { quit = true; }
@@ -74,5 +69,4 @@ final class FakeHost implements HarnessHost {
         if (holdsFrames) heldFrames.add(done);
         else give(done);
     }
-
 }

@@ -14,16 +14,12 @@ public interface HarnessHost {
 
     void setHudVisible(boolean visible);
 
-    void closeScreen();
-
     void mouseButton(int guiX, int guiY, boolean down);
 
     void key(Keys.Key key, boolean down, boolean ctrl);
 
     // False when the window takes no text now.
     boolean character(char c);
-
-    boolean settingsOpen();
 
     MenuGame menu();
 

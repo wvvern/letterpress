@@ -1,0 +1,12 @@
+# The settings menu: each page at each size of the window, with a font in the list and the one page that has no font.
+wait 60
+font auto
+waitfonts
+menu open
+wait 10
+menu screen MenuScreen
+menu walk
+menu click done
+wait 10
+menu screen none
+quit

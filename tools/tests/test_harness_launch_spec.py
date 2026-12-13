@@ -15,6 +15,7 @@ PREPARE_RUN = "/repo/modern/fabric/versions/26.3/run"
 RECORD = {"java": "j", "jvm_args": ["-Da"], "class_path": ["c"], "main": "M", "args": ["x y"], "cwd": "/w", "added_environment": {"A": "1"}}
 RECORDER = Path(launch_spec.__file__).with_name("LaunchSpec.java")
 JAVA = shutil.which("java")
+PRESS = f"-Dmenu.press={Path(launch_spec.__file__).with_name('press.py')}"
 
 
 def spec(**changes) -> Spec:
@@ -76,7 +77,7 @@ class LaunchTest(unittest.TestCase):
         launch = launch_spec.launch(spec(), FABRIC, self.harness, self.run_dir, 4)
         argument_file = self.harness / "launch.args"
         self.assertEqual(
-            ("/jdk/bin/java", f"-Dletterpress.harness={self.harness}", "-Xmx3G", "-XX:ActiveProcessorCount=4", f"@{argument_file}"),
+            ("/jdk/bin/java", PRESS, f"-Dletterpress.harness={self.harness}", "-Xmx3G", "-XX:ActiveProcessorCount=4", f"@{argument_file}"),
             launch.command,
         )
         self.assertEqual(
@@ -99,6 +100,7 @@ class LaunchTest(unittest.TestCase):
         self.assertEqual(
             (
                 "/jdk/bin/java",
+                PRESS,
                 f"-Dletterpress.harness={self.harness}",
                 "-Xmx3G",
                 "-XX:ActiveProcessorCount=2",

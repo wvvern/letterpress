@@ -3,7 +3,6 @@ package dev.letterpress.core.dev;
 import dev.letterpress.core.config.Config;
 import dev.letterpress.core.config.Layer;
 import dev.letterpress.core.config.Tuning;
-import dev.letterpress.core.ui.Sliders;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,7 +10,7 @@ import java.util.List;
 
 final class StackEdit {
     private static final String COLOR = "color";
-    static final String SLIDERS = Sliders.names() + " " + COLOR;
+    static final String SLIDERS = Slider.names() + " " + COLOR;
 
     private StackEdit() {}
 
@@ -39,7 +38,7 @@ final class StackEdit {
     }
 
     private static Tuning tuned(Tuning tuning, String slider, String value) {
-        return slider.equals(COLOR) ? tuning.withColor(color(value)) : Sliders.tuned(tuning, slider, Float.parseFloat(value));
+        return slider.equals(COLOR) ? tuning.withColor(color(value)) : Slider.named(slider).set(tuning, Float.parseFloat(value));
     }
 
     private static int color(String rrggbb) {

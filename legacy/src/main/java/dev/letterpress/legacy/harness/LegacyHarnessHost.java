@@ -4,8 +4,6 @@ import dev.letterpress.core.Keys;
 import dev.letterpress.core.dev.Harness;
 import dev.letterpress.core.dev.HarnessHost;
 import dev.letterpress.core.dev.HarnessLog;
-import dev.letterpress.settingsui.game.MenuScreen;
-import dev.letterpress.settingsui.game.SettingsMenu;
 import dev.letterpress.settingsui.harness.LegacyMenuGame;
 import dev.letterpress.settingsui.harness.MenuGame;
 import net.minecraft.client.Minecraft;
@@ -54,11 +52,6 @@ public final class LegacyHarnessHost implements HarnessHost {
     }
 
     @Override
-    public void closeScreen() {
-        Minecraft.getMinecraft().displayGuiScreen(null);
-    }
-
-    @Override
     public void mouseButton(int guiX, int guiY, boolean down) {
         int scale = new ScaledResolution(Minecraft.getMinecraft()).getScaleFactor();
         int x = guiX * scale + scale / 2, y = guiY * scale + scale / 2;
@@ -82,11 +75,6 @@ public final class LegacyHarnessHost implements HarnessHost {
     @Override
     public MenuGame menu() {
         return new LegacyMenuGame((text, problem) -> HarnessLog.fail(text + " " + problem));
-    }
-
-    @Override
-    public boolean settingsOpen() {
-        return SettingsMenu.current() instanceof MenuScreen;
     }
 
     @Override

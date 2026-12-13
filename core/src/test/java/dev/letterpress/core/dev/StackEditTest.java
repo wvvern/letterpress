@@ -3,7 +3,6 @@ package dev.letterpress.core.dev;
 import dev.letterpress.core.config.Config;
 import dev.letterpress.core.config.Layer;
 import dev.letterpress.core.config.Tuning;
-import dev.letterpress.core.ui.Sliders;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -55,11 +54,11 @@ class StackEditTest {
 
     @Test
     void tuneRejectsWhatTheSliderDoesNotHave() {
-        assertEquals("the slider weight has -100 to +100 in steps of 1/1", refusal(ONE, "weight 600"));
-        assertEquals("the slider size has 5 to 16 in steps of 1/2", refusal(ONE, "size 9.3"));
-        assertEquals("the slider weight has -100 to +100 in steps of 1/1", refusal(ONE, "weight 7.5"));
-        assertEquals("the slider baseline has -4 to +4 in steps of 1/4", refusal(ONE, "baseline 0.33"));
-        assertEquals("unknown slider: boldness; the sliders are: " + Sliders.names(), refusal(ONE, "boldness 3"));
+        assertEquals("the slider weight has -100 to 100 in steps of 1", refusal(ONE, "weight 600"));
+        assertEquals("the slider size has 5 to 16 in steps of 0.5", refusal(ONE, "size 9.3"));
+        assertEquals("the slider weight has -100 to 100 in steps of 1", refusal(ONE, "weight 7.5"));
+        assertEquals("the slider baseline has -4 to 4 in steps of 0.25", refusal(ONE, "baseline 0.33"));
+        assertEquals("unknown slider: boldness; the sliders are: " + StackEdit.SLIDERS, refusal(ONE, "boldness 3"));
         assertEquals("tune color <RRGGBB>", refusal(ONE, "color red"));
         assertEquals("tune <slider> <value>, where a slider is one of: " + StackEdit.SLIDERS, refusal(ONE, "weight"));
         assertEquals("tune: the stack has no layer", refusal(Config.defaults(), "weight 10"));

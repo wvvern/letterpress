@@ -16,10 +16,6 @@ public interface Platform {
 
     boolean isKeyDown(Keys.Key key);
 
-    void openSettings();
-
-    String clipboard();
-
     // False when the game makes bold and italic text itself, from the regular glyphs.
     boolean takesStyledGlyphs();
 
