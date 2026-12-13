@@ -35,6 +35,7 @@
   "letterpress.ui.say.chosen_tab": "%s, tab, open",
   "letterpress.ui.say.closed": "%s, closed",
   "letterpress.ui.say.color": "%s, color, %s",
+  "letterpress.ui.say.empty_field": "%s, text",
   "letterpress.ui.say.field": "%s, text, %s",
   "letterpress.ui.say.key": "%s, key, %s",
   "letterpress.ui.say.link": "%s, %s, button",
