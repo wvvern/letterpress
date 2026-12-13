@@ -13,7 +13,8 @@ final class FontsFolder {
     static boolean open(File folder, Platform platform) {
         folder.mkdirs();
         try {
-            new ProcessBuilder(program(System.getProperty("os.name", "")), folder.getAbsolutePath()).start();
+            // With the output of the game, because nobody reads a pipe: a full one stops the file manager, and a closed one can end it.
+            new ProcessBuilder(program(System.getProperty("os.name", "")), folder.getAbsolutePath()).inheritIO().start();
             return true;
         } catch (IOException | RuntimeException e) {
             platform.warn("Cannot open the folder " + folder, e);
