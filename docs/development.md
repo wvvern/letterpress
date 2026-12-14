@@ -9,7 +9,7 @@
 
 ## Building and checking
 
-`./gradlew :core:test` writes pictures of every page of the settings menu at five sizes to `core/build/pictures/`.
+`./gradlew :core:test` writes pictures of every page of the settings menu at several sizes to `core/build/pictures/`.
 
 ```bash
 python -m tools build                                                    # all release jars -> build/libs/
@@ -121,7 +121,7 @@ Commands (see `Harness.addVerbs` and the classes next to it):
 | `world <name>`, `waitworld` | Creates or opens a test world; waits until the player is in it. |
 | `run <command>` | Runs a game command on the singleplayer server (a rejected command fails the run). |
 | `hud on\|off` | Shows or hides the HUD. |
-| `menu open [<page>]`, `menu home`, `menu click <part>`, `menu part <part> = <words>` | Open the settings menu, click a part of it by its id (`done`, `tab/1`, `letterpress.size#track`), check the words of a part. |
+| `menu open [<page>]`, `menu home`, `menu click <part>`, `menu part <part> = <words>` | Open the settings menu, click a part of it by its id (`close`, `menu/0`, `letterpress.size/0`), check the words of a part. |
 | `menu fits`, `menu walk`, `menu screen <class or none>` | Check that the open page fits, walk over all pages at five sizes with a picture of each, check which screen is open. |
 | `menu press <X key>`, `menu controls [<text>]`, `menu bind <key>` | Press a real key through the X server, check the entry in the controls of the game, change its key. |
 | `type <text>`, `key <name>`, `keydown <name>`, `keyup <name>`, `mousedown <x> <y>`, `mouseup <x> <y>` | Keyboard and mouse input, in GUI pixels. |

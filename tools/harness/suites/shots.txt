@@ -19,7 +19,7 @@ wait 20
 menu screen MenuScreen
 menu fits
 screenshot 03-settings
-menu click done
+menu click close
 wait 10
 scene
 # Text in the world: the name of an entity, and chat lines with each style, colors, and letters that are not Latin

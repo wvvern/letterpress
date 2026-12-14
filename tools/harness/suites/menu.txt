@@ -8,7 +8,7 @@ menu screen MenuScreen
 menu walk
 # The window has its old size again, and the menu fills it with the next frames.
 wait 10
-menu click done
+menu click close
 wait 10
 modern: menu screen TitleScreen
 legacy: menu screen GuiMainMenu

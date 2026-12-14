@@ -24,26 +24,25 @@ wait 20
 menu screen MenuScreen
 menu fits
 screenshot 03-menu-from-mod-list
-menu open letterpress
+menu open fonts
 wait 10
-menu click letterpress.weight#track
+menu click letterpress.weight/0
 waitfonts
 wait 5
 screenshot 04-weight
-# The other tab lists the fonts, and the list takes the keys in its search field.
-menu click tab/1
-wait 5
-menu click filter/0
+# The list of the fonts to add takes the keys in its search field.
+menu click letterpress.add/0
+wait 10
+menu click letterpress.fonts/1
 wait 5
 type mono
 wait 10
 menu fits
-screenshot 05-font-list
+screenshot 05-add-font
 tune weight 0
 # The mod list measures its names when it opens again, so the font must be the final one by then.
 waitfonts
-# Done would close the mod list too; the arrow goes back to it.
-menu click back
+menu click close
 wait 10
 menu screen ModList
 screenshot 06-back-in-mod-list

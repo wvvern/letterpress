@@ -52,7 +52,7 @@ final class NewFont {
         Map<String, String> rejected = catalog.rejectedWith(search.get());
         if (!rejected.isEmpty()) blocks.add(Block.card(rejected(rejected)));
         if (blocks.isEmpty()) blocks.add(Block.empty(word(mod.fonts().scanning() ? "looking" : "nothing_found")));
-        return Page.of(blocks).title(word("add")).top(Block.bar("search",
+        return Page.of(blocks).title(word("add")).top(Block.bar(
             Button.of(word("fonts"), () -> menu.go(FontPages.FONTS)).icon(Icon.LEFT), Control.search(word("search"), search),
             Control.picker(language, Arrays.asList(Language.values()), each -> word("language." + each.name().toLowerCase(Locale.ROOT))),
             Button.of(word("open_folder"), this::openFolder).icon(Icon.FOLDER)));

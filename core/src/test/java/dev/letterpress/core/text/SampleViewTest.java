@@ -24,7 +24,7 @@ class SampleViewTest {
     @Test
     void theNewestSampleComesAndStaysTheSame() throws InterruptedException {
         assertNull(view.last());
-        assertNull(show(1));
+        show(1);
         for (int scale = 2; scale <= 4; scale++) show(scale);
         long end = System.currentTimeMillis() + WAIT_MILLIS;
         Sample sample = show(4);

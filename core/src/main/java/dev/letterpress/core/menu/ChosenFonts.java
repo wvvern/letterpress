@@ -126,12 +126,12 @@ final class ChosenFonts {
 
     /** Null when there is none. */
     private Block problem(Layer layer, LayerStatus status) {
-        if (status.withoutLetters) return Block.bar("problem", Control.note(null, word("without_letters")));
+        if (status.withoutLetters) return Block.bar(Control.note(null, word("without_letters")));
         if (!hasProblem(status)) return null;
-        if (status.state == LayerStatus.State.NOT_FOUND) return Block.bar("problem", Control.note(null, word("not_found")));
+        if (status.state == LayerStatus.State.NOT_FOUND) return Block.bar(Control.note(null, word("not_found")));
         Runnable again = status.state == LayerStatus.State.BLOCKED
             ? () -> store.edit(config -> config.withUnblocked(FontEntry.namesThatBlock(layer.font, status.entry))) : mod.fonts()::rescan;
-        return Block.bar("problem", Control.note(null, reason(status.reason)), Button.of(word("try_again"), again));
+        return Block.bar(Control.note(null, reason(status.reason)), Button.of(word("try_again"), again));
     }
 
     static Text reason(LayerStatus.Reason reason) { return word("reason." + reason.name().toLowerCase(Locale.ROOT)); }

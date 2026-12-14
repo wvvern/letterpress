@@ -47,13 +47,17 @@ public final class Outline {
         }
     }
 
+    /** From the start of the text, or from ink before it, to the last ink. */
     float width() {
-        float least = Float.POSITIVE_INFINITY, most = Float.NEGATIVE_INFINITY;
-        for (float place : x) {
-            least = Math.min(least, place);
-            most = Math.max(most, place);
-        }
-        return most - least;
+        float most = 0f;
+        for (float place : x) most = Math.max(most, place);
+        return most - left();
+    }
+
+    private float left() {
+        float least = 0f;
+        for (float place : x) least = Math.min(least, place);
+        return least;
     }
 
     /** How far the ink goes up or down from this height. */
@@ -63,10 +67,9 @@ public final class Outline {
         return farthest;
     }
 
-    /** From em squares to pixels, with the ink from the left edge on. */
+    /** From em squares to pixels, with nothing left of the left edge. */
     Outline placed(float em, int baseline) {
-        float left = Float.POSITIVE_INFINITY;
-        for (float place : x) left = Math.min(left, place);
+        float left = left();
         float[] px = new float[x.length], py = new float[y.length];
         for (int i = 0; i < x.length; i++) {
             px[i] = (x[i] - left) * em;

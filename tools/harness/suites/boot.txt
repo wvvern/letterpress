@@ -12,7 +12,7 @@ wait 20
 menu screen MenuScreen
 menu fits
 screenshot 02-settings
-menu click done
+menu click close
 wait 10
 modern: menu screen TitleScreen
 legacy: menu screen GuiMainMenu
