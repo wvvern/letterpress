@@ -228,6 +228,19 @@ class FontPagesTest {
     }
 
     @Test
+    void theFontAfterADeletedOneStaysChosenWhereverItGoes() {
+        start("Inter", "Cantarell", "Noto Sans", "Liberation Sans");
+        list().get(1).open.run();
+        more(1, 1);
+        assertTrue(list().get(1).chosen);
+        split().left.get(0).move.move(1, 2);
+        assertEquals(Arrays.asList("Inter", "Liberation Sans", "Noto Sans"), fonts());
+        assertTrue(list().get(2).chosen);
+        more(0, 1);
+        assertTrue(list().get(1).chosen);
+    }
+
+    @Test
     void whatIsDoneToAFontThatTheFileNoLongerHasDoesNothing() {
         start("Inter", "Cantarell");
         Runnable delete = ((Button) list().get(1).controls.get(0)).popup().get().entries().get(1).action();

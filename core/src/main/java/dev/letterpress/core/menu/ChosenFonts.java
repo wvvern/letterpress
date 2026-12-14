@@ -46,8 +46,8 @@ final class ChosenFonts {
     private final SamplePicture sample;
     private final Map<Integer, Answer> answers = new HashMap<Integer, Answer>();
     private int chosen;
-    /** Where the chosen font stands, or stood before it was deleted: then the next one takes its place until Undo brings it back. */
-    private int place;
+    /** The font on the page and its place. While the chosen one is deleted, this is the next one, until Undo brings the chosen one back. */
+    private int shown, place;
 
     ChosenFonts(Letterpress mod, Menu menu, FontImages images) {
         this.mod = mod;
@@ -63,9 +63,11 @@ final class ChosenFonts {
         Config config = store.get();
         Button add = Button.of(word("add"), config.isFull() ? null : () -> menu.go(FontPages.FONTS, FontPages.ADD)).icon(Icon.PLUS);
         if (config.layers.isEmpty()) return Page.of(Block.empty(word("no_fonts"), add.main()));
-        if (config.indexOf(chosen) >= 0) place = config.indexOf(chosen);
-        int index = Math.min(place, config.layers.size() - 1);
+        int index = config.indexOf(config.indexOf(chosen) >= 0 ? chosen : shown);
+        if (index < 0) index = Math.min(place, config.layers.size() - 1);
         Layer layer = config.layers.get(index);
+        shown = layer.id;
+        place = index;
         List<Row> rows = new ArrayList<Row>();
         for (int i = 0; i < config.layers.size(); i++) rows.add(row(config, i).chosen(i == index));
         List<Block> settings = new ArrayList<Block>();
