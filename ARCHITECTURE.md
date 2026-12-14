@@ -38,7 +38,7 @@ flowchart LR
 ## Good to know
 
 - Only `core/font/awt` may use AWT, which reads the fonts.
-- All lengths that an adapter gets are GUI pixels.
+- All lengths that an adapter gets are GUI pixels; only the width and height of a glyph picture are font pixels.
 - Before a font loads, `CrashGuard` writes its name to a file. If the game dies there, the font is blocked at the next start.
 - A font comes from the system or the fonts folder. The config can name a font, but not a path.
 - The test code in `core/src/harness` is never in a release jar; `core/src/release` has an empty `DevMode` in its place.

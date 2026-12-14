@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.function.LongSupplier;
 
+// Two games with one config folder share the file, so one that starts while the other loads a font can block that font by mistake.
 final class CrashGuard {
     static final String FILE = "loading.guard";
     static final long STUCK_AFTER_NANOS = 20_000_000_000L;
