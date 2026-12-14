@@ -163,6 +163,7 @@ def expect(file: str, what: str, actual: str | None, wanted: str) -> Iterator[st
 
 
 def icon(subject: Subject, file: str, key: str, mod: dict[str, Any]) -> Iterator[str]:
+    # The mod list of Forge 1.16.5 to 1.19.2 stops the game when the name of the icon has a folder.
     name = mod.get(key)
     if name not in subject.jar.names or "/" in name:
         yield f"{file} has the {key} {name}, which is not a file at the root of the jar"

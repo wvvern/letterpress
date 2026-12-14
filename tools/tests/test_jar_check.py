@@ -125,8 +125,8 @@ class ModernJarTest(unittest.TestCase):
         entries = fabric_jar({"assets/letterpress/fonts/Inter.ttf": b"x", "assets/letterpress/data.bin": b"OTTO\x00\x0c", "assets/dir/": b""})
         self.assertEqual(
             [
-                "assets/letterpress/data.bin is a font file, and the mod ships no font files (docs/fonts.md)",
-                "assets/letterpress/fonts/Inter.ttf is a font file, and the mod ships no font files (docs/fonts.md)",
+                "assets/letterpress/data.bin is a font file, and the mod ships no font files (RULES.md)",
+                "assets/letterpress/fonts/Inter.ttf is a font file, and the mod ships no font files (RULES.md)",
             ],
             examine(subject(FABRIC, entries)),
         )

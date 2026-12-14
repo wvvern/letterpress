@@ -9,7 +9,7 @@ BDF = b"STARTFONT "
 PCF = b"\x01fcp"
 HEADS = (*SFNT, *WOFF, *TYPE_1_TEXT, BDF, PCF)
 HEAD_SIZE = 16
-REASON = "ships no font files (docs/fonts.md)"
+REASON = "ships no font files (RULES.md)"
 
 
 def named_as_font(name: str) -> bool:

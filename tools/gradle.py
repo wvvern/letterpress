@@ -4,6 +4,7 @@ from pathlib import Path
 from tools.report import ToolError
 
 # Loom mixes the mappings of the nodes when Gradle configures the projects of more than one node.
+# To repair such a mix, stop the Gradle daemons and delete that version under ~/.gradle/caches/fabric-loom.
 ONE_NODE = "--configure-on-demand"
 HARNESS_CACHE = ".gradle-harness"
 

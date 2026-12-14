@@ -68,9 +68,7 @@ class FontFilesTest(unittest.TestCase):
 
     def test_a_file_with_the_name_of_a_font_is_found(self):
         for name in ("a.ttf", "fonts/B.OTF", "c.ttc", "c.otc", "d.woff", "e.woff2", "f.pfa", "f.pfb", "g.dfont", "h.fon", "i.bdf", "j.pcf", "k.eot"):
-            self.assertEqual(
-                [f"{name}: error: this is a font file, and the repository ships no font files (docs/fonts.md)"], self.problems({name: b"x"})
-            )
+            self.assertEqual([f"{name}: error: this is a font file, and the repository ships no font files (RULES.md)"], self.problems({name: b"x"}))
 
     def test_a_file_that_starts_as_a_font_is_found_under_any_name(self):
         type_1_binary = b"\x80\x01\x9c\x05\x00\x00%!PS-AdobeFont-1.0"
@@ -80,7 +78,7 @@ class FontFilesTest(unittest.TestCase):
             self.assertEqual(1, len(self.problems({"core/src/test/resources/sample.bin": head + b"\x00\x0c rest"})), head)
 
     def test_other_files_pass(self):
-        files = {"a.png": b"\x89PNG\r\n", "docs/fonts.md": b"# Fonts\n", "ttf.txt": b"OTT", "empty.bin": b"", "b.class": b"\xca\xfe\xba\xbe"}
+        files = {"a.png": b"\x89PNG\r\n", "fonts.md": b"# Fonts\n", "ttf.txt": b"OTT", "empty.bin": b"", "b.class": b"\xca\xfe\xba\xbe"}
         self.assertEqual([], self.problems(files))
 
     def test_a_postscript_file_that_is_no_font_passes(self):
@@ -146,7 +144,7 @@ class ConditionVersionTest(unittest.TestCase):
         tree = tree_of(
             self,
             {
-                "docs/architecture.md": b"| `1.21.5` | `GpuTexture` |\n",
+                "tools/versions.md": b"| `1.21.5` | `GpuTexture` |\n",
                 "modern/A.java": b"//? if >=1.21.5 {\n//?} elif >=1.20.2 {\n//? if <1.20.2 {\n",
                 "legacy/B.java": b"//? if >=9.9 {\n",
             },

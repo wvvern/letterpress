@@ -16,6 +16,7 @@ stonecutter.parameters {
     swaps.put('minecraft', "\"${node.minecraft_version}\";")
 
     // Glyph API generations for `//? if <family> {`; reserve version predicates for single API renames.
+    // tools/project.py reads these lines, so keep their form, with only >= and < in a range.
     def family = { String range -> eval(current.version, range) }
     // RawGlyph: a glyph is its own bitmap and uploads itself to the bound texture.
     constants.put('raw_glyph', family('<1.19'))
