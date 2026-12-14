@@ -1,6 +1,6 @@
 {
-  "version": "f31b223",
-  "commit": "f31b223c206fad99c3da836e89d456020f7ea3bc",
+  "version": "052b839",
+  "commit": "052b839efe9046cc7bfc3b1e9827d334cc443865",
   "files": {
     "core/src/harness/java/dev/letterpress/settingsui/harness/Gallery.java": "baf31a034a9f41ba1f71b6baa066e644c892ba68ca9b375068a89cc30735900f",
     "core/src/harness/java/dev/letterpress/settingsui/harness/MenuCommands.java": "b341aecc2e6354767934970095d86f96761cd6781a6ae6c479dfec3207387ec0",
@@ -58,9 +58,9 @@
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Keys.java": "ca982e922f6633ee52f55c7651055bd8f5c1ea013804f691f67a74f28232df0a",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Label.java": "bf304f6bbcecf813b0d37595c0a6050c5c3bde06cf143307de4a94cba2dc97f9",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Memory.java": "d5dec44ad12f3fcb31fbc1313753166c52a536a91d385e0a452bddd26714e1cd",
-    "core/src/main/java/dev/letterpress/settingsui/internal/menu/MenuView.java": "6a8eea92259192c754035c7c0b2f38456283e221dda296e386be80886903c9d9",
+    "core/src/main/java/dev/letterpress/settingsui/internal/menu/MenuView.java": "02b92fac983a787b6573cdc9c548cb49da4914b95d0f6ef7255f656ccbcc467c",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/ModPictures.java": "96daf0279f1d3889b114095e5ae5a78f1a567591c812e211dee6e63826b448df",
-    "core/src/main/java/dev/letterpress/settingsui/internal/menu/PageView.java": "f84c5fe96a58fa120d42fee5b3b808d2e2d1bf36ce2cde261f3e0e59861a0aa8",
+    "core/src/main/java/dev/letterpress/settingsui/internal/menu/PageView.java": "d8364b25051e98a81982bdaa6db363ad896e324e4a0642ee1171a0984046f372",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Popovers.java": "9f75c764a3d22b447315d9cb08bc1568423a84293b3022b98dd0f9cd24641c05",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/RowPlan.java": "3cd9467f622c79ca40824c0f34599698f54d6d42d15bf2956d0a0ffd0f9ca476",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Rows.java": "ff939f6b2d6c58747c27190bcad09d7748987db8189366f353c188e153913033",
