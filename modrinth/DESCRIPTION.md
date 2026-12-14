@@ -2,7 +2,7 @@
 
 A client-side Minecraft mod that draws the text of the game with the fonts of your computer: menus, chat, signs, name tags and the HUD. Text of the normal size is sharp at any GUI scale.
 
-![The page Fonts with a sample text in Noto Sans Mono](https://raw.githubusercontent.com/wvvern/letterpress/master/modrinth/menu.png)
+![The page Fonts with a sample text in Liberation Sans](https://raw.githubusercontent.com/wvvern/letterpress/master/modrinth/menu.png)
 
 ## Use
 
