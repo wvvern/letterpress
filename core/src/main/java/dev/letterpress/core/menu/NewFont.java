@@ -55,7 +55,7 @@ final class NewFont {
         return Page.of(blocks).title(word("add")).top(Block.bar(
             Button.of(word("fonts"), () -> menu.go(FontPages.FONTS)).icon(Icon.LEFT), Control.search(word("search"), search),
             Control.picker(language, Arrays.asList(Language.values()), each -> word("language." + each.name().toLowerCase(Locale.ROOT))),
-            Button.of(word("open_folder"), this::openFolder).icon(Icon.FOLDER)));
+            Button.of(word("open_folder"), this::openFolder).icon(Icon.FOLDER))).bottom();
     }
 
     private Set<String> added(Catalog catalog) {
