@@ -137,8 +137,8 @@ public final class Letterpress {
         int index = config.indexOf(layerId);
         Layer layer = index < 0 ? null : config.layers.get(index);
         Stack first = layer == null ? null : stack.startingWith(layer);
-        if (first == null && layer != null && fonts.mayLoad(index)) return samples.last();
         int scale = Sample.scaleFor(width, height);
+        if (first == null && layer != null && fonts.mayLoad(index)) return samples.last(width, height, scale);
         GlyphSet glyphs = first == null ? GlyphSet.NONE : first.at(scale);
         return samples.show(glyphs, game, first == null ? null : first.sample(), width, height, scale);
     }
