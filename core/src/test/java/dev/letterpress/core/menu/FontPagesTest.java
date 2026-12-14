@@ -211,6 +211,23 @@ class FontPagesTest {
     }
 
     @Test
+    void aFontThatUndoBringsBackIsTheChosenOneAgain() {
+        start("Inter", "Cantarell", "Noto Sans");
+        list().get(0).open.run();
+        Config before = mod.config();
+        more(0, 1);
+        assertTrue(list().get(0).chosen);
+        mod.store().set(before);
+        assertTrue(list().get(0).chosen);
+        assertEquals(Arrays.asList("Inter", "Cantarell", "Noto Sans"), fonts());
+        list().get(2).open.run();
+        more(2, 1);
+        assertTrue(list().get(1).chosen);
+        mod.store().set(before);
+        assertTrue(list().get(2).chosen);
+    }
+
+    @Test
     void whatIsDoneToAFontThatTheFileNoLongerHasDoesNothing() {
         start("Inter", "Cantarell");
         Runnable delete = ((Button) list().get(1).controls.get(0)).popup().get().entries().get(1).action();

@@ -46,6 +46,8 @@ final class ChosenFonts {
     private final SamplePicture sample;
     private final Map<Integer, Answer> answers = new HashMap<Integer, Answer>();
     private int chosen;
+    /** Where the chosen font stands, or stood before it was deleted: then the next one takes its place until Undo brings it back. */
+    private int place;
 
     ChosenFonts(Letterpress mod, Menu menu, FontImages images) {
         this.mod = mod;
@@ -61,7 +63,8 @@ final class ChosenFonts {
         Config config = store.get();
         Button add = Button.of(word("add"), config.isFull() ? null : () -> menu.go(FontPages.FONTS, FontPages.ADD)).icon(Icon.PLUS);
         if (config.layers.isEmpty()) return Page.of(Block.empty(word("no_fonts"), add.main()));
-        int index = Math.max(0, config.indexOf(chosen));
+        if (config.indexOf(chosen) >= 0) place = config.indexOf(chosen);
+        int index = Math.min(place, config.layers.size() - 1);
         Layer layer = config.layers.get(index);
         List<Row> rows = new ArrayList<Row>();
         for (int i = 0; i < config.layers.size(); i++) rows.add(row(config, i).chosen(i == index));
@@ -97,10 +100,8 @@ final class ChosenFonts {
     }
 
     private void delete(Layer layer, Text name) {
-        List<Layer> layers = store.get().layers;
         int index = store.get().indexOf(layer.id);
         if (index < 0) return;
-        if (layer.id == chosen && layers.size() > 1) choose(layers.get(index + 1 < layers.size() ? index + 1 : index - 1));
         store.edit(config -> config.withoutLayer(index));
         menu.sayWithUndo(word("deleted", name));
     }
