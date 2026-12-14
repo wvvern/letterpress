@@ -1,6 +1,6 @@
 {
-  "version": "95e4d9d",
-  "commit": "95e4d9d75259dda523c823e7c2a41b45807618a3",
+  "version": "49b5bbe",
+  "commit": "49b5bbe78ee3732083cb7ec579f358c19986a11f",
   "files": {
     "core/src/harness/java/dev/letterpress/settingsui/harness/Gallery.java": "2fcbfe63a1f277bd5972133336f410ac6e47c85cd5611614602b553c91ffa59d",
     "core/src/harness/java/dev/letterpress/settingsui/harness/MenuCommands.java": "b341aecc2e6354767934970095d86f96761cd6781a6ae6c479dfec3207387ec0",
@@ -96,7 +96,7 @@
     "legacy/src/main/java/dev/letterpress/settingsui/harness/LegacyMenuGame.java": "a75d702a73f048bbc52b45c00dcc72751ebe4fc50ee0d95dea33b394796fa4ad",
     "legacy/versions/1.12.2/src/main/java/dev/letterpress/settingsui/game/Version.java": "6ab43d22dfd768735e6cc07dc805fcac9ea4b9b89d31a09a053457271d403645",
     "legacy/versions/1.8.9/src/main/java/dev/letterpress/settingsui/game/Version.java": "836a8cc0458e32954cffeb48477e0cd122c4da4410a500a24a7c744616910943",
-    "modern/common/src/main/java/dev/letterpress/settingsui/game/Behind.java": "443c5e025ae48d3f4d6a354b3f9c4f12475354b2d13eebde5391a4ec850a05df",
+    "modern/common/src/main/java/dev/letterpress/settingsui/game/Behind.java": "4b3c7c0c4ad886e9dcdff1c10f5c54aa9b947821b3b7aa938c6766490e3d6e4a",
     "modern/common/src/main/java/dev/letterpress/settingsui/game/GameSurface.java": "89a12fef4a79e72ea31cd0e796beedc370be3e6bb79f04b72e9b941183eaa0d1",
     "modern/common/src/main/java/dev/letterpress/settingsui/game/MenuScreen.java": "126c8752cc93bdbc0d6512ba244b764169865f9b9434802e47171f51e2c65acd",
     "modern/common/src/main/java/dev/letterpress/settingsui/game/MinecraftGame.java": "7c4ddf341a8496a11d1af3679dda48d1f584857c1d2c537b0edc9fbdc41b3184",
