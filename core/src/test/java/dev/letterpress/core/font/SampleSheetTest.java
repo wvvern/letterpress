@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** Writes build/specimen/sample-*.png to look at. */
 class SampleSheetTest {
-    private static final int WIDTH = 352, HEIGHT = 60, GROUND = 0x1B2330, GAP = 8;
+    private static final int WIDTH = 334, HEIGHT = 50, GROUND = 0x1B2330, GAP = 8;
 
     private static void sheet(String name, Tuning tuning, int... scales) throws IOException {
         RealFonts sans = RealFonts.orNull(), other = RealFonts.firstOf("Noto Sans CJK JP", "Noto Serif", "DejaVu Serif");
@@ -28,8 +28,7 @@ class SampleSheetTest {
         List<Sample> samples = new ArrayList<Sample>();
         for (int scale : scales) {
             GlyphSet glyphs = FontStack.of(layers, true).at(scale);
-            samples.add(Sample.draw(glyphs, text -> 6f, Sample.lines(null),
-                WIDTH * scale, HEIGHT * scale, scale, tuning.size));
+            samples.add(Sample.draw(glyphs, text -> 6f, null, WIDTH * scale, HEIGHT * scale, scale));
         }
         for (Sample sample : samples) {
             widest = Math.max(widest, sample.width);

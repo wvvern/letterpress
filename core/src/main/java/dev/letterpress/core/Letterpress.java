@@ -2,7 +2,6 @@ package dev.letterpress.core;
 
 import dev.letterpress.core.config.Config;
 import dev.letterpress.core.config.Layer;
-import dev.letterpress.core.config.Tuning;
 import dev.letterpress.core.font.FontBackend;
 import dev.letterpress.core.font.Fonts;
 import dev.letterpress.core.font.GlyphSet;
@@ -130,19 +129,18 @@ public final class Letterpress {
     }
 
     /**
-     * Two lines in the font of this layer, also while the mod is off: one in English and one in the language of the font. What the font does not
-     * have comes from the other layers, and then from the game, which draws everything for a font that is not there. Null before the first one
-     * is ready; while fonts load, the last one stays. Sizes are real pixels.
+     * The chat, a tooltip and the scoreboard in the font of this layer, also while the mod is off. What the font does not have comes from the
+     * other layers, and then from the game, which draws everything for a font that is not there. Null before the first one is ready; while fonts
+     * load, the last one stays. Sizes are real pixels.
      */
     public Sample sample(int layerId, int width, int height, Sample.GameFont game) {
         int index = config.indexOf(layerId);
         Layer layer = index < 0 ? null : config.layers.get(index);
         Stack first = layer == null ? null : stack.startingWith(layer);
         if (first == null && layer != null && fonts.mayLoad(index)) return samples.last();
-        List<String> lines = Sample.lines(first == null ? null : first.sample());
-        int scale = Sample.scaleFor(lines.size(), height);
+        int scale = Sample.scaleFor(height);
         GlyphSet glyphs = first == null ? GlyphSet.NONE : first.at(scale);
-        return samples.show(glyphs, game, lines, width, height, scale, first != null ? layer.tuning.size : Tuning.DEFAULT.size);
+        return samples.show(glyphs, game, first == null ? null : first.sample(), width, height, scale);
     }
 
     GlyphSet shownGlyphs() {

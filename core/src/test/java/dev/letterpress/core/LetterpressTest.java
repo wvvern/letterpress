@@ -339,8 +339,8 @@ class LetterpressTest {
         Layer small = shown.layers.get(0), large = new Layer(small.font, Tuning.DEFAULT.withSize(16f).withColor(0xFF0000), null);
         mod.apply(shown.withEnabled(false).withLayers(Arrays.asList(small, large)));
         glyphsOfTheLoadedFonts();
-        await(() -> mostGreenInTheSampleOf(1) == 0);
         await(() -> mostGreenInTheSampleOf(0) == 255);
+        await(() -> mostGreenInTheSampleOf(1) < 128);
         assertNull(mod.shownGlyphs());
     }
 

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SampleTest {
@@ -36,66 +37,76 @@ class SampleTest {
         @Override public GlyphSet at(float deviceScale) { return this; }
     }
 
-    private static Sample draw(GlyphSet glyphs, String text, int width, int height, int scale, float size) {
-        return Sample.draw(glyphs, word -> 6f * word.length(), Arrays.asList(text.split("\n")), width * scale, height * scale, scale, size);
+    private static Sample draw(GlyphSet glyphs, String other, int width, int height, int scale) {
+        return Sample.draw(glyphs, word -> 6f * word.length(), other, width * scale, height * scale, scale);
     }
 
-    private static int count(Sample sample, int argb) {
+    private static int count(Sample sample, int argb, int from, int to) {
         int count = 0;
-        for (int pixel : sample.argb) if (pixel == argb) count++;
+        for (int i = 0; i < sample.argb.length; i++) if (sample.argb[i] == argb && i % sample.width >= from && i % sample.width < to) count++;
         return count;
     }
 
-    private static int rowsOf(Sample sample, int scale) {
-        int rows = 0;
-        boolean before = false;
-        for (int y = 0; y < sample.height; y++) {
-            boolean ink = sample.argb[y * sample.width + scale] == -1;
-            if (ink && !before) rows++;
-            before = ink;
-        }
-        return rows;
+    private static String textOfTheGame(Sample sample) {
+        StringBuilder all = new StringBuilder();
+        for (Sample.GameText text : sample.gameTexts) all.append(text.text).append('\n');
+        return all.toString();
     }
 
     @Test
     void aLetterHasTheSizeOfTheGameInRealPixelsAtEveryScale() {
+        int letters = "Red12896".length();
         for (int scale = 1; scale <= 6; scale++) {
-            Sample sample = draw(new Boxes(scale, -1), "Sphinx of", 70, 20, scale, 9f);
-            assertEquals(70 * scale, sample.width);
-            assertEquals(20 * scale, sample.height);
-            int letters = "Sphinxof".length();
-            assertEquals(letters * 4 * 7 * scale * scale, count(sample, -1), "scale " + scale);
-            assertEquals(letters * (4 + 7 - 1) * scale * scale, count(sample, 0xFF3F3F3F), "the shadow that the letters leave free, scale " + scale);
+            Sample sample = draw(new Boxes(scale, -1), null, 400, 50, scale);
+            assertEquals(400 * scale, sample.width);
+            assertEquals(50 * scale, sample.height);
+            assertEquals(letters * 4 * 7 * scale * scale, count(sample, 0xFFFF5555, 300 * scale, 400 * scale), "the red text, scale " + scale);
         }
     }
 
     @Test
     void largePixelsOfTheFontStayHard() {
-        assertEquals(8 * 4 * 7 * 16, count(draw(new Boxes(1f, -1), "Sphinx of", 70, 20, 4, 9f), -1));
+        assertEquals(8 * 4 * 7 * 16, count(draw(new Boxes(1f, -1), null, 400, 50, 4), 0xFFFF5555, 1200, 1600));
     }
 
     @Test
-    void softEdgesOverNothingKeepTheirColor() {
-        assertTrue(count(draw(new Boxes(1f, 0x80FFFFFF), "Sphinx", 60, 20, 1, 9f), 0x80FFFFFF) > 0);
+    void itCoversItsWholeGround() {
+        for (int pixel : draw(new Boxes(2f, 0x80FFFFFF), null, 333, 41, 2).argb) assertEquals(0xFF, pixel >>> 24);
     }
 
     @Test
-    void onlyTheLinesWithRoomAreThere() {
-        assertEquals(2, rowsOf(draw(new Boxes(2f, -1), "One\nTwo", 90, 23, 2, 9f), 2));
-        assertEquals(1, rowsOf(draw(new Boxes(2f, -1), "One\nTwo", 90, 22, 2, 9f), 2));
-        assertEquals(1, rowsOf(draw(new Boxes(2f, -1), "One\nTwo", 90, 30, 2, 16f), 2), "larger letters need more room");
+    void theNumbersOfTheScoreboardStandAtItsRightEdge() {
+        Sample sample = draw(new Boxes(1f, -1), null, 400, 50, 1);
+        assertEquals(2 * 4 * 7, count(sample, 0xFFFF5555, 387, 391), "the last digit of both numbers");
+        assertEquals(0, count(sample, 0xFFFF5555, 391, 400));
     }
 
     @Test
-    void theScaleGivesEachLineItsRoom() {
-        assertEquals(2, Sample.scaleFor(2, 46));
-        assertEquals(4, Sample.scaleFor(2, 97));
-        assertEquals(1, Sample.scaleFor(2, 5));
+    void whatHasNoRoomIsLeftOut() {
+        String all = textOfTheGame(draw(GlyphSet.NONE, null, 500, 50, 2));
+        for (String part : new String[] {"The quick brown fox", "Blue", "Sharpness V", "128"}) assertTrue(all.contains(part), part);
+        String narrow = textOfTheGame(draw(GlyphSet.NONE, null, 222, 40, 2));
+        assertTrue(narrow.contains("Blue") && narrow.contains("gg, rematch?"), narrow);
+        assertFalse(narrow.contains("Sharpness"), narrow);
+        assertFalse(textOfTheGame(draw(GlyphSet.NONE, null, 130, 40, 2)).contains("Blue"));
+    }
+
+    @Test
+    void aWindowOfAnySizeDrawsWithoutAnError() {
+        for (int width = 1; width < 400; width += 7) for (int height = 1; height < 70; height += 5) draw(new Boxes(1f, -1), null, width, height, 1);
+    }
+
+    @Test
+    void theScaleLeavesRoomForAllPlacesAndIsReadableInASmallWindow() {
+        assertEquals(2, Sample.scaleFor(100));
+        assertEquals(2, Sample.scaleFor(80));
+        assertEquals(5, Sample.scaleFor(250));
+        assertEquals(1, Sample.scaleFor(5));
     }
 
     @Test
     void whatTheFontsDoNotHaveIsTextForTheGame() {
-        Sample sample = draw(new Boxes(2f, -1), "Hi \u4f60\u597d", 100, 20, 2, 9f);
+        Sample sample = draw(new Boxes(2f, -1), "\u4f60\u597d", 400, 50, 2);
         assertEquals(2, sample.gameTexts.size(), "the text and its shadow");
         Sample.GameText shadow = sample.gameTexts.get(0), text = sample.gameTexts.get(1);
         assertEquals("\u4f60\u597d", text.text);
@@ -103,14 +114,8 @@ class SampleTest {
         assertEquals(0xFF3F3F3F, shadow.argb);
         assertEquals(-1, text.argb);
         assertEquals(2, text.size);
-        assertEquals(3 * (int) ADVANCE * 2, text.x);
+        assertEquals((8 + 4 + "<Alex> ".length() * (int) ADVANCE) * 2, text.x);
         assertEquals(text.x + 2, shadow.x);
         assertEquals(text.y + 2, shadow.y);
-    }
-
-    @Test
-    void theSecondLineIsInTheLanguageOfTheFont() {
-        assertEquals("<Steve> gg, rematch?", Sample.lines(null).get(1));
-        assertEquals("\u4f60\u597d", Sample.lines("\u4f60\u597d").get(1));
     }
 }

@@ -6,7 +6,7 @@ import dev.letterpress.settingsui.api.Canvas;
 import dev.letterpress.settingsui.api.Drawing;
 import dev.letterpress.settingsui.api.Image;
 
-/** The sample text in the font of one layer. */
+/** Text of the game in the font of one layer. */
 final class SamplePicture implements Drawing {
     private final Letterpress mod;
     private int layerId;

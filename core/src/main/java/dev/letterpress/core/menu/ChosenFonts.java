@@ -75,7 +75,7 @@ final class ChosenFonts {
         if (problem != null) settings.add(problem);
         settings.addAll(new FontSettings(store, mod.fonts().catalog(), layer).blocks());
         return Page.of(Block.split(Arrays.asList(Block.ordered(rows, this::move), Block.bar(add)), settings))
-            .top(Block.preview(Block.Size.WORDS, sample.of(layer.id)));
+            .top(Block.preview(Block.Size.NORMAL, sample.of(layer.id)));
     }
 
     private Row row(Config config, int index) {

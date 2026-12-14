@@ -18,7 +18,7 @@ class SampleViewTest {
         return view.show(glyphs, text -> {
             assertSame(asking, Thread.currentThread(), "the game knows its font on one thread only");
             return 6f;
-        }, Sample.lines(null), 200 * scale, 50 * scale, scale, 9f);
+        }, null, 200 * scale, 50 * scale, scale);
     }
 
     @Test

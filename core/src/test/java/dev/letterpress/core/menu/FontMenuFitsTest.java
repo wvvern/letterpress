@@ -31,7 +31,7 @@ class FontMenuFitsTest {
     private TestMenu menu;
 
     @ParameterizedTest
-    @CsvSource({"640,480", "854,480", "1280,720", "1920,1080", "2560,1440"})
+    @CsvSource({"640,480", "854,480", "1280,720", "1920,1080", "2560,1440", "3840,2160"})
     void allFits(int width, int height) throws IOException, InterruptedException {
         Config config = Config.defaults().withLayers(Arrays.asList(
             new Layer("Inter", Tuning.DEFAULT.withWeight(20), null), new Layer("Noto Sans CJK JP", Tuning.DEFAULT, Collections.singletonList(
