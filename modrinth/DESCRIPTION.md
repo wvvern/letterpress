@@ -1,44 +1,37 @@
 # Letterpress
 
-Letterpress is a client-side mod that draws the game's text with the fonts of your computer: menus, chat, signs, name tags, tooltips and the HUD, at the size, weight and sharpness that you set.
+A client-side Minecraft mod that draws the text of the game with the fonts of your computer: menus, chat, signs, name tags and the HUD. Text of the normal size is sharp at any GUI scale.
 
-Resource packs and servers keep working. The game's own fonts draw every character that your fonts do not have, and the icons that packs draw stay as they are.
+![The page Fonts with a sample text in Noto Sans Mono](https://raw.githubusercontent.com/wvvern/letterpress/master/modrinth/menu.png)
 
-## Features
+## Use
 
-- **Font stack:** Up to 8 fonts in a list. Each character is drawn by the first font from the top that has it.
-- **Any installed font:** The fonts of your system, and the `.ttf`, `.otf`, `.ttc` and `.otc` files that you put in `config/letterpress/fonts/`.
-- **Settings for each font:** Style, size, weight, color, slant, width, spacing, shadow and more, with a live sample.
-- **Sharp text:** Glyphs are drawn from outlines at the pixel size of your screen and snapped to the pixel grid, so text of the normal size is crisp at any GUI scale. Pixelated brings back the chunky look of the game's font.
-- **Bold, italic, colors and obfuscated text:** Format codes work as in the game.
-- **Undo and Reset:** Undo takes back each step, and each setting has its own reset.
-- **Config reload:** Changes in the settings apply at once. An edit of `config/letterpress/config.json` loads within a second.
+Press `F9` in a game and choose Letterpress, or open it from Mod Menu or the mods list. Then click **Add font**. You can stack up to 8 fonts: the first one that has a character draws it, and the game's own font draws the rest. Each font has its own size, weight, color, spacing and more.
 
-## Usage
+For a font that is not installed, put its `.ttf`, `.otf`, `.ttc` or `.otc` file in `config/letterpress/fonts`. Letterpress loads fonts only from your computer, never from a server or a resource pack, and checks the files in this folder first.
 
-Press `F9` to open the settings of your mods, and click Letterpress, or open it from Mod Menu or the mods list of Forge and NeoForge. Choose a font from the list, and move the sliders. The key is "Mod settings" in the controls of the game.
+Settings are in `config/letterpress/config.json`; an edit of the file loads within a second.
 
-Letterpress ships no fonts. You are responsible for the license of the font files that you add.
+## Limits
 
-## Supported Versions
+- Text that the game enlarges, such as titles, shows its pixels.
+- No color emoji, ligatures or kerning.
+- A variable font shows only its default weight. The Weight slider can make it bolder.
+- From 1.16.5 to 1.21.8, bold and italic are made from the regular face.
 
-| Loader   | Minecraft |
-|----------|-----------|
-| Fabric   | 1.16.5, 1.17.1, 1.18.2, 1.19-1.20.1, 1.20.3-1.21.11, 26.1-26.3 |
-| Quilt    | 1.16.5, 1.17.1, 1.18.2, 1.19-1.20.1, 1.20.3-1.21.11 |
-| NeoForge | 1.20.4, 1.20.6, 1.21.1, 1.21.3-1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 |
-| Forge    | 1.8.9, 1.12.2, 1.16.5, 1.17.1, 1.18.2, 1.19.2, 1.19.4, 1.20.1, 1.20.4 |
+## Versions
 
-Fabric API is not required. On Quilt, use the Fabric jar.
+| Loader | Minecraft |
+|--------|-----------|
+| Fabric | 1.16.5, 1.17.1, 1.18.2, 1.19 to 1.20.1, 1.20.3 to 1.21.11, 26.1 to 26.3 |
+| Quilt | Fabric jar, up to 1.21.11 |
+| NeoForge | 1.20.4, 1.20.6, 1.21.1, 1.21.3 to 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 |
+| Forge | 1.8.9, 1.12.2, 1.16.5, 1.17.1, 1.18.2, 1.19.2, 1.19.4, 1.20.1, 1.20.4 |
 
-## Known Limitations
+Fabric API is not needed.
 
-- Text that the game itself enlarges, such as titles and name tags close by, shows the pixels of the glyphs.
-- Kerning, ligatures, complex shaping, the axes of variable fonts and color emoji are not supported.
-- From 1.16.5 to 1.21.8, the game makes bold and italic text from the regular face of the font.
+## Source
 
-## Source & License
-
-Source code, the full documentation and the issue tracker are on [GitHub](https://github.com/wvvern/letterpress). Licensed under Apache 2.0.
+The code and the issue tracker are on [GitHub](https://github.com/wvvern/letterpress), under Apache 2.0.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
