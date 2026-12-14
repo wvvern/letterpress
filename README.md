@@ -152,6 +152,6 @@ See [docs/](docs/) for architecture notes, build instructions and the test harne
 
 Apache License 2.0. See [LICENSE](LICENSE).
 
-The letters of the settings menu are drawn from [Geist](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), and its icons are from [Lucide](https://lucide.dev) (ISC License). Both license texts are in the jar, beside the letters and icons in `settingsui/internal/draw/`.
+The letters of the settings menu are drawn from [Geist](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), and its icons are from [Lucide](https://lucide.dev) (ISC and MIT licenses). Their license texts are in the jar, beside the letters and icons in `settingsui/internal/draw/`.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
