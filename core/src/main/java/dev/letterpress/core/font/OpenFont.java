@@ -129,11 +129,7 @@ final class OpenFont {
 
     /** Whether it draws the capitals or the small letters from A to Z. */
     boolean hasLetters() {
-        return hasAll('A', 'Z') || hasAll('a', 'z');
-    }
-
-    private boolean hasAll(int first, int last) {
-        return codePoints.nextClearBit(first) > last;
+        return LatinText.hasLetters(codePoints::get);
     }
 
     private boolean draws(int codePoint) {

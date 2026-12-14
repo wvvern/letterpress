@@ -116,6 +116,17 @@ class FontsTest {
     }
 
     @Test
+    void aFontWithOnlyTheLettersOfItsLogoDoesNotDrawItsName() throws InterruptedException {
+        backend.font("logo", new FakeFace('g', 'o'));
+        start().request(config());
+        awaitStatus(fonts);
+        fonts.name("logo", 20, 200);
+        assertNotNull(awaitName("Beta"));
+        assertNull(fonts.name("logo", 20, 200));
+        assertTrue(backend.opened.contains("logo"));
+    }
+
+    @Test
     void aFontThatStoppedTheGameDoesNotDrawItsName() throws InterruptedException {
         start().request(config().withBlocked(Collections.singletonList("Alpha")));
         awaitStatus(fonts);

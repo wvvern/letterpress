@@ -70,13 +70,17 @@ final class FontLoader {
         return new Loaded(FontStack.of(loaded, config.keepPackGlyphs), status);
     }
 
-    /** Null for a font that cannot write the text, that fails or that stopped the game before. */
+    /**
+     * Null for a font that cannot write the text, that fails or that stopped the game before. A font without the letters also has no
+     * picture of its name, because the few that it has can be a logo.
+     */
     LinePicture draw(LinePictures.Wanted wanted, Config config) {
         FontEntry entry = wanted.entry;
         if (config != null && blockedName(config, entry.face, entry) != null) return null;
         guard.begin(guardName(entry));
         try {
             Face face = backend.open(entry);
+            if (wanted.language == null && !LatinText.hasLetters(cp -> hasShape(face, cp))) return null;
             String text = wanted.language == null ? entry.family : wanted.language.sample(cp -> hasShape(face, cp));
             return LinePicture.draw(face, text, wanted.em, wanted.room);
         } catch (Throwable e) {

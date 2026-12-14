@@ -84,6 +84,13 @@ class StackGlyphsTest {
     }
 
     @Test
+    void theSampleHasNoCharactersThatStayWithTheGame() {
+        List<LoadedLayer> icons = Collections.singletonList(loaded(new Layer("Icons"), new FakeFace(0xE900, 0xE923)));
+        assertNull(FontStack.of(icons, true).sample());
+        assertEquals(0xE900, FontStack.of(icons, false).sample().codePointAt(0));
+    }
+
+    @Test
     void controlCharactersAndWhatIsNoCodePointHaveNoGlyph() {
         GlyphSet set = stack(false, new Layer("Narrow"), new Layer("Wide")).at(2f);
         for (int cp : new int[] {0, '\n', '\t', 0x1F, 0x7F, 0x85, 0x9F, -1, 0x110000, Integer.MAX_VALUE, Integer.MIN_VALUE}) {

@@ -32,7 +32,7 @@ final class StackGlyphs implements GlyphSet {
         return codePoint >= ' ' && codePoint <= Character.MAX_CODE_POINT && !Character.isISOControl(codePoint);
     }
 
-    private static boolean isPrivateUse(int codePoint) {
+    static boolean isPrivateUse(int codePoint) {
         return codePoint >= 0xE000 && codePoint <= 0xF8FF || codePoint >= 0xF0000;
     }
 

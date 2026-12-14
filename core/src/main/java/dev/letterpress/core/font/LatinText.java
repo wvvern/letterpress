@@ -1,6 +1,7 @@
 package dev.letterpress.core.font;
 
 import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 
 /** Whether a font that has the letters A to Z is made for text with them, or for another script or for symbols. */
 public final class LatinText {
@@ -17,6 +18,11 @@ public final class LatinText {
         int others = 0;
         for (int cp = FIRST_OTHER; cp <= LAST; cp++) if (has.test(cp) && isOfAnotherKind(cp) && ++others > MOST_OTHERS) return false;
         return true;
+    }
+
+    /** The capitals or the small letters from A to Z. */
+    static boolean hasLetters(IntPredicate has) {
+        return IntStream.rangeClosed('A', 'Z').allMatch(has) || IntStream.rangeClosed('a', 'z').allMatch(has);
     }
 
     static boolean isOfAnotherKind(int codePoint) {
