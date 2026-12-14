@@ -82,7 +82,7 @@ The keys do nothing while a screen is open.
 
 ## Fonts folder
 
-Put font files in `config/letterpress/fonts/` (`.ttf`, `.otf`, `.ttc` and `.otc`, at most 512 files). The mod looks for new and changed files once a second. Letterpress ships no fonts: you are responsible for the license of the files that you add, as for any font that you install. A file that is not a sound TrueType or OpenType font (WOFF, Type 1, bitmap fonts, damaged files) is rejected with a reason, which the log names in full, and the page of a font that names the file in short.
+Put font files in `config/letterpress/fonts/` (`.ttf`, `.otf`, `.ttc` and `.otc`, at most 512 files). The mod looks for new and changed files once a second. Letterpress ships no fonts for the text of the game: you are responsible for the license of the files that you add, as for any font that you install. A file that is not a sound TrueType or OpenType font (WOFF, Type 1, bitmap fonts, damaged files) is rejected with a reason, which the log names in full, and the page of a font that names the file in short.
 
 ## Configuration
 
@@ -131,7 +131,7 @@ A font file is input for the font parser of the JVM, so the mod keeps the source
 ## Known limitations
 
 - Glyphs are drawn for the GUI scale. Text that the game itself enlarges shows their pixels: titles (4 times), subtitles (2 times), and signs and name tags that are close. Text that it shrinks, such as a name tag far away, can lose thin strokes.
-- A line of text has 9 pixels, and letters like g and p reach lower in most fonts than in the game's font. Where each line has a background of its own (the debug screen of older versions, and the chat with a large Size), the background of the next line darkens the ends of these letters. Size 8 or Move down -1 avoids it.
+- A line of text has 9 pixels, and letters like g and p reach lower in most fonts than in the game's font. Where each line has a background of its own (the debug screen of older versions, and the chat with a large Size), the background of the next line darkens the ends of these letters. Size 8 or Baseline 1 avoids it.
 - Variable-font axes and OpenType features are not used: a variable font draws its default instance, and characters are drawn one at a time without kerning, ligatures or shaping.
 - Color emoji are not supported. Glyphs are drawn from outlines in the color of the text, a font file that has only bitmaps is rejected, and what a font has only as a picture comes from the next font, then from the game.
 - Spacing and advances are whole font pixels. At a high Pixelated with a large GUI scale, spacing moves in steps of that many device pixels.
@@ -140,7 +140,7 @@ A font file is input for the font parser of the JVM, so the mod keeps the source
 - On Java 8 (Minecraft 1.8.9, 1.12.2 and 1.16.5) the JVM runs the hinting programs of a font when it reads the width of a glyph, and the mod cannot turn that off. On newer Java versions they do not run.
 - On 1.8.9 and 1.12.2 the mod changes only the game's main text renderer, and it follows the blend state of the game through the game's own calls, so a mod that changes blending with raw OpenGL calls can show hard glyph edges. Text with an alpha from 4 to 25 (the end of a chat fade) is drawn very faintly instead of vanishing. A screen that measures its text once when it opens (the Forge mods list) keeps its old layout if fonts finish loading while it is open.
 - On the modern versions, the open screen is laid out again when the fonts change (not the settings), and a screen that loses state when the window is resized loses it then.
-- Some symbols (the star and the heart of the sample, for example) come from the game's font when none of your fonts has them, and look small and pixelated next to the vector text.
+- Some symbols, such as a star or a heart, come from the game's font when none of your fonts has them, and look small and pixelated next to the vector text.
 - The settings menu has Latin letters of its own, so that you can read it whatever your fonts look like. Names with other letters are in the game's font.
 - Development and the automated tests run on Linux.
 
@@ -150,6 +150,8 @@ See [docs/](docs/) for architecture notes, build instructions and the test harne
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE). Letterpress ships no fonts.
+Apache License 2.0. See [LICENSE](LICENSE).
+
+The letters of the settings menu are drawn from [Geist](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), and its icons are from [Lucide](https://lucide.dev) (ISC License). Both license texts are in the jar, beside the letters and icons in `settingsui/internal/draw/`.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
