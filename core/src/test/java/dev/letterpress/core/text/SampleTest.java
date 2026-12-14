@@ -5,6 +5,7 @@ import dev.letterpress.core.font.GlyphSet;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -84,12 +85,30 @@ class SampleTest {
     @Test
     void whatHasNoRoomIsLeftOut() {
         String all = textOfTheGame(draw(GlyphSet.NONE, null, 500, 50, 2));
-        for (String part : new String[] {"The quick brown fox", "Blue", "Sharpness V", "128"}) assertTrue(all.contains(part), part);
+        for (String part : new String[] {"The quick fox", "Blue", "Sharpness V", "128"}) assertTrue(all.contains(part), part);
         String narrow = textOfTheGame(draw(GlyphSet.NONE, null, 222, 40, 2));
-        assertTrue(narrow.contains("Blue") && narrow.contains("gg, rematch?"), narrow);
-        assertFalse(narrow.contains("Sharpness"), narrow);
-        assertFalse(textOfTheGame(draw(GlyphSet.NONE, null, 130, 40, 2)).contains("Blue"));
+        assertTrue(narrow.contains("Sharpness V") && narrow.contains("rematch?"), narrow);
+        assertFalse(narrow.contains("Blue"), narrow);
+        assertFalse(textOfTheGame(draw(GlyphSet.NONE, null, 130, 40, 2)).contains("Sharpness"));
     }
+
+    @Test
+    void noPartRunsIntoAnotherOne() {
+        for (float advance = 4; advance < 40; advance += 3) {
+            float wide = advance;
+            List<Sample.GameText> texts = Sample.draw(GlyphSet.NONE, text -> wide * text.length(), null, 300, 50, 1).gameTexts;
+            for (Sample.GameText left : texts) {
+                float end = left.x + wide * left.text.length();
+                assertTrue(end <= 300 - 8 + 1, left.text);
+                for (Sample.GameText right : texts) {
+                    boolean isBeside = right.x > left.x + 1 && Math.abs(right.y - left.y) < 9 && isShadow(left) == isShadow(right);
+                    assertTrue(!isBeside || end <= right.x, left.text + " runs into " + right.text + ", advance " + wide);
+                }
+            }
+        }
+    }
+
+    private static boolean isShadow(Sample.GameText text) { return (text.argb & 0xC0C0C0) == 0; }
 
     @Test
     void aWindowOfAnySizeDrawsWithoutAnError() {
@@ -98,10 +117,11 @@ class SampleTest {
 
     @Test
     void theScaleLeavesRoomForAllPlacesAndIsReadableInASmallWindow() {
-        assertEquals(2, Sample.scaleFor(100));
-        assertEquals(2, Sample.scaleFor(80));
-        assertEquals(5, Sample.scaleFor(250));
-        assertEquals(1, Sample.scaleFor(5));
+        assertEquals(2, Sample.scaleFor(668, 100));
+        assertEquals(2, Sample.scaleFor(444, 80));
+        assertEquals(5, Sample.scaleFor(1684, 250));
+        assertEquals(1, Sample.scaleFor(5, 5));
+        assertEquals(2, Sample.scaleFor(842, 160), "three times the size is too wide");
     }
 
     @Test

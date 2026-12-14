@@ -62,4 +62,9 @@ class SampleSheetTest {
     void pixelatedLargeAndTinted() throws IOException {
         sheet("pixelated", Tuning.DEFAULT.withPixelate(3).withSize(12f).withColor(0xFFD080), 3, 4);
     }
+
+    @Test
+    void asWideAsCanBe() throws IOException {
+        sheet("wide", Tuning.DEFAULT.withSize(16f).withWidth(150).withSpacing(30), 2);
+    }
 }

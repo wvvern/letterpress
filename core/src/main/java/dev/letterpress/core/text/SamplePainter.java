@@ -41,6 +41,8 @@ final class SamplePainter implements LegacyText.Host {
 
     int widthOf(String text) { return LegacyText.stringWidth(glyphs, this, text); }
 
+    String cut(String text, int room) { return LegacyText.trim(glyphs, this, text, room, false); }
+
     int lineBreak(String text, int room) { return LegacyText.lineBreak(glyphs, this, text, room); }
 
     void fill(int x, int y, int w, int h, int color) { fill(x, y, w, h, color, color); }
