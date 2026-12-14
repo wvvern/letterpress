@@ -103,7 +103,7 @@ Suites in `tools/harness/suites/`:
 | `shots` | One screenshot per feature on each version: the title screen with the game's font and with a system font, the settings menu, a test room with name tags and chat in each style, colors and scripts that are not Latin, and obfuscated text. |
 | `legacy-extra` | What `shots` does not show on 1.8.9 and 1.12.2: the mod list of Forge and its Config button, the menu that it opens, the debug screen, the scoreboard, a sign, item counts, the chat while it fades. |
 | `modern-extra` | The same for 1.16.5 and later: a sign, names behind a wall, the sidebar, the boss bar, the title, item counts, tooltips, the debug screen, the player list, wrapped chat, the input line. |
-| `menu` | Each page of the settings menu at five sizes of the window: every label fits, and nothing lies over something else. |
+| `menu` | Each page of the settings menu at four sizes of the window: every label fits, and nothing lies over something else. |
 | `mod-list` | The mod list of Forge and NeoForge with the icon of the mod, and its Config button. |
 | `scene-modern`, `scene-legacy` | The test room. A suite gets one with a line `scene`; they are not run alone. |
 
@@ -122,7 +122,7 @@ Commands (see `Harness.addVerbs` and the classes next to it):
 | `run <command>` | Runs a game command on the singleplayer server (a rejected command fails the run). |
 | `hud on\|off` | Shows or hides the HUD. |
 | `menu open [<page>]`, `menu home`, `menu click <part>`, `menu part <part> = <words>` | Open the settings menu, click a part of it by its id (`close`, `menu/0`, `letterpress.size/0`), check the words of a part. |
-| `menu fits`, `menu walk`, `menu screen <class or none>` | Check that the open page fits, walk over all pages at five sizes with a picture of each, check which screen is open. |
+| `menu fits`, `menu walk`, `menu screen <class or none>` | Check that the open page fits, walk over all pages at four sizes with a picture of each, check which screen is open. |
 | `menu press <X key>`, `menu controls [<text>]`, `menu bind <key>` | Press a real key through the X server, check the entry in the controls of the game, change its key. |
 | `type <text>`, `key <name>`, `keydown <name>`, `keyup <name>`, `mousedown <x> <y>`, `mouseup <x> <y>` | Keyboard and mouse input, in GUI pixels. |
 | `mod on\|off` | Turns the mod on or off. |
