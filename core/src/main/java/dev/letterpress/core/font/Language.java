@@ -50,7 +50,8 @@ public enum Language {
     }
 
     private boolean isWrittenWith(IntPredicate has) {
-        return (this == ENGLISH ? LATIN : text).codePoints().filter(cp -> !Character.isSpaceChar(cp)).allMatch(has);
+        // Without the joined forms the game gets the letters of Arabic from another font.
+        return (this == ENGLISH ? LATIN : text + textOnTheScreen).codePoints().filter(cp -> !Character.isSpaceChar(cp)).allMatch(has);
     }
 
     /** What shows how a font with these characters writes the language. */

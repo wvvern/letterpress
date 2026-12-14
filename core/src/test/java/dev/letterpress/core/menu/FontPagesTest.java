@@ -224,17 +224,17 @@ class FontPagesTest {
     // ---- settings
 
     @Test
-    void theStylesOfAFamilyStandWithThePlainOneFirst() {
-        start(TestFonts.boxes().family("Four", "", "Bold Italic", "Italic", "Bold"),
-            Config.defaults().withLayers(Collections.singletonList(new Layer("Four"))));
+    void theStylesOfAFamilyStandByTheirWeightAndTheItalicOnesLast() {
+        start(TestFonts.boxes().family("Five", "", "Bold Italic", "Italic", "Bold", "Thin"),
+            Config.defaults().withLayers(Collections.singletonList(new Layer("Five"))));
         List<String> faces = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             setting("face").choose(i);
             faces.addAll(fonts());
         }
-        assertEquals(Arrays.asList("Four", "Four Bold", "Four Italic", "Four Bold Italic"), faces);
+        assertEquals(Arrays.asList("Five Thin", "Five", "Five Bold", "Five Italic", "Five Bold Italic"), faces);
         setting("face").value().reset();
-        assertEquals(Collections.singletonList("Four"), fonts());
+        assertEquals(Collections.singletonList("Five"), fonts());
     }
 
     @Test

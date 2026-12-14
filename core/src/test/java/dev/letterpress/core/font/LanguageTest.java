@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.function.IntPredicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -16,6 +17,13 @@ class LanguageTest {
         assertEquals(Collections.singleton(Language.OTHER), Language.of(cp -> cp >= 0xE000 && cp < 0xF000), "only symbols");
         assertEquals(EnumSet.of(Language.ENGLISH, Language.OTHER), Language.of(cp -> cp < 0x80 || cp >= 0x2600 && cp < 0x2700), "symbols");
         assertEquals(Collections.singleton(Language.OTHER), Language.of(cp -> cp >= 'A' && cp <= 'Z'), "no small letters");
+    }
+
+    @Test
+    void aFontWithoutTheJoinedLettersDoesNotWriteArabic() {
+        IntPredicate letters = cp -> cp < 0x80 || cp >= 0x600 && cp < 0x700, joined = cp -> cp >= 0xFE70 && cp < 0xFF00;
+        assertEquals(EnumSet.of(Language.ENGLISH, Language.OTHER), Language.of(letters));
+        assertEquals(EnumSet.of(Language.ENGLISH, Language.ARABIC), Language.of(letters.or(joined)));
     }
 
     @Test

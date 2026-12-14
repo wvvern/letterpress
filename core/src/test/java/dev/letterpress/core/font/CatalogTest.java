@@ -89,7 +89,7 @@ class CatalogTest {
     }
 
     @Test
-    void anotherFamilyKeepsTheStyleIfItHasIt() {
+    void thePlainStyleIsTheRegularOneOrElseTheOnlyOne() {
         Catalog catalog = new Catalog(Arrays.asList(systemRegular, systemBold, new FontEntry("Sans Bold", "Sans", null, true, false),
                 new FontEntry("Sans", "Sans", null, false, false), new FontEntry("Mono Light", "Mono", null, false, false)));
         assertEquals("Sans", catalog.plainStyle("Sans").layerFont);

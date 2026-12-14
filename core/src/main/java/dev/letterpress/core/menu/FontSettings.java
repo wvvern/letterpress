@@ -4,7 +4,6 @@ import dev.letterpress.core.config.Config;
 import dev.letterpress.core.config.Layer;
 import dev.letterpress.core.config.Tuning;
 import dev.letterpress.core.font.Catalog;
-import dev.letterpress.core.font.FontEntry;
 import dev.letterpress.settingsui.api.Block;
 import dev.letterpress.settingsui.api.Control;
 import dev.letterpress.settingsui.api.Row;
@@ -14,7 +13,6 @@ import dev.letterpress.settingsui.api.Value;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.DoubleFunction;
@@ -44,7 +42,11 @@ final class FontSettings {
 
     List<Block> blocks() {
         List<Row> shape = new ArrayList<Row>();
-        if (catalog.styleOf(layer.font) != null) shape.add(Row.of(word("face"), Control.picker(style(), styles(), each -> Text.data(each.name))));
+        Catalog.Style chosen = catalog.styleOf(layer.font);
+        if (chosen != null) {
+            List<Catalog.Style> styles = catalog.styles(chosen.entry.family);
+            shape.add(Row.of(word("face"), Control.picker(style(chosen.entry.family), styles, each -> Text.data(each.name))));
+        }
         shape.addAll(Arrays.asList(
             Row.of(word("size"), Control.slider(tuning.part(t -> (double) t.size, (t, size) -> t.withSize(size.floatValue())),
                 Tuning.MIN_SIZE, Tuning.MAX_SIZE, SIZE_STEP, Text::number)),
@@ -69,20 +71,8 @@ final class FontSettings {
         return Row.of(word(name), Control.slider(tuning.part(get, with), min, max, shown));
     }
 
-    /** The plain style first. */
-    private List<Catalog.Style> styles() {
-        String family = catalog.find(layer.font).family;
-        List<Catalog.Style> styles = new ArrayList<Catalog.Style>(catalog.styles(family));
-        styles.sort(Comparator.comparingInt(style -> (style.entry.italic ? 2 : 0) + (style.entry.bold ? 1 : 0)));
-        Catalog.Style plain = catalog.plainStyle(family);
-        styles.remove(plain);
-        styles.add(0, plain);
-        return styles;
-    }
-
-    private Value<Catalog.Style> style() {
-        FontEntry entry = catalog.find(layer.font);
+    private Value<Catalog.Style> style(String family) {
         return now.part(each -> catalog.styleOf(each.font), (each, style) -> each.withFont(style.layerFont))
-            .withBase(() -> catalog.plainStyle(entry.family));
+            .withBase(() -> catalog.plainStyle(family));
     }
 }
