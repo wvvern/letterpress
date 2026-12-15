@@ -49,9 +49,22 @@ public enum Language {
         return Collections.unmodifiableSet(languages);
     }
 
+    /** Whether a font of these languages, from of(has), is made for Latin text. Of a font for English alone of() has found it out. */
+    public static boolean madeForLatin(Set<Language> languages, IntPredicate has) {
+        if (!languages.contains(ENGLISH)) return false;
+        if (languages.size() == 1) return true;
+        boolean onlyPlainLatin = languages.size() == 2 && languages.contains(OTHER);
+        return !onlyPlainLatin && LatinText.isMadeForIt(has);
+    }
+
     private boolean isWrittenWith(IntPredicate has) {
         // Without the joined forms the game gets the letters of Arabic from another font.
-        return (this == ENGLISH ? LATIN : text + textOnTheScreen).codePoints().filter(cp -> !Character.isSpaceChar(cp)).allMatch(has);
+        return writes(has, this == ENGLISH ? LATIN : text + textOnTheScreen);
+    }
+
+    /** Whether a font with these characters has all of the text but its spaces. */
+    static boolean writes(IntPredicate has, String text) {
+        return text.codePoints().filter(cp -> !Character.isSpaceChar(cp)).allMatch(has);
     }
 
     /** What shows how a font with these characters writes the language. */

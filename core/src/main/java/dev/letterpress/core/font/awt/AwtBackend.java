@@ -9,7 +9,6 @@ import dev.letterpress.core.font.FontFileCheck;
 import dev.letterpress.core.font.FontNames;
 import dev.letterpress.core.font.GlyphSet;
 import dev.letterpress.core.font.Language;
-import dev.letterpress.core.font.LatinText;
 import dev.letterpress.core.font.StyleWords;
 import dev.letterpress.core.font.SystemFontFiles;
 
@@ -34,7 +33,6 @@ import java.util.Set;
 import java.util.TreeMap;
 
 public final class AwtBackend implements FontBackend {
-    private static final List<String> EXTENSIONS = Arrays.asList(".ttf", ".otf", ".ttc", ".otc");
     private static final List<String> JVM_COMPOSITES = Arrays.asList("dialog", "dialoginput", "sansserif", "serif", "monospaced");
     private static final int MAX_FILES = 512;
     private static final Method CREATE_FONTS_SINCE_JAVA_9 = createFontsMethod();
@@ -54,7 +52,7 @@ public final class AwtBackend implements FontBackend {
             this.fileName = fileName;
             this.names = names;
             this.languages = Language.of(font::canDisplay);
-            this.madeForLatin = languages.contains(Language.ENGLISH) && LatinText.isMadeForIt(font::canDisplay);
+            this.madeForLatin = Language.madeForLatin(languages, font::canDisplay);
             this.own = own;
         }
 
@@ -237,9 +235,7 @@ public final class AwtBackend implements FontBackend {
     }
 
     private static boolean isFontFile(File file) {
-        String name = file.getName();
-        int dot = name.lastIndexOf('.');
-        return dot >= 0 && EXTENSIONS.contains(name.substring(dot).toLowerCase(Locale.ROOT)) && Files.isRegularFile(file.toPath());
+        return SystemFontFiles.isFontName(file.getName()) && Files.isRegularFile(file.toPath());
     }
 
     private static Font[] create(File file) throws IOException, FontFormatException, ReflectiveOperationException {

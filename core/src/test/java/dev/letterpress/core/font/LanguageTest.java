@@ -20,6 +20,16 @@ class LanguageTest {
     }
 
     @Test
+    void aFontIsMadeForLatinAsTheLongTestSays() {
+        IntPredicate[] fonts = {cp -> cp < 0x80, cp -> cp < 0x530, cp -> true, cp -> cp < 0x80 || cp >= 0x2600 && cp < 0x2700,
+            cp -> cp < 0x80 || cp >= 0x600 && cp < 0x700, cp -> cp >= 'A' && cp <= 'Z'};
+        for (IntPredicate has : fonts) {
+            boolean expected = Language.of(has).contains(Language.ENGLISH) && LatinText.isMadeForIt(has);
+            assertEquals(expected, Language.madeForLatin(Language.of(has), has));
+        }
+    }
+
+    @Test
     void aFontWithoutTheJoinedLettersDoesNotWriteArabic() {
         IntPredicate letters = cp -> cp < 0x80 || cp >= 0x600 && cp < 0x700, joined = cp -> cp >= 0xFE70 && cp < 0xFF00;
         assertEquals(EnumSet.of(Language.ENGLISH, Language.OTHER), Language.of(letters));

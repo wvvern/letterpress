@@ -53,7 +53,7 @@ public final class SystemFontFiles {
             Files.walkFileTree(folder.toPath(), EnumSet.of(FileVisitOption.FOLLOW_LINKS), MAX_DEPTH, new SimpleFileVisitor<Path>() {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
-                    if (!attributes.isRegularFile() || !isFont(file)) return FileVisitResult.CONTINUE;
+                    if (!attributes.isRegularFile() || !isFontName(file.getFileName().toString())) return FileVisitResult.CONTINUE;
                     if (++files > MAX_FILES) return FileVisitResult.TERMINATE;
                     for (FontNames names : FontNames.read(file.toFile())) {
                         Found found = new Found(names, own);
@@ -71,8 +71,9 @@ public final class SystemFontFiles {
         }
     }
 
-    private static boolean isFont(Path file) {
-        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+    /** Whether the name is the one of a file of fonts that Java reads. */
+    public static boolean isFontName(String fileName) {
+        String name = fileName.toLowerCase(Locale.ROOT);
         return name.endsWith(".ttf") || name.endsWith(".otf") || name.endsWith(".ttc") || name.endsWith(".otc");
     }
 
