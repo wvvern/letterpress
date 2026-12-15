@@ -75,8 +75,7 @@ final class OpenFont {
         int tried = 0;
         for (int cp = codePoints.nextSetBit(0); cp >= 0 && count < samples.length && tried++ < MOST_OTHER_SAMPLES_TRIED;
              cp = codePoints.nextSetBit(cp + 1)) {
-            Measures measured = measure(cp, GlyphSet.REGULAR);
-            if (measured != null && measured.hasOutline()) samples[count++] = cp;
+            if (draws(cp)) samples[count++] = cp;
         }
         return Arrays.copyOf(samples, count);
     }
@@ -95,10 +94,8 @@ final class OpenFont {
         boolean writes = false;
         BitSet spaces = new BitSet();
         for (int cp = codePoints.nextSetBit(0); cp >= 0; cp = codePoints.nextSetBit(cp + 1)) {
-            Measures measured = measure(cp, GlyphSet.REGULAR);
-            boolean drawn = measured != null && measured.hasOutline();
             if (Character.isSpaceChar(cp)) spaces.set(cp);
-            else if (drawn) writes |= Character.isLetterOrDigit(cp);
+            else if (draws(cp)) writes |= Character.isLetterOrDigit(cp);
             else if (needsAShape(cp)) codePoints.clear(cp);
         }
         if (!writes) codePoints.andNot(spaces);

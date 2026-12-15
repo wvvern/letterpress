@@ -32,7 +32,6 @@ class FontNamesTest {
         FontNames names = FontNames.read(file("light.ttf", light().bytes())).get(0);
         assertEquals("Sans", names.family);
         assertEquals("Light Italic", names.style);
-        assertEquals("Sans Lt", names.oldFamily);
         assertEquals(300, names.weight);
         assertEquals(3, names.width);
         assertTrue(names.italic);
@@ -50,7 +49,6 @@ class FontNamesTest {
         List<FontNames> names = FontNames.read(file("two.ttc", Sfnt.collection(light().sfnt(), new TestFont("Serif", "Bold").sfnt())));
         assertEquals(2, names.size());
         assertEquals("Sans", names.get(0).family);
-        assertEquals("Serif", names.get(1).oldFamily);
         assertEquals(700, names.get(1).weight);
     }
 

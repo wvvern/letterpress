@@ -19,12 +19,12 @@ public final class FontNames {
     private static final int COLLECTION = 0x74746366, NAME = 0x6E616D65, OS2 = 0x4F532F32;
     private static final int MAX_FONTS = 64, MAX_TABLES = 512, MAX_NAMES = 4096, MAX_TABLE = 4 << 20;
     private static final int HEADER = 12, RECORD = 16, NAME_HEADER = 6, NAME_RECORD = 12;
-    private static final int OLD_FAMILY = 1, FULL_NAME = 4, POSTSCRIPT_NAME = 6, FAMILY = 16, STYLE = 17;
+    private static final int FULL_NAME = 4, POSTSCRIPT_NAME = 6, FAMILY = 16, STYLE = 17;
     private static final int UNICODE = 0, MACINTOSH = 1, WINDOWS = 3, ENGLISH = 9, ENGLISH_US = 0x409, LANGUAGE = 0x3FF;
     private static final int ITALIC = 1, OBLIQUE = 1 << 9, SELECTION_AT = 62;
 
     /** family, style: the typographic names, null when the file has only the old ones. weight: 0 when the file does not tell it. */
-    public final String family, style, oldFamily;
+    public final String family, style;
     public final int weight, width;
     public final boolean italic;
     /** The full names and the PostScript names, by which Java gives the font. Lower case. */
@@ -33,7 +33,6 @@ public final class FontNames {
     private FontNames(Map<Integer, String> best, List<String> faces, int weight, int width, boolean italic) {
         this.family = best.get(FAMILY);
         this.style = best.get(STYLE);
-        this.oldFamily = best.get(OLD_FAMILY);
         this.faces = Collections.unmodifiableList(faces);
         this.weight = weight;
         this.width = width;
