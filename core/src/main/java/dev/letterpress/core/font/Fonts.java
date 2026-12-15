@@ -124,11 +124,10 @@ public final class Fonts {
         }
     }
 
-    /** Whether the layer at this place of the last request has a font, or can still get one. */
-    public boolean mayLoad(int layer) {
+    /** The layer at this place of the last request, loading while there is no answer yet. */
+    public LayerStatus status(int layer) {
         List<LayerStatus> all = status();
-        LayerStatus.State state = layer < all.size() ? all.get(layer).state : LayerStatus.State.LOADING;
-        return state == LayerStatus.State.LOADING || state == LayerStatus.State.OK;
+        return layer < all.size() ? all.get(layer) : LayerStatus.LOADING;
     }
 
     /** The font that loaded when the last run died, given out once, or null. */

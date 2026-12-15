@@ -86,7 +86,7 @@ final class ChosenFonts {
             Button.of(word("copy"), config.isFull() ? null : () -> copy(layer)).icon(Icon.COPY),
             Button.of(word("delete"), () -> delete(layer, name)).icon(Icon.TRASH).red().gap()))
             .id(String.valueOf(layer.id)).opens(() -> choose(layer));
-        if (hasProblem(status(config, index))) return row.wrong();
+        if (status(config, index).hasProblem()) return row.wrong();
         return entry == null ? row : row.drawn(images.name(entry.family));
     }
 
@@ -110,14 +110,9 @@ final class ChosenFonts {
 
     // ---- what is wrong with a font
 
-    private static boolean hasProblem(LayerStatus status) {
-        return status.state != LayerStatus.State.OK && status.state != LayerStatus.State.LOADING;
-    }
-
     /** While fonts load again, as with each move of a slider, the answer from before counts. */
     private LayerStatus status(Config config, int index) {
-        List<LayerStatus> all = mod.fonts().status();
-        LayerStatus now = index < all.size() ? all.get(index) : LayerStatus.LOADING;
+        LayerStatus now = mod.fonts().status(index);
         Layer layer = config.layers.get(index);
         if (now.state != LayerStatus.State.LOADING) {
             answers.put(layer.id, new Answer(layer.font, config.blocked, now));
@@ -130,7 +125,7 @@ final class ChosenFonts {
     /** Null when there is none. */
     private Block problem(Layer layer, LayerStatus status) {
         if (status.withoutLetters) return Block.bar(Control.note(null, word("without_letters")));
-        if (!hasProblem(status)) return null;
+        if (!status.hasProblem()) return null;
         if (status.state == LayerStatus.State.NOT_FOUND) return Block.bar(Control.note(null, word("not_found")));
         Runnable again = status.state == LayerStatus.State.BLOCKED
             ? () -> store.edit(config -> config.withUnblocked(FontEntry.namesThatBlock(layer.font, status.entry))) : mod.fonts()::rescan;

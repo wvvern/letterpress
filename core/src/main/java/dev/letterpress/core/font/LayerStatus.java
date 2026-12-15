@@ -32,6 +32,9 @@ public final class LayerStatus {
         this.withoutLetters = withoutLetters;
     }
 
+    /** Neither a font that draws nor one that loads. */
+    public boolean hasProblem() { return state != State.OK && state != State.LOADING; }
+
     static LayerStatus loaded(FontEntry entry, OpenFont font) {
         return new LayerStatus(State.OK, entry, null, null, !font.hasLetters());
     }
