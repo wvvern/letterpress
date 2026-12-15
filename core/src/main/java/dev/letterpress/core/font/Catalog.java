@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,6 +51,8 @@ public final class Catalog {
     private final Map<String, List<FontEntry>> facesByFamily = new HashMap<String, List<FontEntry>>();
     private final Map<String, String> rejected;
     private final Map<String, List<Style>> stylesByFamily = new ConcurrentHashMap<String, List<Style>>();
+    // The pages ask for the fonts of the layers in each frame.
+    private final Map<String, Optional<FontEntry>> found = new ConcurrentHashMap<String, Optional<FontEntry>>();
 
     public Catalog(List<FontEntry> entries) {
         this(entries, Collections.<String, String>emptyMap());
@@ -114,7 +117,7 @@ public final class Catalog {
      * For English without a text only the fonts of the player and those made for Latin text: of the others there can be hundreds.
      */
     public List<String> families(Language language, String text) {
-        String wanted = text.trim().toLowerCase(Locale.ROOT);
+        String wanted = key(text.trim());
         List<String> out = new ArrayList<String>();
         for (String family : language == Language.ENGLISH && wanted.isEmpty() ? listed : families) {
             if (writes(family, language) && isNamed(family, wanted)) out.add(family);
@@ -131,14 +134,14 @@ public final class Catalog {
     /** Files of the fonts folder that are no font for this mod, with the reason. */
     public Map<String, String> rejectedWith(String text) {
         Map<String, String> out = new TreeMap<String, String>(rejected);
-        String wanted = text.trim().toLowerCase(Locale.ROOT);
-        out.keySet().removeIf(file -> !file.toLowerCase(Locale.ROOT).contains(wanted));
+        String wanted = key(text.trim());
+        out.keySet().removeIf(file -> !key(file).contains(wanted));
         return out;
     }
 
     /** The styles of a family that a layer can name. */
     public List<Style> styles(String family) {
-        return stylesByFamily.computeIfAbsent(family.toLowerCase(Locale.ROOT), this::findStyles);
+        return stylesByFamily.computeIfAbsent(key(family), this::findStyles);
     }
 
     private List<Style> findStyles(String family) {
@@ -172,6 +175,10 @@ public final class Catalog {
     }
 
     public FontEntry find(String name) {
+        return found.computeIfAbsent(name, wanted -> Optional.ofNullable(search(wanted))).orElse(null);
+    }
+
+    private FontEntry search(String name) {
         FontEntry best = null;
         int bestRank = NO_MATCH;
         for (FontEntry e : entries) {
