@@ -63,7 +63,6 @@ final class ModernPlatform implements Platform {
 
     @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
-
     @Override
     public float guiScale() {
         return (float) Minecraft.getInstance().getWindow().getGuiScale();

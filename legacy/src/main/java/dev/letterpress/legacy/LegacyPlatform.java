@@ -37,7 +37,6 @@ final class LegacyPlatform implements Platform {
 
     @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
-
     @Override
     public float guiScale() {
         return new ScaledResolution(Minecraft.getMinecraft()).getScaleFactor();
