@@ -124,7 +124,7 @@ public final class Letterpress {
             loadFileEdit();
             fonts.lookForNewFiles();
         }
-        if (toggleKey.pressed(config, this::isDown) && !screenOpen) toggle();
+        if (toggleKey.pressed(config, platform::isKeyDown) && !screenOpen) toggle();
         publishGlyphs();
     }
 
@@ -180,11 +180,6 @@ public final class Letterpress {
 
     private static boolean loadsSameFonts(Config a, Config b) {
         return a.layers.equals(b.layers) && a.blocked.equals(b.blocked) && a.keepPackGlyphs == b.keepPackGlyphs;
-    }
-
-    private boolean isDown(String id) {
-        int button = Keys.mouseButton(id);
-        return button >= 0 ? platform.isMouseButtonDown(button) : platform.isKeyDown(id);
     }
 
     private void toggle() {

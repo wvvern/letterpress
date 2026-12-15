@@ -9,7 +9,6 @@ import net.minecraft.client.gui.ScaledResolution;
 import net.minecraftforge.common.ForgeVersion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Mouse;
 
 import java.io.File;
 
@@ -38,10 +37,6 @@ final class LegacyPlatform implements Platform {
 
     @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
-    @Override
-    public boolean isMouseButtonDown(int button) {
-        return Mouse.isCreated() && button < Mouse.getButtonCount() && Mouse.isButtonDown(button);
-    }
 
     @Override
     public float guiScale() {

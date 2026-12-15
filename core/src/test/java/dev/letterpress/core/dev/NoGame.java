@@ -51,7 +51,6 @@ final class NoGame implements Platform {
     @Override public void showMessage(String message) {}
 
     @Override public boolean isKeyDown(String id) { return false; }
-    @Override public boolean isMouseButtonDown(int button) { return false; }
 
     @Override public float guiScale() { return 2f; }
 

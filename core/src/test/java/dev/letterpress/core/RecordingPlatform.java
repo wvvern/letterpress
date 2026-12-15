@@ -30,7 +30,6 @@ public final class RecordingPlatform implements Platform {
     @Override public void warn(String message, Throwable error) { warnings.add(error == null ? message : message + ": " + error); }
     @Override public void showMessage(String message) { messages.add(message); }
     @Override public boolean isKeyDown(String id) { return keysDown.contains(id); }
-    @Override public boolean isMouseButtonDown(int button) { return keysDown.contains("button " + button); }
     @Override public float guiScale() { return guiScale; }
     @Override public void refreshFonts() { fontRefreshes++; }
 
@@ -67,7 +66,7 @@ public final class RecordingPlatform implements Platform {
         keysDown.remove(Keys.byName(keyName).minecraftName);
     }
 
-    public void pressMouseButton(int button) {
-        keysDown.add("button " + button);
+    public void pressMouseButton(String id) {
+        keysDown.add(id);
     }
 }

@@ -337,7 +337,7 @@ class FontPagesTest {
         control(page().blocks, "toggle").<String>value().set("key.mouse.4");
         assertTrue(saved().contains("\"toggle\": \"key.mouse.4\""), saved());
         assertEquals(Collections.singletonMap(FontMenu.USE_OF_THE_KEY, "key.mouse.4"), new FontMenu(mod).keys());
-        platform.pressMouseButton(3);
+        platform.pressMouseButton("key.mouse.4");
         mod.clientTick(false);
         assertFalse(new FontMenu(mod).isOn());
     }
