@@ -320,7 +320,7 @@ class ConfigCodecTest {
 
     @Test
     void anUnknownKeyNameNamesItsPlace() {
-        assertProblems("{ \"keys\": { \"settings\": \"F13\" } }", "keys.settings: unknown key \"F13\"");
+        assertProblems("{ \"keys\": { \"settings\": \"F20\" } }", "keys.settings: unknown key \"F20\"");
         assertProblems("{ \"keys\": { \"toggle\": \"\" } }", "keys.toggle: unknown key \"\"");
         assertEquals(new Config(true, null, true, null, " f9 "), decode("{ \"keys\": { \"toggle\": \" f9 \" } }"));
     }

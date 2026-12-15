@@ -29,7 +29,7 @@ class KeysTest {
     @Test
     void noKeyAndAnUnknownNameGiveNoKey() {
         assertNull(Keys.byName(Config.NO_KEY));
-        assertNull(Keys.byName("F13"));
+        assertNull(Keys.byName("F20"));
         assertNull(Keys.byName(""));
     }
 
@@ -37,6 +37,12 @@ class KeysTest {
     void everyKeyHasItsNameInTheFile() {
         assertEquals("F8", Keys.nameOf("key.keyboard.f8"));
         assertEquals("KP_ENTER", Keys.nameOf("key.keyboard.keypad.enter"));
+        assertEquals("F19", Keys.nameOf("key.keyboard.f19"));
+        assertEquals(0x71, Keys.byName("F19").lwjgl2);
+        assertEquals("LEFT_WIN", Keys.nameOf("key.keyboard.left.win"));
+        assertEquals("PRINT_SCREEN", Keys.nameOf("key.keyboard.print.screen"));
+        assertEquals("KP_EQUAL", Keys.nameOf("key.keyboard.keypad.equal"));
+        assertEquals("MENU", Keys.nameOf("key.keyboard.menu"));
         assertNull(Keys.nameOf("key.mouse.4"));
     }
 }
