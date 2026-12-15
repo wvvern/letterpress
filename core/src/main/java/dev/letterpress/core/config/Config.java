@@ -73,7 +73,8 @@ public final class Config {
     }
 
     private Map<String, Object> keptWithKey(String action, String value) {
-        if (!(kept.get("keys") instanceof Map)) return kept;
+        // A "keys" that is no object goes, or it would stand in the file in place of the key that the player chose.
+        if (!(kept.get("keys") instanceof Map)) return ConfigCodec.without(kept, "keys");
         Map<String, Object> keys = new LinkedHashMap<String, Object>();
         for (Map.Entry<?, ?> key : ((Map<?, ?>) kept.get("keys")).entrySet()) keys.put((String) key.getKey(), key.getValue());
         if (value == null) keys.remove(action);

@@ -146,6 +146,9 @@ class ConfigCodecTest {
         assertEquals(Config.defaults(), decode("{}"));
         assertEquals(Config.defaults().withEnabled(false), decode("{ \"enabled\": false }"));
         assertEquals(new Config(true, null, true, null, "F7"), decode("{ \"keys\": { \"toggle\": \"F7\" } }"));
+        assertEquals(new Config(true, null, true, null, "key.mouse.4"), decode("{ \"keys\": { \"toggle\": \"key.mouse.4\" } }"));
+        Config overKeysOfAnotherKind = ConfigCodec.decode("{ \"keys\": \"F10\" }", problem -> { }).withToggleKey("J");
+        assertEquals("J", decode(ConfigCodec.encode(overKeysOfAnotherKind)).toggleKey);
         assertEquals(Config.defaults(), decode("{ \"keys\": { \"settings\": \"NONE\" } }"));
         assertEquals(new Layer(""), firstLayer(""));
         assertEquals(new Layer("Inter"), firstLayer("\"font\": \"Inter\""));
