@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -40,7 +41,9 @@ public final class ConfigCodec {
         Config defaults = Config.defaults();
         Fields keys = root.object("keys");
         keys.keepUnknown(KEY_KEYS);
-        String menu = keyName(keys, OLD_MENU_KEY, OLD_MENU_DEFAULT), toggle = keyName(keys, "toggle", defaults.toggleKey);
+        // The menu key of 0.1.0 had a name. The toggle key can also be one without a name, by its id.
+        String menu = keyName(keys, OLD_MENU_KEY, OLD_MENU_DEFAULT, name -> Keys.byName(name) != null);
+        String toggle = keyName(keys, "toggle", defaults.toggleKey, name -> Keys.idOf(name) != null);
         boolean wasChosen = Keys.byName(menu) != null && !OLD_MENU_DEFAULT.equalsIgnoreCase(menu.trim());
         if (!keys.kept.isEmpty()) root.keep("keys");
         boolean enabled = root.bool("enabled", defaults.enabled), keepPackGlyphs = root.bool("keepPackGlyphs", defaults.keepPackGlyphs);
@@ -118,9 +121,9 @@ public final class ConfigCodec {
         return (String) json;
     }
 
-    private static String keyName(Fields keys, String action, String absent) {
+    private static String keyName(Fields keys, String action, String absent, Predicate<String> isKey) {
         String name = keys.string(action, absent);
-        boolean known = Keys.byName(name) != null || Config.NO_KEY.equalsIgnoreCase(name.trim());
+        boolean known = isKey.test(name) || Config.NO_KEY.equalsIgnoreCase(name.trim());
         if (known) return name;
         keys.keep(action, "unknown key \"" + name + "\"");
         return absent;

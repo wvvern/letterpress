@@ -42,14 +42,10 @@ public final class FontMenu implements InstalledMod {
     @Override public Map<Text, String> keys() { return Collections.singletonMap(USE_OF_THE_KEY, toggleKey(mod.config())); }
 
     static Value<String> toggleKey(Letterpress mod) {
-        return mod.store().part(FontMenu::toggleKey, (config, key) -> {
-            String name = key == null ? Config.NO_KEY : Keys.nameOf(key);
-            return name == null ? config : config.withToggleKey(name);
-        });
+        return mod.store().part(FontMenu::toggleKey, (config, key) -> config.withToggleKey(key == null ? Config.NO_KEY : Keys.nameOf(key)));
     }
 
     private static String toggleKey(Config config) {
-        Keys.Key key = Keys.byName(config.toggleKey);
-        return key == null ? null : key.minecraftName;
+        return Keys.idOf(config.toggleKey);
     }
 }

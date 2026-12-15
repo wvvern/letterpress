@@ -1,6 +1,8 @@
 package dev.letterpress.core;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -17,6 +19,10 @@ public final class Keys {
     }
 
     private static final Map<String, Key> BY_NAME = new HashMap<String, Key>();
+    private static final String KEYBOARD = "key.keyboard.", MOUSE = "key.mouse.";
+    private static final List<String> MOUSE_BUTTONS = Arrays.asList("left", "right", "middle");
+    // As many as the controls of 1.8.9 name.
+    private static final int MAX_MOUSE_BUTTONS = 16;
 
     static {
         int[] functionKeyCodes = {0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0x57, 0x58, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x71};
@@ -83,16 +89,37 @@ public final class Keys {
     private Keys() {}
 
     private static void put(String name, String minecraftSuffix, int lwjgl2) {
-        BY_NAME.put(name, new Key("key.keyboard." + minecraftSuffix, lwjgl2));
+        BY_NAME.put(name, new Key(KEYBOARD + minecraftSuffix, lwjgl2));
     }
 
     public static Key byName(String name) {
         return BY_NAME.get(name.trim().toUpperCase(Locale.ROOT));
     }
 
-    /** The name in the settings file for a key such as "key.keyboard.f6", or null for a key without one. */
+    /** What the settings file holds for a key such as "key.keyboard.f6": its name, or for a key without one, such as a mouse button, its id. */
     public static String nameOf(String minecraftName) {
         for (Map.Entry<String, Key> key : BY_NAME.entrySet()) if (key.getValue().minecraftName.equals(minecraftName)) return key.getKey();
-        return null;
+        return minecraftName;
+    }
+
+    /** The id, such as "key.keyboard.f6", of a name or an id in the settings file. Null for what is no key. */
+    public static String idOf(String name) {
+        Key key = byName(name);
+        if (key != null) return key.minecraftName;
+        String id = name.trim();
+        return id.startsWith(KEYBOARD) && id.length() > KEYBOARD.length() || mouseButton(id) >= 0 ? id : null;
+    }
+
+    /** The button of an id such as "key.mouse.4", counted from 0 as the game does, or -1 for no button. */
+    public static int mouseButton(String id) {
+        if (!id.startsWith(MOUSE)) return -1;
+        int named = MOUSE_BUTTONS.indexOf(id.substring(MOUSE.length()));
+        if (named >= 0) return named;
+        try {
+            int button = Integer.parseInt(id.substring(MOUSE.length())) - 1;
+            return button >= MOUSE_BUTTONS.size() && button < MAX_MOUSE_BUTTONS ? button : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 }

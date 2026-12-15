@@ -1,7 +1,5 @@
 package dev.letterpress.modern;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import dev.letterpress.core.Keys;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.Platform;
 import dev.letterpress.settingsui.game.MenuScreen;
@@ -19,12 +17,9 @@ import org.apache.logging.log4j.Logger;
 *///?}
 
 import java.io.File;
-import java.util.HashMap;
-import java.util.Map;
 
 final class ModernPlatform implements Platform {
     private static final String MINECRAFT = /*$ minecraft*/ "26.3";
-    private static final int NO_KEY_CODE = -1;
     //? if >=1.18 {
     private static final Logger LOG = LoggerFactory.getLogger(Letterpress.MOD_ID);
     //?} else {
@@ -33,7 +28,6 @@ final class ModernPlatform implements Platform {
 
     private final String loader;
     private final File configDir;
-    private final Map<String, Integer> keyCodes = new HashMap<>();
     private boolean fontsStale;
 
     ModernPlatform(String loader, File configDir) {
@@ -67,25 +61,24 @@ final class ModernPlatform implements Platform {
         *///?}
     }
 
-    @Override
-    public boolean isKeyDown(Keys.Key key) {
-        int code = keyCodes.computeIfAbsent(key.minecraftName, ModernPlatform::keyCode);
-        if (code == NO_KEY_CODE) return false;
-        //? if >=26.3 {
-        return InputConstants.isKeyDown(code);
-        //?} elif >=1.21.9 {
-        /*return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), code);
-        *///?} else {
-        /*return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), code);
-        *///?}
-    }
+    @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
 
-    private static int keyCode(String minecraftName) {
-        try {
-            return InputConstants.getKey(minecraftName).getValue();
-        } catch (RuntimeException e) {
-            return NO_KEY_CODE;
-        }
+    // The library polls only keys. button: as GLFW counts, where SDL has the middle button before the right one.
+    @Override
+    public boolean isMouseButtonDown(int button) {
+        //? if >=26.3 {
+        int sdlButton = button == 1 ? 3 : button == 2 ? 2 : button + 1;
+        int down = org.lwjgl.sdl.SDLMouse.SDL_GetMouseState((java.nio.FloatBuffer) null, (java.nio.FloatBuffer) null);
+        return sdlButton <= Integer.SIZE && (down & 1 << (sdlButton - 1)) != 0;
+        //?} elif >=1.21.9 {
+        /*long window = Minecraft.getInstance().getWindow().handle();
+        return button <= org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LAST
+            && org.lwjgl.glfw.GLFW.glfwGetMouseButton(window, button) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        *///?} else {
+        /*long window = Minecraft.getInstance().getWindow().getWindow();
+        return button <= org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LAST
+            && org.lwjgl.glfw.GLFW.glfwGetMouseButton(window, button) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        *///?}
     }
 
     @Override

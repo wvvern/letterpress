@@ -1,15 +1,15 @@
 package dev.letterpress.legacy;
 
-import dev.letterpress.core.Keys;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.Platform;
 import dev.letterpress.settingsui.game.MenuScreen;
+import dev.letterpress.settingsui.game.SettingsMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraftforge.common.ForgeVersion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 import java.io.File;
 
@@ -36,9 +36,11 @@ final class LegacyPlatform implements Platform {
         Game.showMessage(message);
     }
 
+    @Override public boolean isKeyDown(String id) { return SettingsMenu.isDown(id); }
+
     @Override
-    public boolean isKeyDown(Keys.Key key) {
-        return Keyboard.isCreated() && Keyboard.isKeyDown(key.lwjgl2);
+    public boolean isMouseButtonDown(int button) {
+        return Mouse.isCreated() && button < Mouse.getButtonCount() && Mouse.isButtonDown(button);
     }
 
     @Override

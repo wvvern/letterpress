@@ -43,6 +43,22 @@ class KeysTest {
         assertEquals("PRINT_SCREEN", Keys.nameOf("key.keyboard.print.screen"));
         assertEquals("KP_EQUAL", Keys.nameOf("key.keyboard.keypad.equal"));
         assertEquals("MENU", Keys.nameOf("key.keyboard.menu"));
-        assertNull(Keys.nameOf("key.mouse.4"));
+        assertEquals("key.mouse.4", Keys.nameOf("key.mouse.4"));
+        assertEquals("key.keyboard.code.300", Keys.nameOf("key.keyboard.code.300"));
+    }
+
+    @Test
+    void aNameOrAnIdGivesTheIdOfItsKey() {
+        assertEquals("key.keyboard.f8", Keys.idOf(" f8 "));
+        assertEquals("key.keyboard.code.300", Keys.idOf("key.keyboard.code.300"));
+        assertEquals("key.mouse.middle", Keys.idOf("key.mouse.middle"));
+        assertEquals("key.mouse.4", Keys.idOf("key.mouse.4"));
+        assertNull(Keys.idOf("key.mouse.99"));
+        assertNull(Keys.idOf("key.keyboard."));
+        assertNull(Keys.idOf(Config.NO_KEY));
+        assertNull(Keys.idOf("F20"));
+        assertEquals(2, Keys.mouseButton("key.mouse.middle"));
+        assertEquals(3, Keys.mouseButton("key.mouse.4"));
+        assertEquals(-1, Keys.mouseButton("key.keyboard.f8"));
     }
 }

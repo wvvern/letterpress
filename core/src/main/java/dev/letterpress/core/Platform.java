@@ -14,7 +14,11 @@ public interface Platform {
 
     void showMessage(String message);
 
-    boolean isKeyDown(Keys.Key key);
+    // id: of a key of the keyboard, such as "key.keyboard.f6".
+    boolean isKeyDown(String id);
+
+    // button: counted from 0, as GLFW does it.
+    boolean isMouseButtonDown(int button);
 
     // Device pixels in one GUI pixel.
     float guiScale();
