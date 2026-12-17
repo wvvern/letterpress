@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.7",
+  "package": "dev.letterpress.legacy.mixin",
+  "refmap": "mixins.letterpress.refmap.json",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    ${mixins}
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
