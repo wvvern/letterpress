@@ -1,0 +1,112 @@
+# What shots.txt does not show on 1.8.9 and 1.12.2: the mod list of Forge and its Config button, the menu that it
+# opens, the debug screen, the scoreboard, the player list, a sign, item counts, the chat while it fades, and the
+# text cursor of the chat. The positions are GUI pixels at the GUI scale "auto" of the harness window (3).
+wait 100
+font auto
+waitfonts
+wait 20
+# The Mods button of the title screen, then the entry of the mod in the list, then the Config button under the list.
+# The list of 1.12.2 has one entry more, and y 185 is inside the entry of the mod on both versions.
+mousedown 215 181
+wait 2
+mouseup 215 181
+wait 20
+screenshot 01-mod-list
+mousedown 60 185
+wait 2
+mouseup 60 185
+wait 10
+screenshot 02-mod-entry
+mousedown 60 260
+wait 2
+mouseup 60 260
+wait 20
+menu screen MenuScreen
+menu fits
+screenshot 03-menu-from-mod-list
+menu open fonts
+wait 10
+menu click letterpress.weight/0
+waitfonts
+wait 5
+screenshot 04-weight
+# The list of the fonts to add takes the keys in its search field.
+menu click letterpress.add/0
+wait 10
+menu click letterpress.fonts/1
+wait 5
+type mono
+wait 10
+menu fits
+screenshot 05-add-font
+tune weight 0
+# The mod list measures its names when it opens again, so the font must be the final one by then.
+waitfonts
+# Close would go to the title screen; the arrow goes to the page Fonts, and from there back to the mod list.
+menu click back
+wait 5
+menu click back
+wait 10
+menu screen ModList
+screenshot 06-back-in-mod-list
+key ESCAPE
+wait 10
+scene
+run setblock -1 5 -2 minecraft:wall_sign 3 replace {Text1:"{\"text\":\"Letterpress\"}",Text2:"{\"text\":\"a sign\"}",Text3:"{\"text\":\"0123456\"}"}
+# One name in the room, and one behind the wall, which the game draws dim through the wall.
+run summon ArmorStand 1.5 4 -1.5 {CustomName:"Name in the room",CustomNameVisible:1,NoGravity:1}
+run summon ArmorStand -0.5 4 -5.5 {CustomName:"Name behind the wall",CustomNameVisible:1,NoGravity:1}
+run scoreboard objectives add points dummy Letterpress points
+run scoreboard players set Alpha points 12
+run scoreboard players set Beta points 7
+run scoreboard players set @p points 3
+run scoreboard objectives setdisplay sidebar points
+run scoreboard objectives setdisplay list points
+run give @p minecraft:stone 64
+run give @p minecraft:torch 17
+hud on
+# The game leaves a sign out of the frame when the camera looks exactly along an axis, so the player looks a little to the
+# side. The wait keeps this turn apart from the one of the scene, which wins on a slow machine when the two come together.
+wait 100
+run tp @p 0.5 4 1.5 172 4
+wait 40
+screenshot 07-sign-names-sidebar-items
+keydown TAB
+wait 10
+screenshot 08-player-list
+keyup TAB
+key F3
+wait 20
+screenshot 09-debug
+key F3
+wait 10
+key E
+wait 10
+screenshot 10-inventory
+key ESCAPE
+wait 10
+# A chat line fades in its last second, from 180 to 200 ticks after it came.
+run tellraw @a [{"text":"A line that fades, "},{"text":"with a color","color":"gold"},{"text":" and bold","bold":true}]
+wait 188
+screenshot 11-chat-fade
+key T
+wait 4
+type Text in the chat input
+wait 20
+screenshot 12-chat-input
+key LEFT
+key LEFT
+key LEFT
+key LEFT
+key LEFT
+# The text cursor shows for 6 ticks of 12.
+wait 24
+screenshot 13-chat-cursor-inside
+key ESCAPE
+wait 10
+key F3
+mod off
+waitfonts
+wait 20
+screenshot 14-mod-off
+quit

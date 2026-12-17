@@ -1,0 +1,17 @@
+# The test scene of 1.8.9 and 1.12.2: the room of scene-modern.txt with the block names and heights of these versions
+# (superflat: grass at y=3, the player stands at y=4). A suite gets it with the line "scene".
+world LetterpressTest
+waitworld
+wait 100
+run time set 6000
+run weather clear
+run gamerule doMobSpawning false
+run achievement give achievement.openInventory
+# A new world can put the player far from 0,0. Move there first so that the chunks of the room are loaded.
+run tp @p 0.5 4 1.5 180 0
+wait 60
+run kill @e[type=!Player]
+run fill -3 3 -3 3 8 3 minecraft:stone 0 hollow
+run fill -2 8 -2 2 8 2 minecraft:glowstone
+run tp @p 0.5 4 1.5 180 0
+wait 40
