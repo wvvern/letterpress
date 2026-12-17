@@ -1,0 +1,206 @@
+package dev.letterpress.core;
+
+import dev.letterpress.core.config.Config;
+import dev.letterpress.core.config.Layer;
+import dev.letterpress.core.font.FontBackend;
+import dev.letterpress.core.font.Fonts;
+import dev.letterpress.core.font.GlyphSet;
+import dev.letterpress.core.font.LayerStatus;
+import dev.letterpress.core.font.Stack;
+import dev.letterpress.core.font.awt.AwtBackend;
+import dev.letterpress.core.text.Sample;
+import dev.letterpress.core.text.SampleView;
+import dev.letterpress.settingsui.api.Settings;
+import dev.letterpress.settingsui.api.Store;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+// After init(), only get() and glyphs() may be called off the client thread.
+public final class Letterpress {
+    public static final String MOD_ID = "letterpress";
+    public static final String NAME = "Letterpress";
+    private static final int TICKS_BETWEEN_FILE_CHECKS = 20;
+
+    private static volatile Letterpress instance;
+
+    private final Platform platform;
+    private final ConfigFile file;
+    private final Fonts fonts;
+    private final ToggleKey toggleKey = new ToggleKey();
+    private volatile Config config;
+    private Stack stack = Stack.EMPTY;
+    private boolean olderFontsHidden;
+    private volatile GlyphSet shownGlyphs;
+    private int ticks;
+    private final SampleView samples = new SampleView();
+    private final Store<Config> store = Store.of(new Settings<Config>() {
+        @Override public Config now() { return config; }
+
+        @Override public void show(Config next) { take(next); }
+
+        @Override public boolean keep() { return save(); }
+    });
+
+    Letterpress(Platform platform) {
+        this(platform, folder -> new AwtBackend(platform, folder));
+    }
+
+    public Letterpress(Platform platform, Function<File, FontBackend> fontsFrom) {
+        this.platform = platform;
+        File dir = new File(platform.configDir(), MOD_ID);
+        this.file = new ConfigFile(dir, platform);
+        Config loaded = file.loadOrCreate();
+        this.fonts = new Fonts(platform, dir, fontsFrom.apply(new File(dir, Fonts.FOLDER)));
+        this.config = blockCrashedFont(loaded);
+        fonts.request(config);
+    }
+
+    public static synchronized Letterpress init(Platform platform) {
+        if (instance == null) {
+            instance = new Letterpress(platform);
+            DevMode.install(instance);
+            platform.info(NAME + " ready on " + platform.describe());
+        }
+        return instance;
+    }
+
+    public static Letterpress get() {
+        return instance;
+    }
+
+    public static GlyphSet glyphs() {
+        Letterpress mod = instance;
+        return mod == null ? null : mod.shownGlyphs();
+    }
+
+    public Platform platform() { return platform; }
+
+    public Config config() { return config; }
+
+    public boolean unsaved() { return file.unsaved(); }
+
+    public Fonts fonts() { return fonts; }
+
+    public Store<Config> store() { return store; }
+
+    public void apply(Config next) {
+        if (!next.equals(config) && take(next)) save();
+    }
+
+    private boolean take(Config next) {
+        Config known = config;
+        loadFileEdit();
+        boolean nextChangesAnOlderConfig = config != known;
+        if (!nextChangesAnOlderConfig) adopt(next);
+        return !nextChangesAnOlderConfig;
+    }
+
+    private boolean save() {
+        loadFileEdit();
+        file.save(config);
+        return !unsaved();
+    }
+
+    public void moveOldMenuKey(Consumer<String> toGame) {
+        if (config.oldMenuKey == null) return;
+        toGame.accept(Keys.byName(config.oldMenuKey).minecraftName);
+        apply(config.withoutOldMenuKey());
+    }
+
+    public void clientTick(boolean screenOpen) {
+        DevMode.hooks().tick();
+        fonts.tick();
+        if (++ticks % TICKS_BETWEEN_FILE_CHECKS == 0) {
+            loadFileEdit();
+            fonts.lookForNewFiles();
+        }
+        if (toggleKey.pressed(config, platform::isKeyDown) && !screenOpen) toggle();
+        publishGlyphs();
+    }
+
+    public Sample sample(int layerId, int width, int height, Sample.GameFont game) {
+        int index = config.indexOf(layerId);
+        Layer layer = index < 0 ? null : config.layers.get(index);
+        Stack first = layer == null ? null : stack.startingWith(layer);
+        int scale = Sample.scaleFor(width, height);
+        if (first == null && layer != null && !fonts.status(index).hasProblem()) return samples.last(width, height, scale);
+        GlyphSet glyphs = first == null ? GlyphSet.NONE : first.at(scale);
+        return samples.show(glyphs, game, first == null ? null : first.sample(), width, height, scale);
+    }
+
+    GlyphSet shownGlyphs() {
+        return shownGlyphs;
+    }
+
+    private Config blockCrashedFont(Config loaded) {
+        String crashed = fonts.takeCrashed();
+        if (crashed == null) return loaded;
+        List<String> blocked = new ArrayList<String>(loaded.blocked);
+        blocked.add(crashed);
+        Config next = loaded.withBlocked(blocked);
+        file.save(next);
+        platform.warn("Disabled font \"" + crashed + "\" after it crashed the game while loading; unblock it in settings to retry", null);
+        return next;
+    }
+
+    private void loadFileEdit() {
+        if (!file.changedOnDisk()) return;
+        Optional<Config> edited = file.load();
+        if (!edited.isPresent()) {
+            platform.showMessage(NAME + ": invalid config file (see log)");
+        } else if (!edited.get().equals(config)) {
+            adopt(edited.get().withIdsOf(config));
+            platform.showMessage(NAME + ": config reloaded" + (file.understood() ? "" : " with unrecognized entries (see log)"));
+        }
+    }
+
+    private void adopt(Config next) {
+        if (!loadsSameFonts(config, next)) {
+            fonts.request(next);
+            boolean oldFontsStayOnScreen = config.enabled && next.enabled;
+            if (!oldFontsStayOnScreen) olderFontsHidden = true;
+        }
+        config = next;
+    }
+
+    private static boolean loadsSameFonts(Config a, Config b) {
+        return a.layers.equals(b.layers) && a.blocked.equals(b.blocked) && a.keepPackGlyphs == b.keepPackGlyphs;
+    }
+
+    private void toggle() {
+        loadFileEdit();
+        store.edit(now -> now.withEnabled(!now.enabled));
+        platform.showMessage(NAME + (config.enabled ? " on" : " off") + (unsaved() ? " (not saved, see log)" : ""));
+    }
+
+    private void publishGlyphs() {
+        takeLoadedFonts();
+        GlyphSet next = wantedGlyphs();
+        if (next == shownGlyphs) return;
+        shownGlyphs = next;
+        platform.refreshFonts();
+    }
+
+    private void takeLoadedFonts() {
+        // Check status before taking the stack so a concurrent completion shows one tick late instead of flashing an older stack.
+        boolean requestedFontsLoaded = requestedFontsLoaded();
+        Stack ready = fonts.takeReady();
+        if (ready != null) stack = ready;
+        if (requestedFontsLoaded) olderFontsHidden = false;
+    }
+
+    private boolean requestedFontsLoaded() {
+        for (LayerStatus layer : fonts.status()) if (layer.state == LayerStatus.State.LOADING) return false;
+        return true;
+    }
+
+    private GlyphSet wantedGlyphs() {
+        if (!config.enabled || config.layers.isEmpty() || olderFontsHidden) return null;
+        return stack.at(platform.guiScale());
+    }
+}

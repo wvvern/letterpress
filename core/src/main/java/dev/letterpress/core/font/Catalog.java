@@ -1,0 +1,199 @@
+package dev.letterpress.core.font;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class Catalog {
+    public static final Catalog EMPTY = new Catalog(Collections.<FontEntry>emptyList());
+    private static final int NO_MATCH = Integer.MAX_VALUE, FARTHEST = 2048, RANKS_OF_A_NAME = 12 * FARTHEST;
+
+    private static final Comparator<FontEntry> BY_FAMILY_THEN_STYLE = new Comparator<FontEntry>() {
+        @Override
+        public int compare(FontEntry a, FontEntry b) {
+            int order = a.family.compareToIgnoreCase(b.family);
+            if (order == 0) order = Boolean.compare(a.italic, b.italic);
+            if (order == 0) order = Integer.compare(Math.abs(a.width - StyleWords.NORMAL_WIDTH), Math.abs(b.width - StyleWords.NORMAL_WIDTH));
+            if (order == 0) order = Integer.compare(a.width, b.width);
+            if (order == 0) order = Integer.compare(a.weight, b.weight);
+            return order != 0 ? order : a.face.compareToIgnoreCase(b.face);
+        }
+    };
+
+    public static final class Style {
+        public final String name, layerFont;
+        public final FontEntry entry;
+
+        private Style(String name, String layerFont, FontEntry entry) {
+            this.name = name;
+            this.layerFont = layerFont;
+            this.entry = entry;
+        }
+
+        @Override public boolean equals(Object o) { return o instanceof Style && ((Style) o).entry == entry; }
+
+        @Override public int hashCode() { return System.identityHashCode(entry); }
+    }
+
+    private final List<FontEntry> entries;
+    private final List<String> families, listed;
+    private final Map<String, List<FontEntry>> facesByFamily = new HashMap<String, List<FontEntry>>();
+    private final Map<String, String> rejected;
+    private final Map<String, List<Style>> stylesByFamily = new ConcurrentHashMap<String, List<Style>>();
+    // Queried every frame by menu pages; cache lookups concurrently.
+    private final Map<String, Optional<FontEntry>> found = new ConcurrentHashMap<String, Optional<FontEntry>>();
+
+    public Catalog(List<FontEntry> entries) {
+        this(entries, Collections.<String, String>emptyMap());
+    }
+
+    public Catalog(List<FontEntry> entries, Map<String, String> reasonByRejectedFileName) {
+        List<FontEntry> sorted = new ArrayList<FontEntry>(entries);
+        Collections.sort(sorted, BY_FAMILY_THEN_STYLE);
+        this.entries = Collections.unmodifiableList(sorted);
+        List<String> names = new ArrayList<String>(), shown = new ArrayList<String>();
+        for (FontEntry e : sorted) {
+            List<FontEntry> faces = facesByFamily.get(key(e.family));
+            if (faces == null) {
+                facesByFamily.put(key(e.family), faces = new ArrayList<FontEntry>());
+                names.add(e.family);
+            }
+            faces.add(e);
+        }
+        final Map<String, Integer> places = new HashMap<String, Integer>();
+        for (String family : names) {
+            boolean own = false, madeForLatin = false;
+            for (FontEntry e : faces(family)) {
+                own |= e.own;
+                madeForLatin |= e.madeForLatin;
+            }
+            int place = FamilyOrder.of(family, own, writes(family, Language.ENGLISH), madeForLatin);
+            places.put(family, place);
+            if (place < FamilyOrder.OF_A_SCRIPT) shown.add(family);
+        }
+        Comparator<String> byPlace = Comparator.comparingInt(places::get);
+        Collections.sort(names, byPlace);
+        Collections.sort(shown, byPlace);
+        this.families = Collections.unmodifiableList(names);
+        this.listed = Collections.unmodifiableList(shown);
+        TreeMap<String, String> files = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
+        files.putAll(reasonByRejectedFileName);
+        this.rejected = Collections.unmodifiableMap(files);
+    }
+
+    public List<FontEntry> entries() { return entries; }
+
+    public List<String> families() { return families; }
+
+    public boolean writes(String family, Language language) {
+        for (FontEntry e : faces(family)) if (e.languages.contains(language)) return true;
+        return false;
+    }
+
+    private static String key(String family) { return family.toLowerCase(Locale.ROOT); }
+
+    public Map<String, String> rejected() { return rejected; }
+
+    public List<FontEntry> faces(String family) {
+        List<FontEntry> faces = facesByFamily.get(key(family));
+        return faces == null ? Collections.<FontEntry>emptyList() : Collections.unmodifiableList(faces);
+    }
+
+    public List<String> families(Language language, String text) {
+        String wanted = key(text.trim());
+        List<String> out = new ArrayList<String>();
+        for (String family : language == Language.ENGLISH && wanted.isEmpty() ? listed : families) {
+            if (writes(family, language) && isNamed(family, wanted)) out.add(family);
+        }
+        return out;
+    }
+
+    private boolean isNamed(String family, String wanted) {
+        if (key(family).contains(wanted)) return true;
+        for (FontEntry e : faces(family)) if (key(e.oldFamily).contains(wanted)) return true;
+        return false;
+    }
+
+    public Map<String, String> rejectedWith(String text) {
+        Map<String, String> out = new TreeMap<String, String>(rejected);
+        String wanted = key(text.trim());
+        out.keySet().removeIf(file -> !key(file).contains(wanted));
+        return out;
+    }
+
+    public List<Style> styles(String family) {
+        return stylesByFamily.computeIfAbsent(key(family), this::findStyles);
+    }
+
+    private List<Style> findStyles(String family) {
+        List<Style> out = new ArrayList<Style>();
+        Set<String> names = new HashSet<String>();
+        for (FontEntry e : faces(family)) {
+            String layerFont = find(e.face) == e ? e.face : e.fromFile() && find(e.fileName) == e ? e.fileName : null;
+            if (layerFont == null) continue;
+            String name = e.styleName();
+            out.add(new Style(names.add(name) ? name : name + ", " + (e.fromFile() ? e.fileName : e.face), layerFont, e));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    public Style styleOf(String layerFont) {
+        FontEntry entry = find(layerFont);
+        if (entry == null) return null;
+        for (Style style : styles(entry.family)) if (style.entry == entry) return style;
+        return null;
+    }
+
+    public Style plainStyle(String family) {
+        Style plain = null;
+        for (Style style : styles(family)) {
+            if (plain == null || distanceFromPlain(style.entry) < distanceFromPlain(plain.entry)) plain = style;
+        }
+        return plain;
+    }
+
+    public FontEntry find(String name) {
+        return found.computeIfAbsent(name, wanted -> Optional.ofNullable(search(wanted))).orElse(null);
+    }
+
+    private FontEntry search(String name) {
+        FontEntry best = null;
+        int bestRank = NO_MATCH;
+        for (FontEntry e : entries) {
+            int rank = rank(e, name);
+            if (rank < bestRank) {
+                best = e;
+                bestRank = rank;
+            }
+        }
+        return best;
+    }
+
+    private static int rank(FontEntry e, String name) {
+        int byName;
+        if (e.fromFile() && e.fileName.equalsIgnoreCase(name)) byName = 0;
+        else if (e.face.equalsIgnoreCase(name)) byName = 1;
+        else if (e.oldFamily.equalsIgnoreCase(name)) byName = 2;
+        else if (e.family.equalsIgnoreCase(name)) return RANKS_OF_A_NAME * 3 + distanceFromPlain(e);
+        else return NO_MATCH;
+        int byStyle = byName < 2 ? 0 : styles(e), byStyleName = "Regular".equalsIgnoreCase(e.styleName()) ? 0 : 1;
+        return RANKS_OF_A_NAME * byName + ((byStyle * 2 + source(e)) * 2 + byStyleName) * FARTHEST + distance(e);
+    }
+
+    private static int distanceFromPlain(FontEntry e) { return (styles(e) * FARTHEST + distance(e)) * 2 + source(e); }
+
+    private static int styles(FontEntry e) { return (e.bold ? 1 : 0) + (e.italic ? 1 : 0); }
+
+    private static int source(FontEntry e) { return e.fromFile() ? 0 : 1; }
+
+    private static int distance(FontEntry e) { return Math.min(FARTHEST - 1, e.distanceFromPlain()); }
+}
