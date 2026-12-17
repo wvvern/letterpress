@@ -1,0 +1,9 @@
+# Adapter harness files excluded from release builds.
+# Core harness code lives separately in core/src/harness/.
+dev/letterpress/modern/harness/**
+dev/letterpress/modern/mixin/KeyboardHandlerInvoker.java
+dev/letterpress/modern/mixin/MouseGrabMixin.java
+dev/letterpress/modern/mixin/MouseHandlerInvoker.java
+dev/letterpress/legacy/harness/**
+dev/letterpress/legacy/mixin/MouseGrabMixin.java
+dev/letterpress/settingsui/harness/**
