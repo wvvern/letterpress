@@ -1,0 +1,17 @@
+# The test scene of 1.16.5 and later: a lit room of plain stone in a flat creative world, where nothing moves, so that
+# two frames differ only in what a suite changes. A suite gets it with the line "scene".
+# Superflat: grass at y=-61, the player stands at y=-60; tools/harness/script.py moves the heights up by 64 before 1.18.
+world LetterpressTest
+waitworld
+wait 100
+run time set 6000
+run weather clear
+# A new world can put the player far from 0,0. Move there first so that the chunks of the room are loaded.
+run tp @p 0.5 -60 1.5 180 0
+wait 60
+run kill @e[type=!player]
+run fill -3 -61 -3 3 -56 3 smooth_stone hollow
+run fill -2 -56 -2 2 -56 2 glowstone
+# The player looks north at the wall, 3.5 blocks away.
+run tp @p 0.5 -60 1.5 180 0
+wait 40

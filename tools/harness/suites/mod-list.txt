@@ -1,0 +1,44 @@
+# The mod list of Forge and NeoForge from 1.16.5: the entry of the mod, which shows its icon, and the Config button.
+# The positions are GUI pixels at the GUI scale "auto" of the harness window (3).
+wait 100
+# The Mods button of the title screen: under Multiplayer, then beside the dev button of NeoForge, then a small icon.
+<1.21.2: mousedown 215 181
+<1.21.2: wait 2
+<1.21.2: mouseup 215 181
+>=1.21.2: <26.2: mousedown 317 189
+>=1.21.2: <26.2: wait 2
+>=1.21.2: <26.2: mouseup 317 189
+>=26.2: mousedown 231 189
+>=26.2: wait 2
+>=26.2: mouseup 231 189
+wait 20
+screenshot 01-mod-list
+# The search field leaves only the entry of the mod, at the top of the list.
+<26.2: mousedown 60 234
+<26.2: wait 2
+<26.2: mouseup 60 234
+>=26.2: mousedown 104 15
+>=26.2: wait 2
+>=26.2: mouseup 104 15
+wait 5
+type letterpress
+wait 10
+<26.2: mousedown 40 46
+<26.2: wait 2
+<26.2: mouseup 40 46
+>=26.2: mousedown 94 47
+>=26.2: wait 2
+>=26.2: mouseup 94 47
+wait 10
+screenshot 02-mod-entry
+<26.2: mousedown 60 258
+<26.2: wait 2
+<26.2: mouseup 60 258
+>=26.2: mousedown 425 251
+>=26.2: wait 2
+>=26.2: mouseup 425 251
+wait 20
+menu screen MenuScreen
+menu fits
+screenshot 03-menu-from-mod-list
+quit

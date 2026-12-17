@@ -1,0 +1,15 @@
+# The settings menu: each page at each size of the window, with a font in the list and the one page that has no font.
+wait 60
+font auto
+waitfonts
+menu open
+wait 10
+menu screen MenuScreen
+menu walk
+# The window has its old size again, and the menu fills it with the next frames.
+wait 10
+menu click close
+wait 10
+modern: menu screen TitleScreen
+legacy: menu screen GuiMainMenu
+quit
