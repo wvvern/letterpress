@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- feat: Render Minecraft text with system fonts or `.ttf`, `.otf`, `.ttc`, and `.otc` files in `config/letterpress/fonts` across menus, chat, signs, name tags, tooltips, and the HUD
+- feat: Stack up to 8 fonts with automatic glyph fallback to Minecraft's default font
+- feat: Configure size, weight, slant, width, spacing, baseline, shadow, color, and warmth per font with a live preview
+- feat: Keep text crisp at any GUI scale, or render it pixelated like vanilla Minecraft
+- feat: Use native bold and italic faces on 1.8.9, 1.12.2, and 1.21.9+
+- feat: Preserve server and resource-pack icons or replace them with your chosen font
+- feat: Open settings with `F9`, Mod Menu, or the mods list, with font search, color picker, Undo, and per-setting reset
+- feat: Hot-reload edits to `config/letterpress/config.json` within a second
+- compat: Supports all Minecraft versions and loaders listed in the README with no loader API required
