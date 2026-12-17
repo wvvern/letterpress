@@ -1,0 +1,38 @@
+{
+  "enabled": false,
+  "layers": [
+    {
+      "font": "Inter Bold",
+      "size": 9.5,
+      "weight": 20,
+      "slant": -5,
+      "width": 110,
+      "spacing": 3,
+      "baseline": -0.25,
+      "shadow": 0,
+      "pixelate": 2,
+      "smoothing": 40,
+      "color": "#FF8000",
+      "warmth": -10,
+      "ranges": ["0000-024F", "2605"]
+    },
+    {
+      "font": "My Font.ttf",
+      "size": 9,
+      "weight": 0,
+      "slant": 0,
+      "width": 100,
+      "spacing": 0,
+      "baseline": 0,
+      "shadow": 50,
+      "pixelate": 1,
+      "smoothing": 100,
+      "color": "#FFFFFF",
+      "warmth": 0,
+      "ranges": []
+    }
+  ],
+  "keepPackGlyphs": false,
+  "blocked": ["Broken Font"],
+  "keys": { "settings": "F8", "toggle": "F7" }
+}
