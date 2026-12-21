@@ -6,10 +6,8 @@ import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 public final class FontNames {
     private static final int COLLECTION = 0x74746366, NAME = 0x6E616D65, OS2 = 0x4F532F32;
@@ -24,9 +22,9 @@ public final class FontNames {
     public final boolean italic;
     final List<String> faces;
 
-    private FontNames(Map<Integer, String> best, List<String> faces, int weight, int width, boolean italic) {
-        this.family = best.get(FAMILY);
-        this.style = best.get(STYLE);
+    private FontNames(String family, String style, List<String> faces, int weight, int width, boolean italic) {
+        this.family = family;
+        this.style = style;
         this.faces = Collections.unmodifiableList(faces);
         this.weight = weight;
         this.width = width;
@@ -65,29 +63,37 @@ public final class FontNames {
     }
 
     private static FontNames of(byte[] names, byte[] os2) {
-        Map<Integer, String> best = new HashMap<Integer, String>();
-        Map<Integer, Integer> rankOfBest = new HashMap<Integer, Integer>();
+        String family = null, style = null;
+        int familyRank = Integer.MAX_VALUE, styleRank = Integer.MAX_VALUE;
         List<String> faces = new ArrayList<String>();
         int count = Math.min(MAX_NAMES, u16(names, 2)), strings = u16(names, 4);
         for (int i = 0; i < count && NAME_HEADER + (i + 1) * NAME_RECORD <= names.length; i++) {
-            int at = NAME_HEADER + i * NAME_RECORD, platform = u16(names, at), language = u16(names, at + 4), id = u16(names, at + 6);
+            int at = NAME_HEADER + i * NAME_RECORD, id = u16(names, at + 6);
+            if (id != FULL_NAME && id != POSTSCRIPT_NAME && id != FAMILY && id != STYLE) continue;
             int length = u16(names, at + 8), from = strings + u16(names, at + 10);
-            if (id > STYLE || from + length > names.length) continue;
+            if (from + length > names.length) continue;
+            int platform = u16(names, at), language = u16(names, at + 4);
             String text = singleLine(new String(names, from, length,
                 platform == MACINTOSH ? StandardCharsets.ISO_8859_1 : StandardCharsets.UTF_16BE));
             if (text.isEmpty()) continue;
-            if (id == FULL_NAME || id == POSTSCRIPT_NAME) faces.add(text.toLowerCase(Locale.ROOT));
-            int rank = rank(platform, language);
-            Integer before = rankOfBest.get(id);
-            if (before != null && before <= rank) continue;
-            best.put(id, text);
-            rankOfBest.put(id, rank);
+            if (id == FULL_NAME || id == POSTSCRIPT_NAME) {
+                faces.add(text.toLowerCase(Locale.ROOT));
+            } else {
+                int rank = rank(platform, language);
+                if (id == FAMILY && rank < familyRank) {
+                    family = text;
+                    familyRank = rank;
+                } else if (id == STYLE && rank < styleRank) {
+                    style = text;
+                    styleRank = rank;
+                }
+            }
         }
         boolean hasStyle = os2 != null && os2.length >= SELECTION_AT + 2;
         int weight = hasStyle ? u16(os2, 4) : 0, width = hasStyle ? u16(os2, 6) : 0, selection = hasStyle ? u16(os2, SELECTION_AT) : 0;
         // Legacy OS/2 weight values 1-9 map to 100-900.
         if (weight > 0 && weight < 10) weight *= 100;
-        return new FontNames(best, faces, weight > 1000 ? 0 : weight, width > 9 ? 0 : width, (selection & (ITALIC | OBLIQUE)) != 0);
+        return new FontNames(family, style, faces, weight > 1000 ? 0 : weight, width > 9 ? 0 : width, (selection & (ITALIC | OBLIQUE)) != 0);
     }
 
     private static int rank(int platform, int language) {

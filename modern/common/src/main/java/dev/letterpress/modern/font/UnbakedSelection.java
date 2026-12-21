@@ -5,7 +5,6 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import dev.letterpress.core.Letterpress;
 import dev.letterpress.core.font.GlyphSet;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -48,7 +47,9 @@ public final class UnbakedSelection {
 
     private static void replaceWithSamples(Int2ObjectMap<IntList> codePointsByWidth) {
         GlyphSet set = Letterpress.glyphs();
-        Int2ObjectMap<IntList> samplesByWidth = set == null ? Int2ObjectMaps.<IntList>emptyMap() : GlyphWidths.samplesByWidth(set);
+        if (set == null) return;
+        Int2ObjectMap<IntList> samplesByWidth = GlyphWidths.samplesByWidth(set);
+        if (samplesByWidth.isEmpty()) return;
         IntSet samples = new IntOpenHashSet();
         for (IntList sameWidth : samplesByWidth.values()) samples.addAll(sameWidth);
         ObjectIterator<Int2ObjectMap.Entry<IntList>> entries = codePointsByWidth.int2ObjectEntrySet().iterator();

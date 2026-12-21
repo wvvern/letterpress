@@ -1,8 +1,6 @@
 package dev.letterpress.core.font;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 
 final class Snap {
@@ -27,13 +25,6 @@ final class Snap {
         }
     }
 
-    private static final Comparator<Side> BY_PLACE = new Comparator<Side>() {
-        @Override
-        public int compare(Side a, Side b) {
-            return Float.compare(a.at, b.at);
-        }
-    };
-
     private Snap() {}
 
     static Outline fitted(Outline picture, float margin, float hardness, float leastSide, float mostStem) {
@@ -57,9 +48,8 @@ final class Snap {
             most = Math.max(most, value);
         }
         Knots knots = new Knots(2 * starts.size() + 2, least, most, margin);
-        Side[] ordered = starts.toArray(new Side[0]);
-        Arrays.sort(ordered, BY_PLACE);
-        for (Side start : ordered) {
+        starts.sort((a, b) -> Float.compare(a.at, b.at));
+        for (Side start : starts) {
             Side stop = stopOf(start, stops, mostStem);
             if (stop == null) continue;
             stops.remove(stop);
@@ -67,27 +57,40 @@ final class Snap {
             if (width < LEAST_STEM) continue;
             float whole = width + hardness * (Math.max(1, Math.round(width)) - width);
             if (whole <= 2f * margin) continue;
-            float wanted = inkStart + (width - whole) / 2f, nearest = Math.round(wanted), other = nearest > wanted ? nearest - 1f : nearest + 1f;
-            float[] places = isWhole(inkStart) ? new float[] {Math.round(inkStart)}
-                    : isWhole(inkStart + width) ? new float[] {Math.round(inkStart + width) - whole} : new float[] {nearest, other};
-            float best = Float.NaN, roomKeptByBest = -1f;
-            for (int strictness = 1; strictness >= 0 && roomKeptByBest < 0f; strictness--) {
-                for (float place : places) {
-                    float newStart = place + margin, newStop = place + whole - margin;
-                    if (Math.abs(newStart - start.at) > MOST_MOVE || Math.abs(newStop - stop.at) > MOST_MOVE + MOST_CHANGE_OF_WIDTH) continue;
-                    float roomKept = knots.roomKept(start.at, newStart, stop.at, newStop, strictness == 1);
-                    if (roomKept > roomKeptByBest) {
-                        best = place;
-                        roomKeptByBest = roomKept;
-                    }
-                    if (strictness == 1 && roomKept >= 0f) break;
-                }
-            }
-            if (roomKeptByBest < 0f) continue;
+            float best = bestPlace(knots, start.at, stop.at, candidatePlaces(inkStart, width, whole), whole, margin);
+            if (Float.isNaN(best)) continue;
             knots.add(start.at, best + margin);
             knots.add(stop.at, best + whole - margin);
         }
         return knots.isEmpty() ? u : knots.moved(u);
+    }
+
+    private static float[] candidatePlaces(float inkStart, float width, float whole) {
+        if (isWhole(inkStart)) return new float[] {Math.round(inkStart)};
+        if (isWhole(inkStart + width)) return new float[] {Math.round(inkStart + width) - whole};
+        float wanted = inkStart + (width - whole) / 2f, nearest = Math.round(wanted);
+        return new float[] {nearest, nearest > wanted ? nearest - 1f : nearest + 1f};
+    }
+
+    private static float bestPlace(Knots knots, float start, float stop, float[] places, float whole, float margin) {
+        for (float place : places) {
+            if (roomKeptAt(knots, start, stop, place, whole, margin, true) >= 0f) return place;
+        }
+        float best = Float.NaN, bestRoom = -1f;
+        for (float place : places) {
+            float room = roomKeptAt(knots, start, stop, place, whole, margin, false);
+            if (room >= 0f && room > bestRoom) {
+                best = place;
+                bestRoom = room;
+            }
+        }
+        return best;
+    }
+
+    private static float roomKeptAt(Knots knots, float start, float stop, float place, float whole, float margin, boolean strict) {
+        float newStart = place + margin, newStop = place + whole - margin;
+        if (Math.abs(newStart - start) > MOST_MOVE || Math.abs(newStop - stop) > MOST_MOVE + MOST_CHANGE_OF_WIDTH) return -1f;
+        return knots.roomKept(start, newStart, stop, newStop, strict);
     }
 
     private static final class Knots {

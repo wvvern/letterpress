@@ -17,17 +17,13 @@ public final class Catalog {
     public static final Catalog EMPTY = new Catalog(Collections.<FontEntry>emptyList());
     private static final int NO_MATCH = Integer.MAX_VALUE, FARTHEST = 2048, RANKS_OF_A_NAME = 12 * FARTHEST;
 
-    private static final Comparator<FontEntry> BY_FAMILY_THEN_STYLE = new Comparator<FontEntry>() {
-        @Override
-        public int compare(FontEntry a, FontEntry b) {
-            int order = a.family.compareToIgnoreCase(b.family);
-            if (order == 0) order = Boolean.compare(a.italic, b.italic);
-            if (order == 0) order = Integer.compare(Math.abs(a.width - StyleWords.NORMAL_WIDTH), Math.abs(b.width - StyleWords.NORMAL_WIDTH));
-            if (order == 0) order = Integer.compare(a.width, b.width);
-            if (order == 0) order = Integer.compare(a.weight, b.weight);
-            return order != 0 ? order : a.face.compareToIgnoreCase(b.face);
-        }
-    };
+    private static final Comparator<FontEntry> BY_FAMILY_THEN_STYLE = Comparator
+        .comparing((FontEntry e) -> e.family, String.CASE_INSENSITIVE_ORDER)
+        .thenComparing((a, b) -> Boolean.compare(a.italic, b.italic))
+        .thenComparingInt(e -> Math.abs(e.width - StyleWords.NORMAL_WIDTH))
+        .thenComparingInt(e -> e.width)
+        .thenComparingInt(e -> e.weight)
+        .thenComparing(e -> e.face, String.CASE_INSENSITIVE_ORDER);
 
     public static final class Style {
         public final String name, layerFont;
@@ -58,9 +54,9 @@ public final class Catalog {
 
     public Catalog(List<FontEntry> entries, Map<String, String> reasonByRejectedFileName) {
         List<FontEntry> sorted = new ArrayList<FontEntry>(entries);
-        Collections.sort(sorted, BY_FAMILY_THEN_STYLE);
+        sorted.sort(BY_FAMILY_THEN_STYLE);
         this.entries = Collections.unmodifiableList(sorted);
-        List<String> names = new ArrayList<String>(), shown = new ArrayList<String>();
+        List<String> names = new ArrayList<String>();
         for (FontEntry e : sorted) {
             List<FontEntry> faces = facesByFamily.get(key(e.family));
             if (faces == null) {
@@ -69,25 +65,27 @@ public final class Catalog {
             }
             faces.add(e);
         }
-        final Map<String, Integer> places = new HashMap<String, Integer>();
-        for (String family : names) {
-            boolean own = false, madeForLatin = false;
-            for (FontEntry e : faces(family)) {
-                own |= e.own;
-                madeForLatin |= e.madeForLatin;
-            }
-            int place = FamilyOrder.of(family, own, writes(family, Language.ENGLISH), madeForLatin);
-            places.put(family, place);
-            if (place < FamilyOrder.OF_A_SCRIPT) shown.add(family);
-        }
-        Comparator<String> byPlace = Comparator.comparingInt(places::get);
-        Collections.sort(names, byPlace);
-        Collections.sort(shown, byPlace);
+        facesByFamily.replaceAll((k, faces) -> Collections.unmodifiableList(faces));
+        Map<String, Integer> places = new HashMap<String, Integer>();
+        for (String family : names) places.put(family, familyPlace(family, faces(family)));
+        names.sort(Comparator.comparingInt(places::get));
+        List<String> shown = new ArrayList<String>();
+        for (String family : names) if (places.get(family) < FamilyOrder.OF_A_SCRIPT) shown.add(family);
         this.families = Collections.unmodifiableList(names);
         this.listed = Collections.unmodifiableList(shown);
         TreeMap<String, String> files = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
         files.putAll(reasonByRejectedFileName);
         this.rejected = Collections.unmodifiableMap(files);
+    }
+
+    private static int familyPlace(String family, List<FontEntry> faces) {
+        boolean own = false, latin = false, madeForLatin = false;
+        for (FontEntry e : faces) {
+            own |= e.own;
+            latin = latin || e.languages.contains(Language.ENGLISH);
+            madeForLatin |= e.madeForLatin;
+        }
+        return FamilyOrder.of(family, own, latin, madeForLatin);
     }
 
     public List<FontEntry> entries() { return entries; }
@@ -104,8 +102,7 @@ public final class Catalog {
     public Map<String, String> rejected() { return rejected; }
 
     public List<FontEntry> faces(String family) {
-        List<FontEntry> faces = facesByFamily.get(key(family));
-        return faces == null ? Collections.<FontEntry>emptyList() : Collections.unmodifiableList(faces);
+        return facesByFamily.getOrDefault(key(family), Collections.<FontEntry>emptyList());
     }
 
     public List<String> families(Language language, String text) {

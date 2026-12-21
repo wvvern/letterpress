@@ -145,30 +145,42 @@ public final class Fonts {
     private void scanAndLoadUntilClosed() {
         try {
             while (true) {
-                boolean scan, look;
-                Config request, config;
-                LinePictures.Wanted line;
-                synchronized (lock) {
-                    while (!closed && !scanWanted && !lookWanted && pending == null && !lines.someWait()) lock.wait();
-                    if (closed) return;
-                    scan = scanRunning = scanWanted;
-                    scanWanted = false;
-                    request = scan ? null : pending;
-                    if (!scan) pending = null;
-                    look = !scan && request == null && lookWanted;
-                    if (look) lookWanted = false;
-                    line = scan || look || request != null ? null : lines.next();
-                    config = last;
-                }
-                if (scan) scan();
-                else if (look) look();
-                else if (request != null) load(request);
-                else if (line != null) draw(line, config);
+                Runnable task = nextTask();
+                if (task == null) return;
+                task.run();
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } finally {
             stopWatchingTheEndOfTheGame();
+        }
+    }
+
+    private Runnable nextTask() throws InterruptedException {
+        synchronized (lock) {
+            while (true) {
+                while (!closed && !scanWanted && !lookWanted && pending == null && !lines.someWait()) lock.wait();
+                if (closed) return null;
+                if (scanWanted) {
+                    scanWanted = false;
+                    scanRunning = true;
+                    return this::scan;
+                }
+                if (pending != null) {
+                    Config request = pending;
+                    pending = null;
+                    return () -> load(request);
+                }
+                if (lookWanted) {
+                    lookWanted = false;
+                    return this::look;
+                }
+                LinePictures.Wanted line = lines.next();
+                if (line != null) {
+                    Config config = last;
+                    return () -> draw(line, config);
+                }
+            }
         }
     }
 
