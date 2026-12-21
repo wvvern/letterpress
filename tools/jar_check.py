@@ -14,7 +14,6 @@ from tools import fonts, project
 from tools.project import Target
 from tools.report import Problem, ToolError
 
-NEWEST_MIXIN_LEVEL = 21
 CLASS_VERSION_OF_JAVA_0 = 44
 HARNESS_SOURCES = project.ROOT / "harness-sources.txt"
 LICENSE = "LICENSE"
@@ -74,7 +73,7 @@ class Subject:
 
     @property
     def mixin_level(self) -> str:
-        return f"JAVA_{min(self.target.java, NEWEST_MIXIN_LEVEL)}"
+        return f"JAVA_{self.target.java}"
 
 
 def mixin_config(subject: Subject, config: str, package: str) -> Iterator[str]:
