@@ -1,6 +1,6 @@
 {
-  "version": "v0.2.0-2-g46ff304",
-  "commit": "46ff30493e06e0f3157d7383d17bd9d972185d43",
+  "version": "v0.2.1",
+  "commit": "cca9207fe2b9fa946e7dd64227e99da58b2aef14",
   "files": {
     "core/src/harness/java/dev/letterpress/settingsui/harness/Gallery.java": "f36f7f39448b30998607d5c09091e05c002499c4201e9d690e0b86937ef09c7b",
     "core/src/harness/java/dev/letterpress/settingsui/harness/MenuCommands.java": "75155bee92d6f3b31887f49ea99a1ffa97f3c4239dc5449bbe3acbe6d141cfc9",
@@ -41,7 +41,7 @@
     "core/src/main/java/dev/letterpress/settingsui/internal/draw/Writer.java": "f5a8473dd07c3d80a2734657991cd669ab26e045d2ea92f45344c51d8644a860",
     "core/src/main/java/dev/letterpress/settingsui/internal/meet/Family.java": "107e6b2a4feaaa9a5ad5709b17e4bc40ccf8695ec30d8f99a1a669ae564b2d9a",
     "core/src/main/java/dev/letterpress/settingsui/internal/meet/KeyPress.java": "fe3d8b1a17e338c6257137fdff32593886eefe4d2b238a87673b88162a887bd4",
-    "core/src/main/java/dev/letterpress/settingsui/internal/meet/Meeting.java": "793ab2fb1f26eed6154bf8430b095e6752ff1254f1f5858c74d684ce91397084",
+    "core/src/main/java/dev/letterpress/settingsui/internal/meet/Meeting.java": "9e98ed103ca2af3cc3e351433fa434202ed78ffca0db528c03dc2e46a6e6f4a0",
     "core/src/main/java/dev/letterpress/settingsui/internal/meet/SharedPlace.java": "5f3984edeeab50c6e75eab55b4f9fb48aed87cc14e004afd63918b800c5f0278",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Blocks.java": "558529041a6e02cb8661c1c826b9c96cd706f903e1fb6db98e67a3fdc86b6ce3",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/ColorPicker.java": "0b6a2392ce7123640b12770dd5e1fafb07b573937c92fcf2bda90091a82d9f98",
