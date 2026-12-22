@@ -6,7 +6,7 @@ Use any font on your computer in Minecraft. Custom fonts apply to game chat, men
 
 ## Install
 
-Download the jar for your Minecraft version and loader from [Modrinth](https://modrinth.com/mod/letterpress) or [GitHub Releases](https://github.com/wvvern/letterpress/releases) and drop it in your `mods` folder. Fabric API is not required.
+Download the jar for your Minecraft version and loader from [Modrinth](https://modrinth.com/mod/letterpress), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/letterpress-custom-fonts), or [GitHub Releases](https://github.com/wvvern/letterpress/releases) and drop it in your `mods` folder. Fabric API is not required.
 
 | Loader | Minecraft |
 |--------|-----------|
