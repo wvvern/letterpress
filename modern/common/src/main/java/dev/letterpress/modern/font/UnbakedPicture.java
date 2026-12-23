@@ -45,9 +45,11 @@ final class UnbakedPicture implements GlyphInfo, GlyphBitmap {
             for (int row = 0, i = 0; row < glyph.height; row++) {
                 for (int column = 0; column < glyph.width; column++) image.setPixel(column, row, argb[i++]);
             }
-            //? if >=26.2 {
-            RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, image, 0, 0, x, y);
-            //?} else {
+            //? if >=26.4 {
+            image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture, 0, 0, x, y);
+            //?} elif >=26.2 {
+            /*RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, image, 0, 0, x, y);
+            *///?} else {
             /*RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, image, 0, 0, x, y, glyph.width, glyph.height, 0, 0);
             *///?}
         }

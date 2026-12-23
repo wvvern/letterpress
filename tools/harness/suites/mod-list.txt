@@ -8,9 +8,12 @@ wait 100
 >=1.21.2: <26.2: mousedown 317 189
 >=1.21.2: <26.2: wait 2
 >=1.21.2: <26.2: mouseup 317 189
->=26.2: mousedown 231 189
->=26.2: wait 2
->=26.2: mouseup 231 189
+>=26.2: <26.4: mousedown 231 189
+>=26.2: <26.4: wait 2
+>=26.2: <26.4: mouseup 231 189
+>=26.4: mousedown 231 205
+>=26.4: wait 2
+>=26.4: mouseup 231 205
 wait 20
 screenshot 01-mod-list
 # The search field leaves only the entry of the mod, at the top of the list.

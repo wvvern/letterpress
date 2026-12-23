@@ -19,7 +19,7 @@ import org.apache.logging.log4j.Logger;
 import java.io.File;
 
 final class ModernPlatform implements Platform {
-    private static final String MINECRAFT = /*$ minecraft*/ "26.3";
+    private static final String MINECRAFT = /*$ minecraft*/ "26.4.1";
     //? if >=1.18 {
     private static final Logger LOG = LoggerFactory.getLogger(Letterpress.MOD_ID);
     //?} else {
