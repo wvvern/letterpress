@@ -1,6 +1,6 @@
 {
-  "version": "v0.3.0-1-g4d74651",
-  "commit": "4d74651381469696a9f79dbf76f540b7f5cba198",
+  "version": "v0.3.1",
+  "commit": "3e1e23a109f755a3136caa04e7a7dcc3e398212a",
   "files": {
     "core/src/harness/java/dev/letterpress/settingsui/harness/Gallery.java": "4d7dbc473b7f3c067dcf735a1d4c436c56aeffd94b23f343dcfb261e8a968c9f",
     "core/src/harness/java/dev/letterpress/settingsui/harness/MenuCommands.java": "75155bee92d6f3b31887f49ea99a1ffa97f3c4239dc5449bbe3acbe6d141cfc9",
@@ -41,7 +41,7 @@
     "core/src/main/java/dev/letterpress/settingsui/internal/draw/Writer.java": "990591b9fee777454fd0befa342a340c60cc457d234f52586484490bd6bff5e8",
     "core/src/main/java/dev/letterpress/settingsui/internal/meet/Family.java": "107e6b2a4feaaa9a5ad5709b17e4bc40ccf8695ec30d8f99a1a669ae564b2d9a",
     "core/src/main/java/dev/letterpress/settingsui/internal/meet/KeyPress.java": "fe3d8b1a17e338c6257137fdff32593886eefe4d2b238a87673b88162a887bd4",
-    "core/src/main/java/dev/letterpress/settingsui/internal/meet/Meeting.java": "45603131da5c087b253032b99b8e4552b569a402f692feedf74afdf948b930d3",
+    "core/src/main/java/dev/letterpress/settingsui/internal/meet/Meeting.java": "7957dea107ded71fd2560ce758aee9aa0feb4d60e10397c25989031e37880a90",
     "core/src/main/java/dev/letterpress/settingsui/internal/meet/SharedPlace.java": "5f3984edeeab50c6e75eab55b4f9fb48aed87cc14e004afd63918b800c5f0278",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/Blocks.java": "558529041a6e02cb8661c1c826b9c96cd706f903e1fb6db98e67a3fdc86b6ce3",
     "core/src/main/java/dev/letterpress/settingsui/internal/menu/ColorPicker.java": "0b6a2392ce7123640b12770dd5e1fafb07b573937c92fcf2bda90091a82d9f98",
@@ -99,11 +99,11 @@
     "legacy/src/main/java/dev/letterpress/settingsui/harness/LegacyMenuGame.java": "399aadf4aea8577fe2447787f48a9e5e5def1a62c99a212c616e9403aaa3ce2d",
     "legacy/versions/1.12.2/src/main/java/dev/letterpress/settingsui/game/Version.java": "b08c4bfe6cd04745b27a9ff88352290117e7b866ba183ff96d8b95e413c4c04b",
     "legacy/versions/1.8.9/src/main/java/dev/letterpress/settingsui/game/Version.java": "a73530c03425f19e805e3c211fd71c224894b2813e39b924e3def3cf3d723dc2",
-    "modern/common/src/main/java/dev/letterpress/settingsui/game/Behind.java": "9703b7102df5c88267230d84332efdca6738513db64c64c81f3ff1349238ed26",
-    "modern/common/src/main/java/dev/letterpress/settingsui/game/GameSurface.java": "814158576f4b709816e767098ce8d435194c12415ccb8a9c80fe0157a21c0f56",
+    "modern/common/src/main/java/dev/letterpress/settingsui/game/Behind.java": "0fc4f95b9a8885656f50e53ef43240df0023f144b8d62112fbff4793734ae7a3",
+    "modern/common/src/main/java/dev/letterpress/settingsui/game/GameSurface.java": "1e376eeeeef9a02105d098d38c9cfb50c09e5a0d6631de15978e3868f5edc514",
     "modern/common/src/main/java/dev/letterpress/settingsui/game/MenuScreen.java": "9f296d42d97b5dce9b02a904e22f682b9a7da8ac1f19970947519fee87d2ff32",
     "modern/common/src/main/java/dev/letterpress/settingsui/game/MinecraftGame.java": "8b6576605356db7aa04d5a8c2f0083937b4cdc56e545ce77a5a574ec5b8af2d0",
-    "modern/common/src/main/java/dev/letterpress/settingsui/game/Quads.java": "b52f6002fb2e45becb7db8c45d95cf20260042f19f83ad121b05abaee359a0fa",
+    "modern/common/src/main/java/dev/letterpress/settingsui/game/Quads.java": "42b5282503fd908df4c5479192a08e16d3aad05f5dee70b8e1550b69fde8fe60",
     "modern/common/src/main/java/dev/letterpress/settingsui/game/SettingsMenu.java": "57725a76a79696f07e21c9570633e7b0a3a1081cc73fa0a7c76c518358ed5436",
     "modern/common/src/main/java/dev/letterpress/settingsui/harness/ModernMenuGame.java": "767a850e1e8b873e3fe8c8c580603a8ebe3af1aea74422bec06e670f9c56877e"
   }

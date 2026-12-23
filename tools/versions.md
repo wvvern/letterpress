@@ -20,4 +20,4 @@
 | `26.1` | `GuiGraphicsExtractor`, unobfuscated game |
 | `26.2` | `Gui.hud` (chat); another signature of `CommandEncoder.writeToTexture` |
 | `26.3` | `com.mojang.renderpearl.api`, SDL window and text input; the debug screen has a scale of its own |
-| `26.4` | `NativeImage.writeToGpuTexture` replaces `CommandEncoder.writeToTexture(..., NativeImage, ...)` |
+| `26.4` | `NativeImage.writeToGpuTexture` replaces `CommandEncoder.writeToTexture(..., NativeImage, ...)`; harness: `KeyEvent` adds `repeat` flag |
